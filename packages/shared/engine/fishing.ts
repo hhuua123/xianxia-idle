@@ -49,6 +49,8 @@ export interface FishingReceipt {
   fishId: string | null; size: number; stones: number; isNew: boolean; isRecord: boolean; streak: number;
   /** 提竿及时；几乎全程未出圈。 */
   sharp: boolean; flawless: boolean; king: boolean;
+  /** 是否得了每日鱼王大奖，及所得洗髓丹；背包放不下时折成灵石，此数为 0。 */
+  prize: boolean; marrow: number;
   /** 集齐一地时新得的称号。 */
   title: string | null;
 }
@@ -59,6 +61,8 @@ export interface FishingState {
   landed: number; streak: number; topStreak: number;
   /** 距上次钓到鱼王又上岸了几尾。 */
   kingDry: number;
+  /** dayKey 那天已领的鱼王大奖数。 */
+  kingPrizes: number;
   session: FishingSession | null; receipt: FishingReceipt | null;
 }
 export interface FishingScene {
@@ -78,7 +82,7 @@ export interface FishingScene {
 
 export const emptyFishing = (): FishingState => ({
   version: 1, serial: 0, dayKey: 0, used: 0, pity: {}, fish: {},
-  landed: 0, streak: 0, topStreak: 0, kingDry: 0, session: null, receipt: null,
+  landed: 0, streak: 0, topStreak: 0, kingDry: 0, kingPrizes: 0, session: null, receipt: null,
 });
 export const fishingState = (p: PlayerState): FishingState => p.fishing ?? emptyFishing();
 export const fishingSpot = (id: string) => FISHING.spots.find(s => s.id === id);
@@ -96,6 +100,11 @@ export function fishingPaidLeft(p: PlayerState, nowMs: number) {
   const s = fishingState(p);
   return FISHING.dailyPaid - (s.dayKey === fishingDay(nowMs) ? s.used : 0);
 }
+export function fishingPrizesLeft(p: PlayerState, nowMs: number) {
+  const s = fishingState(p);
+  return FISHING.king.dailyPrizes - (s.dayKey === fishingDay(nowMs) ? s.kingPrizes : 0);
+}
+export const fishingKingStones = (p: PlayerState) => fishingReward(p).landed * FISHING.king.prizeMultiplier;
 export function fishingBand(nowMs: number): FishBand {
   const hour = Math.floor(((nowMs / 1000 + SECT_CONFIG.dayUtcOffsetSeconds) % 86400) / 3600);
   return FISHING.bands.find(b => b.from < b.to ? hour >= b.from && hour < b.to : hour >= b.from || hour < b.to)!.id as FishBand;
@@ -256,7 +265,8 @@ export function validFishing(value: unknown): value is FishingState | undefined 
   if (!record(value) || value.version !== 1 || !whole(value.serial) || !whole(value.dayKey, 0xffffffff) ||
       !whole(value.used, FISHING.dailyPaid) || !record(value.pity) || !record(value.fish) ||
       !whole(value.landed) || !whole(value.streak) || !whole(value.topStreak) || value.streak > value.topStreak ||
-      value.topStreak > value.landed || !whole(value.kingDry, value.landed)) return false;
+      value.topStreak > value.landed || !whole(value.kingDry, value.landed) ||
+      !whole(value.kingPrizes, FISHING.king.dailyPrizes)) return false;
   if (!Object.entries(value.pity).every(([id, n]) => fishingSpot(id) && whole(n))) return false;
   let total = 0;
   for (const [id, r] of Object.entries(value.fish)) {
@@ -282,6 +292,7 @@ export function validFishing(value: unknown): value is FishingState | undefined 
         (r.result !== 'landed' && r.fishId !== null) || !whole(r.size) || !whole(r.stones) ||
         typeof r.isNew !== 'boolean' || typeof r.isRecord !== 'boolean' || typeof r.sharp !== 'boolean' ||
         typeof r.flawless !== 'boolean' || typeof r.king !== 'boolean' ||
+        typeof r.prize !== 'boolean' || (r.prize && !r.king) || !whole(r.marrow, r.prize ? FISHING.king.marrow : 0) ||
         (r.title !== null && !FISHING.spots.some(s => s.title === r.title)) || !whole(r.streak)) return false;
   }
   return true;
@@ -300,6 +311,7 @@ export function executeFishing(p: PlayerState, c: FishingCommand, seed: BattleSe
     const dayKey = fishingDay(nowMs), used = old.dayKey === dayKey ? old.used : 0, paid = used < FISHING.dailyPaid;
     const next = clonePlayerState(p);
     next.fishing = { ...structuredClone(old), serial: c.serial, dayKey, used: used + (paid ? 1 : 0),
+      kingPrizes: old.dayKey === dayKey ? old.kingPrizes : 0,
       session: drawSession(p, spot, c.serial, !!c.calm, paid, seed, nowMs) };
     return succeedAction(next, { source: 'fishing' as const, runId: c.serial });
   }
@@ -312,18 +324,27 @@ export function executeFishing(p: PlayerState, c: FishingCommand, seed: BattleSe
   const result: FishingResult = c.leave ? 'left' : scene.result!;
   const landed = result === 'landed', known = old.fish[s.fishId], isNew = landed && !known;
   const rate = fishingReward(p);
-  const stones = (s.paid ? landed ? rate.landed : rate.failed : 0) +
-    (isNew ? rate.landed * FISHING.firstCatchMultiplier : 0);
-  const paid = stones ? grantMapReward(p, { spiritStones: stones, items: [] }) : null;
+  // 鱼王大奖按抛竿那天计数，与每日有奖竿数无关。
+  const K = FISHING.king, prize = landed && s.king && old.kingPrizes < K.dailyPrizes;
+  let stones = (s.paid ? landed ? rate.landed : rate.failed : 0) +
+    (isNew ? rate.landed * FISHING.firstCatchMultiplier : 0) + (prize ? fishingKingStones(p) : 0);
+  let marrow = prize ? K.marrow : 0;
+  const grant = () => grantMapReward(p, { spiritStones: stones, items: marrow ? [{ itemId: 'pet_marrow', quantity: marrow }] : [] });
+  let paid = stones ? grant() : null;
+  if (marrow && paid && !paid.ok && paid.reason === 'inventory_full') {
+    stones += marrow * rate.landed * K.marrowMultiplier;
+    marrow = 0;
+    paid = grant();
+  }
   if (paid && !paid.ok) return rejectAction(p, paid.reason);
   const next = paid ? paid.nextState : clonePlayerState(p);
   const streak = landed ? old.streak + 1 : 0;
   const receipt: FishingReceipt = { source: 'fishing', runId: s.runId, spotId: s.spotId, result, paid: s.paid,
     fishId: landed ? s.fishId : null, size: landed ? s.size : 0, stones, isNew,
     isRecord: landed && !!known && s.size > known.best, streak, sharp: landed && scene.sharp, flawless: landed && scene.flawless,
-    king: landed && s.king, title: null };
+    king: landed && s.king, prize, marrow, title: null };
   next.fishing = { ...structuredClone(old), session: null, receipt, streak, topStreak: Math.max(old.topStreak, streak),
-    landed: old.landed + (landed ? 1 : 0) };
+    landed: old.landed + (landed ? 1 : 0), kingPrizes: old.kingPrizes + (prize ? 1 : 0) };
   if (landed) {
     next.fishing.fish[s.fishId] = { count: (known?.count ?? 0) + 1, best: Math.max(known?.best ?? 0, s.size),
       firstDay: known?.firstDay ?? s.dayKey,

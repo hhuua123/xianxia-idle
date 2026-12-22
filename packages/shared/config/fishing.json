@@ -3,7 +3,8 @@
   "dailyPaid": 5,
   "pityLandings": 60,
   "firstCatchMultiplier": 2,
-  "king": { "chance": 0.04, "sureAfter": 50, "sizeMin": 1.15, "sizeMax": 1.5, "ring": 0.93, "gain": 0.85 },
+  "king": { "chance": 0.04, "sureAfter": 50, "sizeMin": 1.15, "sizeMax": 1.5, "ring": 0.93, "gain": 0.85,
+    "dailyPrizes": 2, "prizeMultiplier": 20, "marrow": 2, "marrowMultiplier": 5 },
   "rewards": [
     { "realmId": "qi", "landed": 30, "failed": 10 },
     { "realmId": "foundation", "landed": 60, "failed": 20 },

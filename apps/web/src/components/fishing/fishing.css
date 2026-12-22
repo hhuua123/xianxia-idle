@@ -84,6 +84,7 @@
 .fishing-spots button:focus-visible { outline: 2px solid #fff3c9; outline-offset: 2px; }
 .fishing-spots small { display: block; font-size: 12px; font-weight: 400; }
 .fishing-prize { padding: 4px 14px; font-size: 14px; line-height: 1.6; text-align: center; background: #fbf5e6e0; border-radius: 3px; }
+.fishing-prize b { color: #8a5a12; }
 .fishing-action {
   position: relative;
   width: 108px;

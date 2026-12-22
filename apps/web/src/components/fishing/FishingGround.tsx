@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  FISHING, fishAboutToDash, fishConfig, fishingBand, fishingFlow, fishingPaidLeft, fishingReward,
+  FISHING, fishAboutToDash, fishConfig, fishingBand, fishingFlow, fishingKingStones, fishingPaidLeft, fishingPrizesLeft, fishingReward,
   fishingSpot, fishingState, fishingUnlocked, simulateFishing,
   type FishingCommand, type FishingReceipt, type FishingResult, type FishingScene, type FishingSession, type PlayerState,
 } from '@xianxia/shared';
@@ -34,7 +34,7 @@ export function FishingGround({ player, now, run, onBack }: FishingProps) {
   const [spotId, setSpotId] = useState(() => state.receipt?.spotId ?? FISHING.spots[0].id);
   const spot = fishingSpot(session?.spotId ?? spotId)!;
   const band = FISHING.bands.find(b => b.id === fishingBand(now()))!;
-  const paidLeft = fishingPaidLeft(player, now()), rate = fishingReward(player);
+  const paidLeft = fishingPaidLeft(player, now()), rate = fishingReward(player), prizesLeft = fishingPrizesLeft(player, now());
   const [book, setBook] = useState(false);
   const [casting, setCasting] = useState(false);
   const [notice, setNotice] = useState('');
@@ -138,7 +138,8 @@ export function FishingGround({ player, now, run, onBack }: FishingProps) {
               onClick={() => { setSpotId(s.id); setShown(null); setNotice(''); }}>{s.name}{!open && <small>练气后期开放</small>}</GameButton>;
           })}</div>
           <p className="fishing-prize">{paidLeft > 0 ? `上岸 ${rate.landed} 灵石 · 失手 ${rate.failed} · 新鱼另加 ${rate.landed * FISHING.firstCatchMultiplier}`
-            : `今日有奖已用完 · 新鱼仍得 ${rate.landed * FISHING.firstCatchMultiplier} 灵石`}</p>
+            : `今日有奖已用完 · 新鱼仍得 ${rate.landed * FISHING.firstCatchMultiplier} 灵石`}<br />
+            <b>{prizesLeft > 0 ? `鱼王大奖 ${fishingKingStones(player)} 灵石 + 洗髓丹 ${FISHING.king.marrow} · 今日还剩 ${prizesLeft} 次` : '今日鱼王大奖已领完，明日再来'}</b></p>
           <GameButton skin="custom" className="fishing-action" busy={casting || orphan !== null} onClick={() => void cast()}>
             {casting ? '抛竿中' : receipt ? '再抛' : '抛竿'}</GameButton>
         </footer>
@@ -284,7 +285,9 @@ function ResultCard({ receipt }: { receipt: FishingReceipt }) {
       <p>{fish.text}</p>
     </> : <><h2>{title}</h2><p>{tip}</p></>}
     {receipt.title && <strong className="fishing-title">鱼谱集齐，得称号「{receipt.title}」</strong>}
-    {receipt.stones > 0 && <strong>灵石 +{receipt.stones}</strong>}
+    {receipt.prize && <strong className="fishing-title">鱼王大奖</strong>}
+    {receipt.stones > 0 && <strong>灵石 +{receipt.stones}{receipt.marrow > 0 && ` · 洗髓丹 +${receipt.marrow}`}</strong>}
+    {receipt.prize && !receipt.marrow && <em>背包已满，洗髓丹已折成灵石</em>}
     {fish && receipt.streak > 1 && <em>连续上岸 {receipt.streak}</em>}
   </section>;
 }

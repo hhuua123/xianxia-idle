@@ -146,7 +146,9 @@ for (const [width, height] of [[375, 667], [1280, 720]]) test(`翠微钓台与�
     if (await card.getByText('鱼王').count()) { void flow; break; }
     await page.waitForTimeout(800);
   }
-  await expect(card).toContainText('鱼王');
+  await expect(card).toContainText('鱼王大奖');
+  await expect(card).toContainText('洗髓丹 +2');
+  await expect(page.locator('.fishing-prize')).toContainText('今日还剩 1 次');
   await card.locator('img').evaluate((img: HTMLImageElement) => img.decode());
   await page.waitForTimeout(400);
   await shot('king');

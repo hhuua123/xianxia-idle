@@ -173,7 +173,7 @@ describe('灵溪垂钓', () => {
     }
   });
 
-  it('鱼王更大更难，久未遇见必出，不额外给资源', () => {
+  it('鱼王更大更难，久未遇见必出', () => {
     let kings = 0;
     for (let key = 0; key < 1500; key++) {
       const s = cast(hero(), at(6), key).fishing!.session!, max = g.fishConfig(s.fishId)!.max * 10;
@@ -186,12 +186,42 @@ describe('灵溪垂钓', () => {
       dayKey: 20000, used: 5 };
     const got = finish(cast(p));
     const r = got.fishing!.receipt!;
-    expect(r).toMatchObject({ king: true, stones: r.isNew ? 60 : 0 });
+    expect(r).toMatchObject({ king: true, prize: true, marrow: 2, stones: 600 + (r.isNew ? 60 : 0) });
     expect(got.fishing!).toMatchObject({ kingDry: 0 });
     expect(got.fishing!.fish[r.fishId!].kings).toBe(1);
     expect(g.validPlayerSaveState(got)).toBe(true);
     const s = cast(p).fishing!.session!, early = s.biteMs + 100;
     expect(g.simulateFishing(s, [early], early).half).toBeLessThan(g.simulateFishing({ ...s, king: false }, [early], early).half);
+  });
+
+  it('鱼王大奖每日两次，跨日重置，脱钩不占次数，背包满时丹药折成灵石', () => {
+    const count = (p: g.PlayerState) => p.inventory.filter(i => i.itemId === 'pet_marrow').reduce((n, i) => n + i.quantity, 0);
+    const sure = (p: g.PlayerState) => { p.fishing = { ...p.fishing!, kingDry: 50 }; return p; };
+    let p = hero();
+    p.fishing = { ...g.emptyFishing(), kingDry: 50, landed: 50, dayKey: 20000, used: 5,
+      fish: { qingbeiji: { count: 50, best: 60, firstDay: 1, flawless: 0, kings: 0 } } };
+    const full = structuredClone(p);
+    p = finish(cast(p), []);
+    expect(p.fishing!).toMatchObject({ kingPrizes: 0, receipt: { king: false, prize: false, stones: 0, marrow: 0 } });
+    for (let i = 0; i < 3; i++) {
+      const before = stones(p);
+      p = finish(cast(sure(p), at(6) + i));
+      const r = p.fishing!.receipt!;
+      expect(r).toMatchObject({ king: true, prize: i < 2, marrow: i < 2 ? 2 : 0, stones: (i < 2 ? 600 : 0) + (r.isNew ? 60 : 0) });
+      expect(stones(p) - before).toBe(r.stones);
+    }
+    expect(count(p)).toBe(4);
+    expect([g.fishingPrizesLeft(p, at(7)), g.fishingPrizesLeft(p, at(6, 20001))]).toEqual([0, 2]);
+    p = finish(cast(sure(p), at(6, 20001)));
+    expect(p.fishing!).toMatchObject({ kingPrizes: 1, receipt: { prize: true } });
+    expect(g.validPlayerSaveState(p)).toBe(true);
+
+    const room = g.inventoryCapacity(full) - g.occupiedSlots(full);
+    for (let i = 0; i < room; i++) full.inventory.push({ instanceId: full.inventoryNextId++, itemId: 'pet_orb', quantity: 1, locked: true, enhanceLevel: 0 });
+    const packed = finish(cast(full)), r = packed.fishing!.receipt!;
+    expect(r).toMatchObject({ prize: true, marrow: 0, stones: 900 + (r.isNew ? 60 : 0) });
+    expect(count(packed)).toBe(0);
+    expect(g.validPlayerSaveState(packed)).toBe(true);
   });
 
   it('集齐一地得称号，可佩戴，只发一次', () => {
