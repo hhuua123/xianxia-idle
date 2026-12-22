@@ -179,8 +179,8 @@ describe('灵溪垂钓', () => {
       const s = cast(hero(), at(6), key).fishing!.session!, max = g.fishConfig(s.fishId)!.max * 10;
       if (s.king) { kings++; expect(s.size).toBeGreaterThan(max); } else expect(s.size).toBeLessThanOrEqual(max);
     }
-    expect(kings / 1500).toBeGreaterThan(0.025);
-    expect(kings / 1500).toBeLessThan(0.055);
+    expect(kings / 1500).toBeGreaterThan(0.035);
+    expect(kings / 1500).toBeLessThan(0.11);
     const p = hero();
     p.fishing = { ...g.emptyFishing(), kingDry: 50, landed: 50, fish: { qingbeiji: { count: 50, best: 60, firstDay: 1, flawless: 0, kings: 0 } },
       dayKey: 20000, used: 5 };
@@ -229,13 +229,54 @@ describe('灵溪垂钓', () => {
     p.fishing = { ...g.emptyFishing(), pity: { lingxi: 60 }, landed: 9,
       fish: Object.fromEntries(spot.fish.filter(f => f.id !== 'jinxuli').map(f => [f.id, { count: 1, best: f.min * 10, firstDay: 1, flawless: 0, kings: 0 }])) };
     const done = finish(cast(p));
-    expect(done.fishing!.receipt!.title).toBe('灵溪钓客');
+    expect(done.fishing!.receipt!.titles).toEqual(['灵溪钓客']);
     expect(done.unlockedTitleIds).toContain('灵溪钓客');
     expect(done.unlockedTitleIds).not.toContain('寒潭钓叟');
     expect(g.equipTitle(done, '灵溪钓客').ok).toBe(true);
     expect(g.validPlayerSaveState(done)).toBe(true);
     const again = finish(cast(done));
-    expect(again.fishing!.receipt!.title).toBeNull();
+    expect(again.fishing!.receipt!.titles).toEqual([]);
+  });
+
+  it('今日鱼讯按日轮换，当天更易上钩、更易出鱼王', () => {
+    for (const s of g.FISHING.spots) {
+      const six = Array.from({ length: 6 }, (_, i) => g.fishingNews(s, 20000 + i));
+      expect(new Set(six.map(f => f.id)).size).toBe(6);
+      expect(six.every(f => f.rarity !== 'common')).toBe(true);
+    }
+    const target = spot.fish.find(f => f.id === 'jinxuli')!;
+    const on = Array.from({ length: 6 }, (_, i) => 20000 + i).find(d => g.fishingNews(spot, d) === target)!;
+    const count = (day: number) => {
+      let seen = 0, kings = 0;
+      for (let key = 0; key < 3000; key++) {
+        const s = cast(hero(), at(6, day), key).fishing!.session!;
+        if (s.fishId === target.id) { seen++; if (s.king) kings++; }
+      }
+      return { seen, kings };
+    };
+    const lucky = count(on), plain = count(on + 1);
+    expect(lucky.seen).toBeGreaterThan(plain.seen * 2);
+    expect(lucky.kings / lucky.seen).toBeGreaterThan(0.06);
+    const catchOn = (day: number) => {
+      for (let key = 0; ; key++) {
+        const p = cast(hero(), at(6, day), key);
+        if (p.fishing!.session!.fishId === target.id) return finish(p).fishing!.receipt!.news;
+      }
+    };
+    expect([catchOn(on), catchOn(on + 1)]).toEqual([true, false]);
+  });
+
+  it('鱼王先出缺的种类，集齐鱼王得称号', () => {
+    const p = hero();
+    p.fishing = { ...g.emptyFishing(), kingDry: 50, landed: 60, fish: Object.fromEntries(spot.fish.map(f =>
+      [f.id, { count: 6, best: f.min * 10, firstDay: 1, flawless: 0, kings: f.id === 'jinxuli' ? 0 : 1 }])) };
+    p.unlockedTitleIds.push('灵溪钓客');
+    for (let key = 0; key < 40; key++) expect(cast(p, at(6), key).fishing!.session!).toMatchObject({ fishId: 'jinxuli', king: true });
+    expect(cast(p, at(12)).fishing!.session!.king).toBe(true);
+    const done = finish(cast(p));
+    expect(done.fishing!.receipt!.titles).toEqual(['金鳞钓主']);
+    expect(g.equipTitle(done, '金鳞钓主').ok).toBe(true);
+    expect(g.validPlayerSaveState(done)).toBe(true);
   });
 
   it('坏存档被拒绝', () => {

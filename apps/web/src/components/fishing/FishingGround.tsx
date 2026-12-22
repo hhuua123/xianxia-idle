@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  FISHING, fishAboutToDash, fishConfig, fishingBand, fishingFlow, fishingKingStones, fishingPaidLeft, fishingPrizesLeft, fishingReward,
+  FISHING, fishAboutToDash, fishConfig, fishingBand, fishingFlow, fishingDay, fishingKingStones, fishingNews, fishingPaidLeft, fishingPrizesLeft, fishingReward,
   fishingSpot, fishingState, fishingUnlocked, simulateFishing,
   type FishingCommand, type FishingReceipt, type FishingResult, type FishingScene, type FishingSession, type PlayerState,
 } from '@xianxia/shared';
 import { GameBackButton } from '../game/GameBackButton';
 import { GameButton } from '../game/GameButton';
-import { FishBook, fishArt, fishSize } from './FishBook';
+import { FishBook, bandNames, fishArt, fishSize } from './FishBook';
 import { ReelArc, Tackle } from './Tackle';
 import { useFishingSound, type FishingSound } from './useFishingSound';
 import './fishing.css';
@@ -35,6 +35,8 @@ export function FishingGround({ player, now, run, onBack }: FishingProps) {
   const spot = fishingSpot(session?.spotId ?? spotId)!;
   const band = FISHING.bands.find(b => b.id === fishingBand(now()))!;
   const paidLeft = fishingPaidLeft(player, now()), rate = fishingReward(player), prizesLeft = fishingPrizesLeft(player, now());
+  const news = fishingNews(spot, fishingDay(now()));
+  const newsLine = <>今日鱼讯：<b>{news.name}</b> · {news.bands.includes(fishingBand(now())) ? '此时可钓' : `${bandNames(news)}出没`}</>;
   const [book, setBook] = useState(false);
   const [casting, setCasting] = useState(false);
   const [notice, setNotice] = useState('');
@@ -124,11 +126,12 @@ export function FishingGround({ player, now, run, onBack }: FishingProps) {
         <div className="fishing-stage">
           <Tackle line={false} />
           {receipt ? <ResultCard receipt={receipt} /> : orphan !== null || notice || state.landed > 0
-            ? <p className="fishing-hint" role="status">{orphan !== null ? '正在收起上一竿…' : notice || spot.text}</p>
+            ? <p className="fishing-hint" role="status">{orphan !== null ? '正在收起上一竿…' : notice || <>{spot.text}<span className="fishing-news">{newsLine}，更易上钩，也更易遇见鱼王</span></>}</p>
             : <ol className="fishing-steps" aria-label="垂钓步骤">
               <li><b>一</b>鱼漂轻晃别动，猛地沉下去再提竿</li>
               <li><b>二</b>按住，玉钩往右；松开，玉钩往左</li>
               <li><b>三</b>让玉钩留在金圈里，直到金线走满</li>
+              <li className="fishing-news">{newsLine}</li>
             </ol>}
         </div>
         <footer className="fishing-controls">
@@ -137,14 +140,14 @@ export function FishingGround({ player, now, run, onBack }: FishingProps) {
             return <GameButton skin="custom" key={s.id} aria-pressed={s.id === spot.id} disabled={!open || casting || orphan !== null}
               onClick={() => { setSpotId(s.id); setShown(null); setNotice(''); }}>{s.name}{!open && <small>练气后期开放</small>}</GameButton>;
           })}</div>
-          <p className="fishing-prize">{paidLeft > 0 ? `上岸 ${rate.landed} 灵石 · 失手 ${rate.failed} · 新鱼另加 ${rate.landed * FISHING.firstCatchMultiplier}`
+          <p className="fishing-prize">{receipt ? newsLine : paidLeft > 0 ? `上岸 ${rate.landed} 灵石 · 失手 ${rate.failed} · 新鱼另加 ${rate.landed * FISHING.firstCatchMultiplier}`
             : `今日有奖已用完 · 新鱼仍得 ${rate.landed * FISHING.firstCatchMultiplier} 灵石`}<br />
             <b>{prizesLeft > 0 ? `鱼王大奖 ${fishingKingStones(player)} 灵石 + 洗髓丹 ${FISHING.king.marrow} · 今日还剩 ${prizesLeft} 次` : '今日鱼王大奖已领完，明日再来'}</b></p>
           <GameButton skin="custom" className="fishing-action" busy={casting || orphan !== null} onClick={() => void cast()}>
             {casting ? '抛竿中' : receipt ? '再抛' : '抛竿'}</GameButton>
         </footer>
       </>}
-    <FishBook open={book} onClose={() => setBook(false)} state={state} spot={spot} band={fishingBand(now())} />
+    <FishBook open={book} onClose={() => setBook(false)} state={state} spot={spot} band={fishingBand(now())} dayKey={fishingDay(now())} />
   </main>;
 }
 
@@ -279,12 +282,12 @@ function ResultCard({ receipt }: { receipt: FishingReceipt }) {
     {fish ? <>
       <small>{FISHING.rarities[fish.rarity].name}{receipt.isNew ? ' · 首次钓到' : receipt.isRecord ? ' · 新纪录' : ''}</small>
       <img src={fishArt(fish.id)} alt="" />
-      {(receipt.king || receipt.flawless || receipt.sharp) && <div className="fishing-marks">
-        {receipt.king && <b className="king-seal">鱼王</b>}{receipt.flawless && <b>无瑕</b>}{receipt.sharp && <b>妙手提竿</b>}</div>}
+      {(receipt.news || receipt.king || receipt.flawless || receipt.sharp) && <div className="fishing-marks">
+        {receipt.king && <b className="king-seal">鱼王</b>}{receipt.news && <b className="news-seal">鱼讯</b>}{receipt.flawless && <b>无瑕</b>}{receipt.sharp && <b>妙手提竿</b>}</div>}
       <h2>{fish.name}<span>{fishSize(receipt.size)}</span></h2>
       <p>{fish.text}</p>
     </> : <><h2>{title}</h2><p>{tip}</p></>}
-    {receipt.title && <strong className="fishing-title">鱼谱集齐，得称号「{receipt.title}」</strong>}
+    {receipt.titles.map(t => <strong key={t} className="fishing-title">{FISHING.spots.some(s => s.kingTitle === t) ? '鱼王' : '鱼谱'}集齐，得称号「{t}」</strong>)}
     {receipt.prize && <strong className="fishing-title">鱼王大奖</strong>}
     {receipt.stones > 0 && <strong>灵石 +{receipt.stones}{receipt.marrow > 0 && ` · 洗髓丹 +${receipt.marrow}`}</strong>}
     {receipt.prize && !receipt.marrow && <em>背包已满，洗髓丹已折成灵石</em>}

@@ -21,6 +21,8 @@ export interface FishingSpot {
   id: string; name: string; text: string; scene: string; requiredPeriod: number;
   /** 集齐本地鱼谱所得称号，不加属性。 */
   title: string;
+  /** 集齐本地鱼王所得称号，不加属性。 */
+  kingTitle: string;
   /** 暗流：push 为推力，与玉钩移速同单位。 */
   flow: { push: number; everyMs: number; lastMs: number } | null;
   fish: FishConfig[];
@@ -51,8 +53,10 @@ export interface FishingReceipt {
   sharp: boolean; flawless: boolean; king: boolean;
   /** 是否得了每日鱼王大奖，及所得洗髓丹；背包放不下时折成灵石，此数为 0。 */
   prize: boolean; marrow: number;
-  /** 集齐一地时新得的称号。 */
-  title: string | null;
+  /** 是否当日鱼讯所指的鱼。 */
+  news: boolean;
+  /** 集齐鱼谱或鱼王时新得的称号。 */
+  titles: string[];
 }
 export interface FishRecord { count: number; best: number; firstDay: number; flawless: number; kings: number }
 export interface FishingState {
@@ -93,6 +97,14 @@ export function fishingUnlocked(p: PlayerState, spot: FishingSpot = FISHING.spot
   return over > 0 || (over === 0 && p.realm.periodIndex >= spot.requiredPeriod);
 }
 export const fishingComplete = (s: FishingState, spot: FishingSpot) => spot.fish.every(f => s.fish[f.id]);
+export const fishingKingsComplete = (s: FishingState, spot: FishingSpot) => spot.fish.every(f => s.fish[f.id]?.kings);
+/** 今日鱼讯：每地每天一种少见以上的鱼，按日轮换，人人相同。 */
+export function fishingNews(spot: FishingSpot, dayKey: number): FishConfig {
+  const pool = spot.fish.filter(f => f.rarity !== 'common');
+  return pool[(dayKey + FISHING.spots.indexOf(spot)) % pool.length];
+}
+/** 至多再上岸几尾，下一尾上钩的必是鱼王。 */
+export const fishingKingWait = (s: FishingState) => Math.max(0, FISHING.king.sureAfter - s.kingDry);
 export const fishingReward = (p: PlayerState) =>
   [...FISHING.rewards].reverse().find(r => realmRank(p.realm.realmId) >= realmRank(r.realmId)) ?? FISHING.rewards[0];
 export const fishingDay = (nowMs: number) => getMapDayKey(Math.floor(nowMs / 1000));
@@ -127,11 +139,20 @@ function drawSession(p: PlayerState, spot: FishingSpot, serial: number, calm: bo
     const missing = pool.filter(f => !s.fish[f.id]);
     if (missing.length) pool = missing;
   }
-  const weight = (f: FishConfig) => FISHING.rarities[f.rarity].weight;
-  let left = roll() * pool.reduce((n, f) => n + weight(f), 0);
-  const fish = pool.find(f => (left -= weight(f)) < 0) ?? pool[pool.length - 1];
+  const news = fishingNews(spot, fishingDay(nowMs));
+  const weight = (f: FishConfig) => FISHING.rarities[f.rarity].weight * (f === news ? FISHING.news.weight : 1);
+  const pick = (from: FishConfig[]) => {
+    let left = roll() * from.reduce((n, f) => n + weight(f), 0);
+    return from.find(f => (left -= weight(f)) < 0) ?? from[from.length - 1];
+  };
+  let fish = pick(pool);
   const big = roll(), K = FISHING.king;
-  const king = roll() < K.chance || s.kingDry >= K.sureAfter;
+  const king = roll() < (fish === news ? FISHING.news.kingChance : K.chance) || s.kingDry >= K.sureAfter;
+  // 鱼王先出还没有鱼王的种类，免得集齐全凭运气。
+  if (king && s.fish[fish.id]?.kings) {
+    const missing = pool.filter(f => !s.fish[f.id]?.kings);
+    if (missing.length) fish = pick(missing);
+  }
   const biteMs = snap(T.biteMinMs + roll() * (T.biteMaxMs - T.biteMinMs));
   // 假动作只出现在真咬之前，且与真咬隔开，保证看得清。
   const feints: number[] = [];
@@ -293,7 +314,8 @@ export function validFishing(value: unknown): value is FishingState | undefined 
         typeof r.isNew !== 'boolean' || typeof r.isRecord !== 'boolean' || typeof r.sharp !== 'boolean' ||
         typeof r.flawless !== 'boolean' || typeof r.king !== 'boolean' ||
         typeof r.prize !== 'boolean' || (r.prize && !r.king) || !whole(r.marrow, r.prize ? FISHING.king.marrow : 0) ||
-        (r.title !== null && !FISHING.spots.some(s => s.title === r.title)) || !whole(r.streak)) return false;
+        typeof r.news !== 'boolean' || !Array.isArray(r.titles) || r.titles.length > 2 ||
+        !r.titles.every(t => FISHING.spots.some(s => s.title === t || s.kingTitle === t)) || !whole(r.streak)) return false;
   }
   return true;
 }
@@ -342,7 +364,8 @@ export function executeFishing(p: PlayerState, c: FishingCommand, seed: BattleSe
   const receipt: FishingReceipt = { source: 'fishing', runId: s.runId, spotId: s.spotId, result, paid: s.paid,
     fishId: landed ? s.fishId : null, size: landed ? s.size : 0, stones, isNew,
     isRecord: landed && !!known && s.size > known.best, streak, sharp: landed && scene.sharp, flawless: landed && scene.flawless,
-    king: landed && s.king, prize, marrow, title: null };
+    king: landed && s.king, prize, marrow,
+    news: landed && fishingNews(fishingSpot(s.spotId)!, s.dayKey).id === s.fishId, titles: [] };
   next.fishing = { ...structuredClone(old), session: null, receipt, streak, topStreak: Math.max(old.topStreak, streak),
     landed: old.landed + (landed ? 1 : 0), kingPrizes: old.kingPrizes + (prize ? 1 : 0) };
   if (landed) {
@@ -352,9 +375,10 @@ export function executeFishing(p: PlayerState, c: FishingCommand, seed: BattleSe
     next.fishing.kingDry = s.king ? 0 : old.kingDry + 1;
     next.fishing.pity[s.spotId] = isNew ? 0 : (old.pity[s.spotId] ?? 0) + 1;
     const spot = fishingSpot(s.spotId)!;
-    if (fishingComplete(next.fishing, spot) && !next.unlockedTitleIds.includes(spot.title)) {
-      next.unlockedTitleIds.push(spot.title);
-      receipt.title = spot.title;
+    for (const [done, title] of [[fishingComplete(next.fishing, spot), spot.title],
+      [fishingKingsComplete(next.fishing, spot), spot.kingTitle]] as const) if (done && !next.unlockedTitleIds.includes(title)) {
+      next.unlockedTitleIds.push(title);
+      receipt.titles.push(title);
     }
   }
   return succeedAction(next, receipt);

@@ -24,7 +24,8 @@ export const TITLES = deepFreeze([
     passiveEffects: [],
     activeEffects: [{ kind: 'cultivationPerRound', amount: stage.perRound }],
   })),
-  ...fishing.spots.map(s => ({ id: s.title, name: s.title, description: `集齐${s.name}鱼谱。`, passiveEffects: [], activeEffects: [] })),
+  ...fishing.spots.flatMap(s => [[s.title, `集齐${s.name}鱼谱。`], [s.kingTitle, `集齐${s.name}十种鱼王。`]])
+    .map(([title, description]) => ({ id: title, name: title, description, passiveEffects: [], activeEffects: [] })),
   ...RENOWN_RANKS.slice(1).map(r=>({id:r.title,name:r.title,description:'川国声望 '+r.at+' · '+r.benefit,passiveEffects:[],activeEffects:[]})),
 ]);
 export function equipTitle(state: PlayerState, titleId: string) {

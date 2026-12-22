@@ -134,6 +134,7 @@ for (const [width, height] of [[375, 667], [1280, 720]]) test(`翠微钓台与�
   await page.getByRole('button', { name: '翠微钓台' }).click();
   await expect(page.getByRole('heading', { name: '翠微钓台' })).toBeVisible();
   await page.locator('.fishing-bg').evaluate((img: HTMLImageElement) => img.decode());
+  await expect(page.locator('.fishing-news')).toContainText('今日鱼讯');
   await shot('idle');
   // 鱼王较难，脱钩后仍然保底，再试即可。
   const card = page.getByRole('status', { name: '本竿结果' });
@@ -158,6 +159,21 @@ for (const [width, height] of [[375, 667], [1280, 720]]) test(`翠微钓台与�
   await page.locator('.fish-grid img').last().evaluate((img: HTMLImageElement) => img.decode());
   await page.waitForTimeout(600);
   await shot('book');
+  const king = page.locator('.fish-grid [data-king]'), id = await king.getAttribute('data-fish');
+  await king.getByRole('button').click();
+  const detail = page.locator('.fish-detail');
+  await expect(detail).toContainText('1 尾');
+  await detail.locator('img').evaluate((img: HTMLImageElement) => img.decode());
+  await page.waitForTimeout(400);
+  await shot('detail');
+  expect(await detail.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.getByRole('button', { name: '返回列表' }).click();
+  await expect(page.locator(`[data-fish="${id}"] button`)).toBeFocused();
+  await expect(page.locator('.fish-grid').getByText(/今日鱼讯/)).toHaveCount(1);
+  await page.locator('.fish-grid [data-known="false"] button').first().click();
+  await expect(detail).toContainText('钓到后方知');
+  await shot('unknown');
+  await page.getByRole('button', { name: '返回列表' }).click();
   await page.getByRole('button', { name: '灵溪浅滩', exact: true }).last().click();
   await expect(page.locator('.fish-grid [data-known="true"]')).toHaveCount(1);
 });
