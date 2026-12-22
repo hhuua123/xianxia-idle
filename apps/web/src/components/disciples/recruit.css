@@ -1,0 +1,565 @@
+/* 山门纳徒：左侧品阶题签，右侧法坛与招募，开卷后翻牌。 */
+.dt-recruit {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px;
+  min-height: 0;
+  background:
+    linear-gradient(90deg, #fdf8eeb3, #fdf8ee40 60%, transparent),
+    url('/assets/disciples/gate.jpg') center/cover;
+}
+.rd-rail {
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 10px;
+}
+.dt-shell .rd-rail button {
+  display: grid;
+  grid-template: 1fr 1fr / 46px 1fr;
+  align-items: center;
+  column-gap: 8px;
+  padding: 6px 10px;
+  font: inherit;
+  text-align: left;
+  color: var(--seal);
+  background: #fcf8ecde;
+  border: 1px solid #b8a57a96;
+  border-radius: 12px 3px;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.rd-rail img {
+  grid-row: 1 / 3;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.rd-rail strong {
+  align-self: end;
+}
+.rd-rail span {
+  align-self: start;
+  font-size: 14px;
+  color: var(--tea);
+}
+.dt-shell .rd-rail button[aria-pressed='true'] {
+  background: #fffaf0;
+  border-color: var(--seal);
+  box-shadow:
+    0 0 0 2px var(--seal),
+    inset 0 0 0 3px #cfa86144;
+  transform: translateX(3px);
+}
+.rd-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  gap: 6px;
+}
+.rd-altar {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  max-height: 290px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.rd-altar > img {
+  position: relative;
+  width: 68%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 10px #4c341740);
+  animation:
+    rd-enter 0.35s ease-out,
+    rd-float 3.4s ease-in-out 0.35s infinite;
+}
+.rd-altar > i {
+  position: absolute;
+  border-radius: 50%;
+}
+.rd-glow {
+  inset: 4%;
+  background: radial-gradient(circle, #fffbea 12%, color-mix(in srgb, var(--seal) 34%, transparent) 52%, transparent 70%);
+  animation: rd-breathe 3.4s ease-in-out infinite;
+}
+.rd-ring {
+  inset: 2%;
+  border: 1px solid color-mix(in srgb, var(--seal) 60%, transparent);
+  background: var(--sys-chart) center / 100% 100% no-repeat;
+  animation: rd-turn 60s linear infinite;
+}
+.rd-ring.is-inner {
+  inset: 13%;
+  background: none;
+  border: 2px dotted color-mix(in srgb, var(--seal) 65%, transparent);
+  animation: rd-turn 22s linear infinite reverse;
+}
+.rd-altar > .rd-mote {
+  left: calc(16% + var(--n) * 13%);
+  bottom: 14%;
+  width: 6px;
+  height: 6px;
+  background: #fff6cf;
+  box-shadow: 0 0 8px 2px var(--seal);
+  opacity: 0;
+  animation: rd-rise 3.6s ease-in calc(var(--n) * -1.37s) infinite;
+}
+/* 等候回执时法坛加速，卷轴震动。 */
+.rd-stage[data-casting] .rd-ring {
+  animation-duration: 3s;
+}
+.rd-stage[data-casting] .rd-mote {
+  animation-duration: 0.9s;
+}
+.rd-stage[data-casting] .rd-altar > img {
+  animation: rd-shake 0.22s linear infinite;
+}
+.rd-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: min(100%, 430px);
+  padding: 10px 12px 6px;
+  border: 1px solid #b49b63;
+  border-radius: 16px 4px;
+  background: var(--paper);
+}
+.dt-shell .rd-panel h3 {
+  color: var(--seal);
+  font-size: 22px;
+  line-height: 1.2;
+}
+.rd-pity {
+  display: flex;
+  gap: 5px;
+}
+.rd-pity i {
+  width: 15px;
+  height: 6px;
+  border-radius: 6px 2px;
+  background: #cbbb98;
+}
+.rd-pity i[data-lit] {
+  background: var(--seal);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--seal) 60%, transparent);
+}
+.dt-shell .rd-odds-link {
+  padding: 2px 10px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: #246053;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rd-odds {
+  display: grid;
+  margin-bottom: 10px;
+}
+.rd-odds li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  border-bottom: 1px dotted #b4976277;
+}
+.rd-odds img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.rd-odds b {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 开卷 ---------- */
+.rd-reveal {
+  --seal: #5b8bcb;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  overflow: clip;
+  color: #fbf1d8;
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--seal) 38%, #14241f), #0f1c18 72%);
+  font: 500 14px/1.4 var(--font-scroll);
+  animation: rd-fade 0.25s ease-out;
+}
+.rd-reveal[open] {
+  display: grid;
+  place-items: center;
+}
+.rd-reveal[data-tier='purple'] {
+  --seal: #a673c9;
+}
+.rd-reveal[data-tier='gold'] {
+  --seal: #dc9a45;
+}
+.rd-reveal[data-tier='cyan'] {
+  --seal: #3fb8a2;
+}
+.rd-reveal::backdrop {
+  background: #0f1c18;
+}
+.rd-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150vmax;
+  height: 150vmax;
+  margin: -75vmax;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    transparent 0 9deg,
+    color-mix(in srgb, var(--seal) 26%, transparent) 14deg,
+    transparent 20deg 30deg
+  );
+  -webkit-mask: radial-gradient(circle, #000, transparent 62%);
+  mask: radial-gradient(circle, #000, transparent 62%);
+  animation: rd-turn 40s linear infinite;
+  pointer-events: none;
+}
+.rd-omen {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.rd-omen img {
+  position: relative;
+  width: min(56vw, 300px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  animation: rd-burst 0.95s ease-in both;
+}
+.rd-omen i {
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf0, var(--seal) 45%, transparent 70%);
+  animation: rd-flare 0.95s ease-in both;
+}
+.rd-reveal[data-lucky] .rd-omen i {
+  background: radial-gradient(circle, #fff, #ffdc83 45%, transparent 70%);
+}
+.rd-box {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  width: min(820px, 100%);
+}
+.rd-box h3 {
+  margin: 0;
+  font: 700 24px/1.4 var(--font-realm);
+  letter-spacing: 0.15em;
+  color: #ffe9b4;
+}
+.rd-cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rd-cards.is-1 {
+  grid-template-columns: min(60vw, 230px);
+  justify-content: center;
+}
+.rd-cards li {
+  position: relative;
+  perspective: 800px;
+  animation: rd-deal 0.34s ease-out calc(var(--i) * 30ms) backwards;
+}
+.rd-cards li > div {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  transform-style: preserve-3d;
+  transform: rotateY(180deg);
+  transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.rd-cards li[data-shown] > div {
+  transform: none;
+}
+.rd-back,
+.rd-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px 3px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.rd-back {
+  transform: rotateY(180deg);
+  border: 1px solid #c9a662;
+  background: url('/assets/system/card_back.webp') center/cover;
+}
+.rd-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 2px;
+  overflow: hidden;
+  text-align: center;
+  color: #33423b;
+  border: 1px solid #c4ab74;
+  background: radial-gradient(circle at 50% 35%, #fff, #f2e8d0);
+}
+.rd-face img {
+  width: 56%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.rd-face b {
+  font: 700 15px/1.3 var(--font-scroll);
+}
+.rd-face small {
+  font-size: 13px;
+  line-height: 1.25;
+  color: #6a5839;
+}
+.rd-cards li[data-kind='disciple'] .rd-face {
+  justify-content: flex-start;
+  padding-top: 0;
+  border: 2px solid #f0c668;
+  background: linear-gradient(#fff8e2, color-mix(in srgb, var(--seal) 12%, #fff1cd));
+}
+.rd-cards li[data-kind='disciple'] img {
+  width: 100%;
+  height: 56%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: 50% 20%;
+  border-bottom: 1px solid #e3bd66;
+}
+.rd-cards li[data-kind='disciple'] b {
+  font-size: 17px;
+  color: color-mix(in srgb, var(--seal) 55%, #2b1c06);
+}
+.rd-cards.is-1 li[data-kind='disciple'] img {
+  height: 66%;
+}
+.rd-cards.is-1 .rd-face b {
+  font-size: 22px;
+}
+.rd-cards.is-1 .rd-face small {
+  font-size: 15px;
+}
+/* 道徒翻面时迸光，随后卡面掠过一道流光。 */
+.rd-cards li[data-kind='disciple'][data-shown]::before {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  background: radial-gradient(circle, #ffe9a6, #ffd36b77 40%, transparent 68%);
+  animation: rd-pop 0.8s ease-out both;
+}
+.rd-cards li[data-kind='disciple'][data-shown] > div {
+  box-shadow: 0 0 22px 3px #ffd36b99;
+  border-radius: 10px 3px;
+}
+.rd-cards li[data-kind='disciple'][data-shown] .rd-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 38%, #fffbe0cc 50%, transparent 62%);
+  transform: translateX(-100%);
+  animation: rd-sheen 2.6s ease-in-out 0.45s infinite;
+}
+.rd-accept {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  min-height: 76px;
+}
+.rd-accept p {
+  margin: 0;
+  color: #f3e3ba;
+}
+.rd-accept .seal-button {
+  min-width: 140px;
+}
+@keyframes rd-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes rd-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rd-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+@keyframes rd-float {
+  50% {
+    transform: translateY(-4%);
+  }
+}
+@keyframes rd-breathe {
+  50% {
+    opacity: 0.6;
+    transform: scale(1.06);
+  }
+}
+@keyframes rd-rise {
+  20% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-150px);
+  }
+}
+@keyframes rd-shake {
+  25% {
+    transform: translate(-2px, 1px) rotate(-1.5deg);
+  }
+  75% {
+    transform: translate(2px, -1px) rotate(1.5deg);
+  }
+}
+@keyframes rd-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  25%,
+  60% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.04) rotate(-2deg);
+  }
+  52% {
+    transform: scale(1.04) rotate(2deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+@keyframes rd-flare {
+  0%,
+  45% {
+    opacity: 0.2;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(9);
+  }
+}
+@keyframes rd-deal {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.8);
+  }
+}
+@keyframes rd-pop {
+  from {
+    opacity: 1;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+@keyframes rd-sheen {
+  45%,
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (max-width: 650px) {
+  .dt-recruit {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 6px;
+    padding: 6px;
+  }
+  .rd-rail {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+    gap: 6px;
+  }
+  .dt-shell .rd-rail button {
+    grid-template: auto auto / 30px 1fr;
+    column-gap: 4px;
+    padding: 4px;
+    line-height: 1.25;
+  }
+  .dt-shell .rd-rail button[aria-pressed='true'] {
+    transform: none;
+  }
+  .rd-rail span {
+    font-size: 12px;
+  }
+  .rd-panel {
+    gap: 3px;
+    padding: 6px 8px 2px;
+  }
+  .dt-shell .rd-panel h3 {
+    font-size: 19px;
+  }
+  .rd-reveal {
+    padding: 12px;
+  }
+  .rd-cards {
+    gap: 7px;
+  }
+  .rd-cards.is-10 li > div {
+    aspect-ratio: 3 / 5.4;
+  }
+  .rd-cards.is-10 .rd-face b {
+    font-size: 13px;
+  }
+  .rd-cards.is-10 .rd-face small {
+    font-size: 12px;
+  }
+  .rd-cards.is-10 .rd-face {
+    gap: 2px;
+  }
+  .rd-cards.is-10 li[data-kind='disciple'] img {
+    height: 48%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dt-recruit *,
+  .rd-reveal,
+  .rd-reveal *,
+  .rd-reveal *::before,
+  .rd-reveal *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .rd-cards li[data-kind='disciple'][data-shown]::before,
+  .rd-cards li[data-kind='disciple'][data-shown] .rd-face::after {
+    display: none;
+  }
+}

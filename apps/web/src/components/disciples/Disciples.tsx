@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import {
   DISCIPLE_GIFTS,
   DISCIPLE_RULES as R,
-  DISCIPLE_TIERS,
   PROGRESSION,
   SECRET_REALMS,
   canStationDisciple,
@@ -22,10 +21,10 @@ import { GameInput, GameSelect } from '../game/GameFields';
 import { SealButton, ScrollModal } from '../game';
 import { useDiscipleAction, type Desk } from './useDiscipleAction';
 import { DiscipleTournament } from './DiscipleTournament';
+import { Recruit } from './Recruit';
 import './disciples.css';
 
 const item = (id: string) => getItemConfig(id)!;
-const ticket = (tier: Disciple['tier']) => 'disciple_recruit_' + tier;
 type Page = '名册' | '纳徒' | '大比';
 export function Disciples({ p }: { p: PlayerState }) {
   const all = p.disciples?.units ?? [],
@@ -121,68 +120,6 @@ export function Disciples({ p }: { p: PlayerState }) {
         </ScrollModal>
       )}
     </section>
-  );
-}
-
-function Recruit({ p, busy, send }: Desk) {
-  const [tier, set] = useState<Disciple['tier']>(
-    () => DISCIPLE_TIERS.find((t) => countUnlockedItem(p, ticket(t))) ?? 'blue',
-  );
-  const left = countUnlockedItem(p, ticket(tier)),
-    seats = p.disciples?.units.filter((v) => v.tier === tier).length ?? 0;
-  return (
-    <div className="dt-recruit" data-tier={tier}>
-      <header>
-        <h3>山门纳徒</h3>
-        <p>须弥渡 · 镇压异兽结师缘</p>
-      </header>
-      <div className="dt-scrolls">
-        {DISCIPLE_TIERS.map((t) => (
-          <button key={t} data-tier={t} aria-pressed={tier === t} disabled={busy} onClick={() => set(t)}>
-            <img alt="" src={item(ticket(t)).icon} />
-            <strong>{R.tiers[t].name}</strong>
-            <span>× {countUnlockedItem(p, ticket(t))}</span>
-          </button>
-        ))}
-      </div>
-      <div className="dt-paper">
-        <strong>
-          {item(ticket(tier)).name}　{seats} / {R.seats} 席
-        </strong>
-        <p>
-          {seats === R.seats
-            ? '门下已满，本品只得物资，保底不变'
-            : '至多再用 ' + (R.pity - (p.disciples?.pity[tier] ?? 0)) + ' 卷必得同品道徒'}
-        </p>
-        <div className="dt-row">
-          {R.loot
-            .filter((l) => l.itemId)
-            .map((l) => (
-              <img
-                key={l.itemId}
-                width="32"
-                height="32"
-                alt={item(l.itemId).name}
-                title={item(l.itemId).name}
-                src={item(l.itemId).icon}
-              />
-            ))}
-          <small>或灵石</small>
-        </div>
-        <div className="dt-row">
-          {([1, 10] as const).map((count) => (
-            <SealButton
-              key={count}
-              disabled={busy || left < count}
-              variant={count === 1 ? 'jade' : 'gold'}
-              onClick={() => void send({ type: 'recruit', tier, count })}
-            >
-              {count === 1 ? '单招' : '十招'}
-            </SealButton>
-          ))}
-        </div>
-      </div>
-    </div>
   );
 }
 

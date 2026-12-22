@@ -20,8 +20,9 @@ const errors: Record<string, string> = {
 export function useDiscipleAction(p: PlayerState) {
   const [busy, lock] = useState(false),
     [note, tell] = useState('');
-  async function send(command: DiscipleCommand) {
-    if (busy) return false;
+  /** 需要回执内容时用 run，只关心成败时用 send。 */
+  async function run(command: DiscipleCommand) {
+    if (busy) return;
     lock(true);
     tell('');
     try {
@@ -39,11 +40,12 @@ export function useDiscipleAction(p: PlayerState) {
         tell(errors[reason] || result.feedback.message || '还未收到回音');
         if (reason === 'disciple_stale' || reason === 'disciple_station') void syncClient.syncNow();
       }
-      return result.confirmed;
+      return result;
     } finally {
       lock(false);
     }
   }
-  return { p, busy, send, note, tell };
+  const send = async (command: DiscipleCommand) => (await run(command))?.confirmed ?? false;
+  return { p, busy, run, send, note, tell };
 }
 export type Desk = ReturnType<typeof useDiscipleAction>;
