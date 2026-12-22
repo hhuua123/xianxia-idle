@@ -126,9 +126,7 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
   const current = player.mapProgress.currentMapNodeId;
   const [artifactSource] = useState(()=>dailyRealmsUnlocked(player) && !pending ? useGameStore.getState().artifactSource : undefined);
   useEffect(()=>{ if(artifactSource)useGameStore.setState({artifactSource:undefined}); },[artifactSource]);
-  const [fishingEntry] = useState(()=>!!useGameStore.getState().fishingEntry && fishingUnlocked(player));
-  useEffect(()=>{ if(fishingEntry)useGameStore.setState({fishingEntry:undefined}); },[fishingEntry]);
-  const [view, setView] = useState<'atlas' | 'city' | 'tower' | 'arena' | 'xuanlu' | 'dailyRealms' | 'fishing'>(artifactSource?'dailyRealms':fishingEntry?'fishing':'atlas'),
+  const [view, setView] = useState<'atlas' | 'city' | 'tower' | 'arena' | 'xuanlu' | 'dailyRealms' | 'fishing'>(artifactSource?'dailyRealms':'atlas'),
     [selected, setSelected] = useState<string>(() => pending?.realmId ?? current),
     [openedPath, setOpenedPath] = useState<SecretRealmConfig | null>(null),
     [notice, setNotice] = useActionNotice<React.ReactNode>(''),
@@ -303,7 +301,7 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
   const sect = node.kind === 'sect' && player.mapProgress.lessons?.includes('sect') ? getSectConfig(node.id) : undefined;
   usePageScene(view === 'atlas' ? '' : view);
   if(view==='dailyRealms')return <SecretRealms initialId={artifactSource} onBack={()=>setView('atlas')}/>;
-  if(view==='fishing')return <FishingGame backLabel={fishingEntry?'返回大厅':undefined} onBack={()=>fishingEntry?setTab('cultivate'):setView('atlas')}/>;
+  if(view==='fishing')return <FishingGame onBack={()=>setView('atlas')}/>;
   if(view==='arena')return <SwordArena onBack={()=>setView('atlas')}/>;
   if(view==='tower')return <TrialSanctuary kind="tower" onBack={()=>setView('atlas')}/>;
   if(view==='xuanlu')return <XuanluRealm onBack={()=>setView('atlas')}/>;

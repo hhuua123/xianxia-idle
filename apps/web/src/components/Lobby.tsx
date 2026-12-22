@@ -3,7 +3,7 @@ import {Renown,seal} from './renown/Renown';
 import { GameButton } from './game/GameButton';
 import { PhoneScrollArea } from './phone/PhonePages';
 import {LobbyGuide} from './LobbyGuide';
-import {availableLessons,fishingPaidLeft,fishingUnlocked,moduleUnlocked} from '@xianxia/shared';
+import {availableLessons,moduleUnlocked} from '@xianxia/shared';
 import { GameInbox } from './GameInbox';
 import { useActionNotice } from './game/ActionNotice';
 import { InfoPopover } from './game/InfoPopover';
@@ -235,9 +235,6 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
       useGameStore.setState({ neishiPanel: 'gear' });
     setTab(id);
   };
-  const fishing = fishingUnlocked(player) && moduleUnlocked(player, 'map');
-  const casts = fishing ? fishingPaidLeft(player, syncClient.now()) : 0;
-  const goFishing = () => { setTab('map'); useGameStore.setState({ fishingEntry: true }); };
   return (
     <main
       className="lobby-v2"
@@ -367,12 +364,6 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
               <span className="lv2-quick-label">{e.name}</span>
             </GameButton>
           ))}
-          {fishing && <GameButton skin="custom" type="button" className="lv2-quick-item" onClick={goFishing}
-            aria-label={casts ? `垂钓 今日有奖还剩 ${casts} 竿` : '垂钓'}>
-            <span className="lv2-slip"><img src="/assets/fishing/jade-fish.webp" alt="" /></span>
-            <span className="lv2-quick-label">垂钓</span>
-            {casts > 0 && <span className="lv2-quick-badge" aria-hidden="true">{casts}</span>}
-          </GameButton>}
         </nav>
 
         <LobbyLog />

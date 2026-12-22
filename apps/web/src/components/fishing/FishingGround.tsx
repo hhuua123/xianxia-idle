@@ -17,7 +17,6 @@ export interface FishingProps {
   /** 成功返回 null。 */
   run: (command: FishingCommand) => Promise<{ reason?: string; message: string } | null>;
   onBack: () => void;
-  backLabel?: string;
 }
 const STEP = FISHING.feel.stepMs;
 const OUTCOMES: Record<FishingResult, [string, string]> = {
@@ -30,7 +29,7 @@ const OUTCOMES: Record<FishingResult, [string, string]> = {
 const calmMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-export function FishingGround({ player, now, run, onBack, backLabel = '返回山河图' }: FishingProps) {
+export function FishingGround({ player, now, run, onBack }: FishingProps) {
   const state = fishingState(player), session = state.session;
   const [spotId, setSpotId] = useState(() => state.receipt?.spotId ?? FISHING.spots[0].id);
   const spot = fishingSpot(session?.spotId ?? spotId)!;
@@ -109,7 +108,7 @@ export function FishingGround({ player, now, run, onBack, backLabel = '返回山
   return <main className="fishing" data-band={band.id} data-spot={spot.id}>
     <img key={spot.id} className="fishing-bg" src={spot.scene} alt="" />
     <header className="fishing-header">
-      <GameBackButton label={backLabel} onClick={leave} />
+      <GameBackButton label="返回山河图" onClick={leave} />
       <h1>{spot.name}</h1>
       <GameButton fit className="fishing-book-entry" disabled={!!session} onClick={() => setBook(true)}>
         鱼谱 {spot.fish.filter(f => state.fish[f.id]).length}/{spot.fish.length}
