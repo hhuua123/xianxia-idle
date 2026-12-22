@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { createInitialPlayerState, executeFishing, FISHING, type FishingCommand } from '@xianxia/shared';
+import { createInitialPlayerState, emptyFishing, executeFishing, FISHING, type FishingCommand } from '@xianxia/shared';
 import { FishingGround } from '../components/fishing/FishingGround';
 
-/** 试玩页：?fishingPreview=dawn|day|dusk|night，不读写真实存档。 */
+/** 试玩页：?fishingPreview=dawn|day|dusk|night，加 &king 则下一尾上钩的必是鱼王，不读写真实存档。 */
 export default function FishingPreview() {
   const [shift] = useState(() => {
     const band = FISHING.bands.find(b => b.id === new URLSearchParams(location.search).get('fishingPreview'));
@@ -12,7 +12,9 @@ export default function FishingPreview() {
   });
   const [player, setPlayer] = useState(() => {
     const p = createInitialPlayerState();
-    p.realm = { ...p.realm, realmId: 'qi' };
+    p.realm = { ...p.realm, realmId: 'qi', periodIndex: 2 };
+    if (new URLSearchParams(location.search).has('king')) p.fishing = { ...emptyFishing(), kingDry: 50, landed: 50,
+      fish: { qingbeiji: { count: 50, best: 60, firstDay: 20000, flawless: 0, kings: 0 } } };
     return p;
   });
   const now = () => Math.floor(Date.now() + shift);

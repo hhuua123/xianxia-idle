@@ -60,7 +60,7 @@ const arc = (from: number, to: number, r: number) => {
   return `M${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}`;
 };
 /** 水弧：金圈是鱼，玉钩归玩家。外侧金线为上岸进度，内侧青线为灵竿蓄势。 */
-export function ReelArc({ scene, left }: { scene: FishingScene; left: boolean }) {
+export function ReelArc({ scene, left, flow }: { scene: FishingScene; left: boolean; flow: -1 | 0 | 1 }) {
   const [hx, hy] = on(scene.hook, 300), [fx, fy] = on(scene.fish, 300), power = scene.powerMs > 0;
   const turn = (p: number) => (p - 50) / 50 * SPREAD;
   return <svg className="fishing-arc" viewBox="14 16 372 104" data-hook={scene.hook.toFixed(1)} data-fish={scene.fish.toFixed(1)}
@@ -68,6 +68,10 @@ export function ReelArc({ scene, left }: { scene: FishingScene; left: boolean })
     role="progressbar" aria-label="上岸进度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(scene.progress)}>
     <path className="arc-bed" d={arc(0, 100, 300)} />
     <path className="arc-water" d={arc(0, 100, 300)} />
+    {flow !== 0 && <g className="arc-flow" data-on={scene.flow !== 0 || undefined}>{[0, 1, 2, 3, 4, 5].map(i => {
+      const at = (((i * 100 / 6 + flow * scene.elapsedMs * 0.045) % 100) + 100) % 100, [x, y] = on(at, 300);
+      return <path key={i} transform={`translate(${x} ${y}) rotate(${turn(at)}) scale(${flow} 1)`} d="M-7 -8L3 0L-7 8M2 -8L12 0L2 8" />;
+    })}</g>}
     <path className="arc-ring-edge" d={arc(scene.fish - scene.half, scene.fish + scene.half, 300)} />
     <path className="arc-ring" d={arc(scene.fish - scene.half, scene.fish + scene.half, 300)} />
     <path className="arc-core" d={arc(scene.fish - scene.half * 0.5, scene.fish + scene.half * 0.5, 300)} />

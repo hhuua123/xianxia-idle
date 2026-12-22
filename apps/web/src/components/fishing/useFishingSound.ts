@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { useAudioSettings } from '../../stores/audioSettings';
 
-export type FishingSound = 'cast' | 'nibble' | 'bite' | 'dash' | 'power' | 'land' | 'perfect' | 'lose';
+export type FishingSound = 'cast' | 'nibble' | 'bite' | 'king' | 'dash' | 'power' | 'land' | 'perfect' | 'lose';
 /** 每个音：起始频率、结束频率、延迟秒、时长秒、音量。 */
 const NOTES: Record<FishingSound, number[][]> = {
   cast: [[900, 320, 0, 0.18, 0.03], [420, 160, 0.72, 0.16, 0.06]],
   nibble: [[620, 760, 0, 0.07, 0.03]],
   bite: [[520, 130, 0, 0.26, 0.11], [260, 90, 0.05, 0.3, 0.07]],
+  king: [[520, 90, 0, 0.4, 0.12], [98, 98, 0.05, 1.1, 0.12], [147, 147, 0.3, 1.1, 0.08]],
   dash: [[240, 560, 0, 0.16, 0.05]],
   power: [[392, 392, 0, 0.5, 0.05], [587, 587, 0.09, 0.6, 0.05]],
   land: [[392, 392, 0, 0.6, 0.05], [494, 494, 0.12, 0.6, 0.05], [587, 587, 0.24, 0.9, 0.05]],

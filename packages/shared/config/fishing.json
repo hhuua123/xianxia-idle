@@ -3,6 +3,7 @@
   "dailyPaid": 5,
   "pityLandings": 60,
   "firstCatchMultiplier": 2,
+  "king": { "chance": 0.04, "sureAfter": 50, "sizeMin": 1.15, "sizeMax": 1.5, "ring": 0.93, "gain": 0.85 },
   "rewards": [
     { "realmId": "qi", "landed": 30, "failed": 10 },
     { "realmId": "foundation", "landed": 60, "failed": 20 },
@@ -57,6 +58,9 @@
       "id": "lingxi",
       "name": "灵溪浅滩",
       "text": "山泉过石，水浅见底。鱼各有脾气，摸熟了才好钓。",
+      "requiredPeriod": 0,
+      "title": "灵溪钓客",
+      "flow": null,
       "scene": "/assets/fishing/lingxi.webp",
       "fish": [
         { "id": "qingbeiji", "name": "青背鲫", "rarity": "common", "style": "drift", "bands": ["dawn", "day", "dusk", "night"], "min": 3, "max": 9, "text": "背青腹白，溪中最常见的一尾。" },
@@ -69,6 +73,27 @@
         { "id": "tingyuqiu", "name": "听雨鳅", "rarity": "fine", "style": "drift", "bands": ["day", "night"], "min": 4, "max": 11, "text": "雨前必出，乡人以它占晴雨。" },
         { "id": "yueyingyu", "name": "月影银鱼", "rarity": "rare", "style": "sly", "bands": ["dusk", "night"], "min": 3, "max": 8, "text": "天色一暗便浮上来，像水里落了月光。" },
         { "id": "jinxuli", "name": "金须灵鲤", "rarity": "legend", "style": "dart", "bands": ["dawn", "dusk"], "min": 20, "max": 50, "text": "金须垂水，传说见者当有机缘。" }
+      ]
+    },
+    {
+      "id": "cuiwei",
+      "name": "翠微钓台",
+      "text": "潭深水寒，底下有暗流。水往哪边推，就往反方向稳住玉钩。",
+      "requiredPeriod": 2,
+      "title": "寒潭钓叟",
+      "flow": { "push": 24, "everyMs": 4200, "lastMs": 1500 },
+      "scene": "/assets/fishing/cuiwei.webp",
+      "fish": [
+        { "id": "hanshuiji", "name": "寒水鲫", "rarity": "common", "style": "drift", "bands": ["dawn", "day", "dusk", "night"], "min": 4, "max": 10, "text": "鳞色如铁，潭水越冷越肯咬钩。" },
+        { "id": "bingwenlu", "name": "冰纹鲈", "rarity": "common", "style": "dart", "bands": ["dawn", "day", "dusk"], "min": 6, "max": 16, "text": "周身冰裂细纹，咬钩便往深处窜。" },
+        { "id": "tandiqiu", "name": "潭底石鳅", "rarity": "common", "style": "deep", "bands": ["dawn", "day", "night"], "min": 3, "max": 8, "text": "伏在潭底，像一块不肯动的石头。" },
+        { "id": "shuangkexie", "name": "霜壳蟹", "rarity": "common", "style": "sly", "bands": ["day", "dusk", "night"], "min": 2, "max": 7, "text": "壳上常年覆霜，钳住钩便横着走。" },
+        { "id": "yujigui", "name": "玉脊鲑", "rarity": "fine", "style": "dart", "bands": ["dawn", "day"], "min": 12, "max": 28, "text": "脊背一线莹白，逆瀑而上从不回头。" },
+        { "id": "youdengyu", "name": "幽灯鱼", "rarity": "fine", "style": "drift", "bands": ["dusk", "night"], "min": 4, "max": 12, "text": "额前一点微光，夜里照亮半尺寒水。" },
+        { "id": "biyangui", "name": "碧眼鳜", "rarity": "fine", "style": "sly", "bands": ["dawn", "dusk"], "min": 8, "max": 20, "text": "眼如碧玉，最会佯装力竭。" },
+        { "id": "panwoman", "name": "盘涡鳗", "rarity": "fine", "style": "deep", "bands": ["day", "night"], "min": 15, "max": 40, "text": "随暗流盘旋，难辨首尾。" },
+        { "id": "xuepoxun", "name": "雪魄鲟", "rarity": "rare", "style": "dart", "bands": ["dawn", "day"], "min": 30, "max": 80, "text": "背甲如雪，据说比这座钓台还老。" },
+        { "id": "qianyuanjiao", "name": "潜渊小蛟", "rarity": "legend", "style": "sly", "bands": ["dusk", "night"], "min": 40, "max": 120, "text": "头角初生，尚不知天高。放它归潭，或许来日再见。" }
       ]
     }
   ]

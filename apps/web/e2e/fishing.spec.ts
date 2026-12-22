@@ -125,3 +125,44 @@ test('练气前只提示境界，不进入', async ({ page }) => {
   await expect(page.getByText(/请修炼至练气初期后再来/)).toBeVisible();
   await expect(page.locator('.fishing')).toHaveCount(0);
 });
+
+for (const [width, height] of [[375, 667], [1280, 720]]) test(`翠微钓台与鱼王 ${width}`, async ({ page }, info) => {
+  test.setTimeout(60000);
+  await page.setViewportSize({ width, height });
+  await page.goto('/?fishingPreview=dusk&king');
+  const shot = (name: string) => page.screenshot({ path: info.outputPath(name + '.png') });
+  await page.getByRole('button', { name: '翠微钓台' }).click();
+  await expect(page.getByRole('heading', { name: '翠微钓台' })).toBeVisible();
+  await page.locator('.fishing-bg').evaluate((img: HTMLImageElement) => img.decode());
+  await shot('idle');
+  // 鱼王较难，脱钩后仍然保底，再试即可。
+  const card = page.getByRole('status', { name: '本竿结果' });
+  for (let tries = 0; tries < 3; tries++) {
+    await page.locator('.fishing-action').click();
+    await expect(page.getByRole('button', { name: '提竿' })).toBeEnabled();
+    const flow = tries ? null : page.waitForFunction(() => document.querySelector('.arc-flow[data-on]')).then(() => shot('flow')).catch(() => undefined);
+    await reel(page, 'mouse');
+    await card.waitFor();
+    if (await card.getByText('鱼王').count()) { void flow; break; }
+    await page.waitForTimeout(800);
+  }
+  await expect(card).toContainText('鱼王');
+  await card.locator('img').evaluate((img: HTMLImageElement) => img.decode());
+  await page.waitForTimeout(400);
+  await shot('king');
+  expect(await page.locator('.fishing').evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);
+  await page.getByRole('button', { name: /^鱼谱/ }).click();
+  await expect(page.locator('.fish-grid .king-seal')).toHaveCount(1);
+  await page.locator('.fish-grid img').last().evaluate((img: HTMLImageElement) => img.decode());
+  await page.waitForTimeout(600);
+  await shot('book');
+  await page.getByRole('button', { name: '灵溪浅滩', exact: true }).last().click();
+  await expect(page.locator('.fish-grid [data-known="true"]')).toHaveCount(1);
+});
+
+test('练气初期不能去翠微钓台', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await enterWithPlayer(page, hero('qi'));
+  await toStream(page, true);
+  await expect(page.getByRole('button', { name: /翠微钓台.*练气后期开放/ })).toBeDisabled();
+});

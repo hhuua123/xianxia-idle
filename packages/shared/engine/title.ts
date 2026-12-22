@@ -2,6 +2,7 @@ import { RENOWN_RANKS } from '../config/renown';
 import { hasTitle } from './renown';
 import { deepFreeze } from './configValidate';
 import config from '../config/titles.json';
+import fishing from '../config/fishing.json';
 import { TRIAL_CONFIG } from './trialConfig';
 import { clonePlayerState } from './state';
 import { rejectAction, succeedAction } from './action';
@@ -23,6 +24,7 @@ export const TITLES = deepFreeze([
     passiveEffects: [],
     activeEffects: [{ kind: 'cultivationPerRound', amount: stage.perRound }],
   })),
+  ...fishing.spots.map(s => ({ id: s.title, name: s.title, description: `集齐${s.name}鱼谱。`, passiveEffects: [], activeEffects: [] })),
   ...RENOWN_RANKS.slice(1).map(r=>({id:r.title,name:r.title,description:'川国声望 '+r.at+' · '+r.benefit,passiveEffects:[],activeEffects:[]})),
 ]);
 export function equipTitle(state: PlayerState, titleId: string) {

@@ -78,14 +78,17 @@ describe('灵溪垂钓', () => {
     expect(at0(100)).toMatchObject({ sharp: true });
     expect(at0(100).progress).toBeGreaterThan(f.perfectProgress);
     expect(at0(500).progress).toBeLessThan(f.startProgress + 1);
-    const taps = skilled(s);
-    let powered = false, before = at0(200).progress;
-    for (let ms = taps[0] + 20; ; ms += 20) {
-      const scene = g.simulateFishing(s, taps, ms);
-      if (scene.inside) expect(scene.progress).toBeGreaterThan(before);
-      powered ||= scene.powerMs > 0;
-      before = scene.progress;
-      if (scene.result) break;
+    let powered = false;
+    for (let key = 0; key < 20; key++) {
+      const one = cast(hero(), at(6), key).fishing!.session!, taps = skilled(one);
+      let before = g.simulateFishing(one, taps, taps[0]).progress;
+      for (let ms = taps[0] + 20; ; ms += 20) {
+        const scene = g.simulateFishing(one, taps, ms);
+        if (scene.inside) expect(scene.progress).toBeGreaterThan(before);
+        powered ||= scene.powerMs > 0;
+        before = scene.progress;
+        if (scene.result) break;
+      }
     }
     expect(powered).toBe(true);
   });
@@ -135,7 +138,7 @@ describe('灵溪垂钓', () => {
 
   it('久无新鱼时保底出未收集的种类，当前时辰没有则保留', () => {
     const p = hero();
-    const fish = Object.fromEntries(spot.fish.filter(f => f.id !== 'jinxuli').map(f => [f.id, { count: 1, best: f.min * 10, firstDay: 1, flawless: 0 }]));
+    const fish = Object.fromEntries(spot.fish.filter(f => f.id !== 'jinxuli').map(f => [f.id, { count: 1, best: f.min * 10, firstDay: 1, flawless: 0, kings: 0 }]));
     p.fishing = { ...g.emptyFishing(), pity: { lingxi: g.FISHING.pityLandings }, fish, landed: 9 };
     for (let key = 0; key < 40; key++) expect(cast(p, at(6), key).fishing!.session!.fishId).toBe('jinxuli');
     const noon = finish(cast(p, at(12)));
@@ -146,10 +149,69 @@ describe('灵溪垂钓', () => {
     expect(Object.keys(got.fishing!.fish)).toHaveLength(10);
   });
 
+  it('翠微钓台练气后期开放，暗流推钩，灵溪没有暗流', () => {
+    const go = (p: g.PlayerState, key = 1) => g.executeFishing(p, { type: 'cast', spotId: 'cuiwei', serial: 1 }, { keyLow: key, keyHigh: 5 }, at(12));
+    const late = hero();
+    expect(go(late).reason).toBe('fishing_realm');
+    late.realm.periodIndex = 2;
+    expect(go(hero('foundation')).ok).toBe(true);
+    for (const band of g.FISHING.bands) expect(g.fishAt(g.FISHING.spots[1], band.id as g.FishBand).length).toBeGreaterThanOrEqual(6);
+    expect(cast(hero()).fishing!.session!.flows).toEqual([]);
+    for (let key = 0; key < 100; key++) {
+      const r = go(late, key), s = r.nextState.fishing!.session!;
+      expect(g.validPlayerSaveState(r.nextState)).toBe(true);
+      expect(s.flows.length).toBeGreaterThan(6);
+      expect(g.simulateFishing(s, skilled(s), 60000).result).toBe('landed');
+      const mid = s.biteMs + 100 + Math.floor((s.flows[0] + s.flows[1]) / 40) * 20;
+      const end = s.biteMs + 100 + s.flows[1] - 20;
+      const still = { ...s, flows: [] }, taps = [s.biteMs + 100, s.biteMs + 700, s.biteMs + 1300, s.biteMs + 1900, s.biteMs + 2300];
+      const a = g.simulateFishing(s, taps, mid), b = g.simulateFishing(still, taps, mid);
+      if (a.phase === 'fighting' && b.phase === 'fighting' && end) {
+        expect(a.flow).toBe(s.flows[2] ? 1 : -1);
+        if (a.hook > 0 && a.hook < 100 && b.hook > 0 && b.hook < 100) expect(Math.sign(a.hook - b.hook)).toBe(a.flow);
+      }
+    }
+  });
+
+  it('鱼王更大更难，久未遇见必出，不额外给资源', () => {
+    let kings = 0;
+    for (let key = 0; key < 1500; key++) {
+      const s = cast(hero(), at(6), key).fishing!.session!, max = g.fishConfig(s.fishId)!.max * 10;
+      if (s.king) { kings++; expect(s.size).toBeGreaterThan(max); } else expect(s.size).toBeLessThanOrEqual(max);
+    }
+    expect(kings / 1500).toBeGreaterThan(0.025);
+    expect(kings / 1500).toBeLessThan(0.055);
+    const p = hero();
+    p.fishing = { ...g.emptyFishing(), kingDry: 50, landed: 50, fish: { qingbeiji: { count: 50, best: 60, firstDay: 1, flawless: 0, kings: 0 } },
+      dayKey: 20000, used: 5 };
+    const got = finish(cast(p));
+    const r = got.fishing!.receipt!;
+    expect(r).toMatchObject({ king: true, stones: r.isNew ? 60 : 0 });
+    expect(got.fishing!).toMatchObject({ kingDry: 0 });
+    expect(got.fishing!.fish[r.fishId!].kings).toBe(1);
+    expect(g.validPlayerSaveState(got)).toBe(true);
+    const s = cast(p).fishing!.session!, early = s.biteMs + 100;
+    expect(g.simulateFishing(s, [early], early).half).toBeLessThan(g.simulateFishing({ ...s, king: false }, [early], early).half);
+  });
+
+  it('集齐一地得称号，可佩戴，只发一次', () => {
+    const p = hero();
+    p.fishing = { ...g.emptyFishing(), pity: { lingxi: 60 }, landed: 9,
+      fish: Object.fromEntries(spot.fish.filter(f => f.id !== 'jinxuli').map(f => [f.id, { count: 1, best: f.min * 10, firstDay: 1, flawless: 0, kings: 0 }])) };
+    const done = finish(cast(p));
+    expect(done.fishing!.receipt!.title).toBe('灵溪钓客');
+    expect(done.unlockedTitleIds).toContain('灵溪钓客');
+    expect(done.unlockedTitleIds).not.toContain('寒潭钓叟');
+    expect(g.equipTitle(done, '灵溪钓客').ok).toBe(true);
+    expect(g.validPlayerSaveState(done)).toBe(true);
+    const again = finish(cast(done));
+    expect(again.fishing!.receipt!.title).toBeNull();
+  });
+
   it('坏存档被拒绝', () => {
     const p = finish(cast(hero()));
     expect(g.validPlayerSaveState(p)).toBe(true);
-    for (const broken of [{ used: 6 }, { landed: 9 }, { fish: { nope: { count: 1, best: 1, firstDay: 1, flawless: 0 } } }, { pity: { nope: 1 } }])
+    for (const broken of [{ used: 6 }, { landed: 9 }, { fish: { nope: { count: 1, best: 1, firstDay: 1, flawless: 0, kings: 0 } } }, { pity: { nope: 1 } }])
       expect(g.validFishing({ ...p.fishing, ...broken })).toBe(false);
   });
 });

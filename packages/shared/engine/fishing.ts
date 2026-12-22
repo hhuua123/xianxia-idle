@@ -17,7 +17,14 @@ export type FishBand = 'dawn' | 'day' | 'dusk' | 'night';
 export interface FishConfig {
   id: string; name: string; rarity: FishRarity; style: FishStyle; bands: FishBand[]; min: number; max: number; text: string;
 }
-export interface FishingSpot { id: string; name: string; text: string; scene: string; fish: FishConfig[] }
+export interface FishingSpot {
+  id: string; name: string; text: string; scene: string; requiredPeriod: number;
+  /** 集齐本地鱼谱所得称号，不加属性。 */
+  title: string;
+  /** 暗流：push 为推力，与玉钩移速同单位。 */
+  flow: { push: number; everyMs: number; lastMs: number } | null;
+  fish: FishConfig[];
+}
 export const FISHING = deepFreeze(raw as Omit<typeof raw, 'spots'> & { spots: FishingSpot[] });
 
 export type FishingCommand =
@@ -27,24 +34,31 @@ export type FishingResult = 'landed' | 'early' | 'late' | 'escaped' | 'left';
 export interface FishingSession {
   runId: number; spotId: string; dayKey: number; paid: boolean; calm: boolean; castAtMs: number;
   fishId: string;
+  king: boolean;
   /** 十分之一寸。 */
   size: number;
   biteMs: number;
   feints: number[];
   /** 鱼的行踪：时刻、位置成对排列，时刻从提竿那刻起算，位置 0～100。 */
   moves: number[];
+  /** 暗流：起、止、方向（0 往左，1 往右）三个一组，从提竿那刻起算。 */
+  flows: number[];
 }
 export interface FishingReceipt {
   source: 'fishing'; runId: number; spotId: string; result: FishingResult; paid: boolean;
   fishId: string | null; size: number; stones: number; isNew: boolean; isRecord: boolean; streak: number;
   /** 提竿及时；几乎全程未出圈。 */
-  sharp: boolean; flawless: boolean;
+  sharp: boolean; flawless: boolean; king: boolean;
+  /** 集齐一地时新得的称号。 */
+  title: string | null;
 }
-export interface FishRecord { count: number; best: number; firstDay: number; flawless: number }
+export interface FishRecord { count: number; best: number; firstDay: number; flawless: number; kings: number }
 export interface FishingState {
   version: 1; serial: number; dayKey: number; used: number;
   pity: Record<string, number>; fish: Record<string, FishRecord>;
   landed: number; streak: number; topStreak: number;
+  /** 距上次钓到鱼王又上岸了几尾。 */
+  kingDry: number;
   session: FishingSession | null; receipt: FishingReceipt | null;
 }
 export interface FishingScene {
@@ -55,19 +69,26 @@ export interface FishingScene {
   /** 上岸进度与灵竿蓄势，0～100。 */
   progress: number; charge: number; powerMs: number;
   /** 鱼正在猛冲。 */
-  dashing: boolean; sharp: boolean; flawless: boolean;
+  dashing: boolean;
+  /** 暗流方向，0 为无。 */
+  flow: -1 | 0 | 1;
+  sharp: boolean; flawless: boolean;
   result: FishingResult | null;
 }
 
 export const emptyFishing = (): FishingState => ({
   version: 1, serial: 0, dayKey: 0, used: 0, pity: {}, fish: {},
-  landed: 0, streak: 0, topStreak: 0, session: null, receipt: null,
+  landed: 0, streak: 0, topStreak: 0, kingDry: 0, session: null, receipt: null,
 });
 export const fishingState = (p: PlayerState): FishingState => p.fishing ?? emptyFishing();
 export const fishingSpot = (id: string) => FISHING.spots.find(s => s.id === id);
 export const fishConfig = (id: string) => FISHING.spots.flatMap(s => s.fish).find(f => f.id === id);
 const realmRank = (id: string) => REALMS.findIndex(r => r.id === id);
-export const fishingUnlocked = (p: PlayerState) => realmRank(p.realm.realmId) >= realmRank(FISHING.requiredRealm);
+export function fishingUnlocked(p: PlayerState, spot: FishingSpot = FISHING.spots[0]) {
+  const over = realmRank(p.realm.realmId) - realmRank(FISHING.requiredRealm);
+  return over > 0 || (over === 0 && p.realm.periodIndex >= spot.requiredPeriod);
+}
+export const fishingComplete = (s: FishingState, spot: FishingSpot) => spot.fish.every(f => s.fish[f.id]);
 export const fishingReward = (p: PlayerState) =>
   [...FISHING.rewards].reverse().find(r => realmRank(p.realm.realmId) >= realmRank(r.realmId)) ?? FISHING.rewards[0];
 export const fishingDay = (nowMs: number) => getMapDayKey(Math.floor(nowMs / 1000));
@@ -100,7 +121,8 @@ function drawSession(p: PlayerState, spot: FishingSpot, serial: number, calm: bo
   const weight = (f: FishConfig) => FISHING.rarities[f.rarity].weight;
   let left = roll() * pool.reduce((n, f) => n + weight(f), 0);
   const fish = pool.find(f => (left -= weight(f)) < 0) ?? pool[pool.length - 1];
-  const big = roll();
+  const big = roll(), K = FISHING.king;
+  const king = roll() < K.chance || s.kingDry >= K.sureAfter;
   const biteMs = snap(T.biteMinMs + roll() * (T.biteMaxMs - T.biteMinMs));
   // 假动作只出现在真咬之前，且与真咬隔开，保证看得清。
   const feints: number[] = [];
@@ -126,8 +148,15 @@ function drawSession(p: PlayerState, spot: FishingSpot, serial: number, calm: bo
     if (dash && roll() < style.turn) swim(from + (right ? -reach * 0.3 : reach * 0.3), DASH_MS * 1.3);
     at += style.restMs * (0.5 + roll()) / r.pace;
   }
+  const flows: number[] = [];
+  if (spot.flow) for (let from = 2200 + roll() * 1500; from < T.fightMaxMs;) {
+    const to = from + spot.flow.lastMs * (0.8 + roll() * 0.4);
+    flows.push(snap(from), snap(to), roll() < 0.5 ? 0 : 1);
+    from = to + spot.flow.everyMs * (0.6 + roll() * 0.6);
+  }
+  const size = king ? fish.max * (K.sizeMin + big * (K.sizeMax - K.sizeMin)) : fish.min + (fish.max - fish.min) * big * big;
   return { runId: serial, spotId: spot.id, dayKey: fishingDay(nowMs), paid, calm, castAtMs: nowMs + T.castMs,
-    fishId: fish.id, size: Math.round((fish.min + (fish.max - fish.min) * big * big) * 10), biteMs, feints, moves };
+    fishId: fish.id, king, size: Math.round(size * 10), biteMs, feints, moves, flows };
 }
 
 /** 从提竿起第 ms 毫秒鱼在哪里。i 为上次所在段，逐步推进时免得从头找。 */
@@ -144,10 +173,17 @@ export function fishAboutToDash(session: FishingSession, fightMs: number, ahead:
   return !now.dashing && soon.dashing;
 }
 
+/** 某一刻的暗流方向。提前取值可用来预警。 */
+export function fishingFlow(session: FishingSession, fightMs: number): -1 | 0 | 1 {
+  for (let i = 0; i < session.flows.length && session.flows[i] <= fightMs; i += 3)
+    if (fightMs < session.flows[i + 1]) return session.flows[i + 2] ? 1 : -1;
+  return 0;
+}
+
 /** 第一次按下是提竿，之后松开、按下交替。只依赖输入，不读时钟。 */
 export function simulateFishing(session: FishingSession, taps: readonly number[], untilMs: number): FishingScene {
   const scene: FishingScene = { phase: 'waiting', elapsedMs: 0, held: false, hook: 50, fish: 50, half: 0, inside: true,
-    progress: 0, charge: 0, powerMs: 0, dashing: false, sharp: false, flawless: false, result: null };
+    progress: 0, charge: 0, powerMs: 0, dashing: false, flow: 0, sharp: false, flawless: false, result: null };
   const end = (result: FishingResult, ms: number): FishingScene => ({ ...scene, phase: 'done', result, elapsedMs: ms });
   const strike = taps[0], windowMs = session.calm ? T.calmHookMs : T.hookMs, closes = session.biteMs + windowMs;
   if (strike !== undefined && strike <= untilMs) {
@@ -160,6 +196,8 @@ export function simulateFishing(session: FishingSession, taps: readonly number[]
     return scene;
   }
   const r = FISHING.rarities[fishConfig(session.fishId)!.rarity], dt = T.stepMs / 1000;
+  const ring = r.ring * (session.king ? FISHING.king.ring : 1), gain = r.gain * (session.king ? FISHING.king.gain : 1);
+  const push = fishingSpot(session.spotId)!.flow?.push ?? 0;
   scene.phase = 'fighting';
   scene.sharp = strike - session.biteMs <= T.perfectHookMs * (session.calm ? 2 : 1);
   scene.flawless = true;
@@ -173,16 +211,17 @@ export function simulateFishing(session: FishingSession, taps: readonly number[]
     scene.held = tap % 2 === 1;
     scene.fish = track.at;
     scene.dashing = track.dashing;
-    speed += ((scene.held ? T.hookSpeed : -T.hookSpeed) - speed) * T.smoothing;
+    scene.flow = push ? fishingFlow(session, fightMs) : 0;
+    speed += ((scene.held ? T.hookSpeed : -T.hookSpeed) + scene.flow * push - speed) * T.smoothing;
     scene.hook += speed * dt;
     // 撞到两端即停，不积攒惯性。
     if (scene.hook <= 0 || scene.hook >= 100) { scene.hook = scene.hook <= 0 ? 0 : 100; speed = 0; }
     const power = scene.powerMs > 0;
-    scene.half = r.ring + (power ? T.powerWidth : 0);
+    scene.half = ring + (power ? T.powerWidth : 0);
     const off = Math.abs(scene.hook - scene.fish);
     scene.inside = off <= scene.half;
     if (scene.inside) {
-      scene.progress += r.gain * (power ? T.powerGain : 1) * dt;
+      scene.progress += gain * (power ? T.powerGain : 1) * dt;
       if (!power) scene.charge += (off <= scene.half * T.coreShare ? T.coreCharge : T.ringCharge) * dt;
     } else if (fightMs > T.graceMs) {
       strayed += T.stepMs;
@@ -206,6 +245,10 @@ const rising = (v: unknown, max: number, length: number): v is number[] => Array
   v.every((n, i) => whole(n, max) && n % T.stepMs === 0 && (i === 0 || n > v[i - 1]));
 const validMoves = (v: unknown) => Array.isArray(v) && v.length >= 4 && v.length <= 400 && v.length % 2 === 0 &&
   v.every((n, i) => i % 2 ? whole(n, 100) : whole(n, T.fightMaxMs * 2) && (i === 0 || n >= v[i - 2]));
+const validFlows = (v: unknown) => Array.isArray(v) && v.length <= 120 && v.length % 3 === 0 &&
+  v.every((n, i) => i % 3 === 2 ? whole(n, 1) : whole(n, T.fightMaxMs * 2) && (i === 0 || n >= v[i % 3 ? i - 1 : i - 2]));
+/** 鱼王可超出寻常尺寸。 */
+const sizeCap = (fish: FishConfig) => Math.ceil(fish.max * 10 * FISHING.king.sizeMax);
 const RESULTS: readonly unknown[] = ['landed', 'early', 'late', 'escaped', 'left'];
 
 export function validFishing(value: unknown): value is FishingState | undefined {
@@ -213,13 +256,13 @@ export function validFishing(value: unknown): value is FishingState | undefined 
   if (!record(value) || value.version !== 1 || !whole(value.serial) || !whole(value.dayKey, 0xffffffff) ||
       !whole(value.used, FISHING.dailyPaid) || !record(value.pity) || !record(value.fish) ||
       !whole(value.landed) || !whole(value.streak) || !whole(value.topStreak) || value.streak > value.topStreak ||
-      value.topStreak > value.landed) return false;
+      value.topStreak > value.landed || !whole(value.kingDry, value.landed)) return false;
   if (!Object.entries(value.pity).every(([id, n]) => fishingSpot(id) && whole(n))) return false;
   let total = 0;
   for (const [id, r] of Object.entries(value.fish)) {
     const fish = fishConfig(id);
-    if (!fish || !record(r) || !whole(r.count, undefined, 1) || !whole(r.best, fish.max * 10, fish.min * 10) ||
-        !whole(r.firstDay, 0xffffffff) || !whole(r.flawless, r.count)) return false;
+    if (!fish || !record(r) || !whole(r.count, undefined, 1) || !whole(r.best, sizeCap(fish), fish.min * 10) ||
+        !whole(r.firstDay, 0xffffffff) || !whole(r.flawless, r.count) || !whole(r.kings, r.count)) return false;
     total += r.count;
   }
   if (total !== value.landed) return false;
@@ -228,7 +271,7 @@ export function validFishing(value: unknown): value is FishingState | undefined 
     if (!record(s) || s.runId !== value.serial || typeof s.fishId !== 'string' || typeof s.spotId !== 'string') return false;
     const fish = fishingSpot(s.spotId)?.fish.find(f => f.id === s.fishId);
     if (!fish || !whole(s.dayKey, 0xffffffff) || typeof s.paid !== 'boolean' || typeof s.calm !== 'boolean' ||
-        !whole(s.castAtMs) || !whole(s.size, fish.max * 10, fish.min * 10) || !whole(s.biteMs, T.biteMaxMs, T.biteMinMs) ||
+        !whole(s.castAtMs) || !whole(s.size, sizeCap(fish), fish.min * 10) || typeof s.king !== 'boolean' || !validFlows(s.flows) || !whole(s.biteMs, T.biteMaxMs, T.biteMinMs) ||
         s.biteMs % T.stepMs !== 0 || !rising(s.feints, T.biteMaxMs, 3) || !validMoves(s.moves)) return false;
   }
   if (value.receipt !== null) {
@@ -238,7 +281,8 @@ export function validFishing(value: unknown): value is FishingState | undefined 
         (r.result === 'landed') !== (typeof r.fishId === 'string' && !!fishConfig(r.fishId)) ||
         (r.result !== 'landed' && r.fishId !== null) || !whole(r.size) || !whole(r.stones) ||
         typeof r.isNew !== 'boolean' || typeof r.isRecord !== 'boolean' || typeof r.sharp !== 'boolean' ||
-        typeof r.flawless !== 'boolean' || !whole(r.streak)) return false;
+        typeof r.flawless !== 'boolean' || typeof r.king !== 'boolean' ||
+        (r.title !== null && !FISHING.spots.some(s => s.title === r.title)) || !whole(r.streak)) return false;
   }
   return true;
 }
@@ -249,7 +293,7 @@ export function executeFishing(p: PlayerState, c: FishingCommand, seed: BattleSe
   const old = fishingState(p);
   if (c.type === 'cast') {
     const spot = fishingSpot(c.spotId);
-    if (!spot || !fishingUnlocked(p)) return rejectAction(p, 'fishing_realm');
+    if (!spot || !fishingUnlocked(p, spot)) return rejectAction(p, 'fishing_realm');
     if (old.session) return rejectAction(p, 'fishing_active');
     if (c.serial !== old.serial + 1) return rejectAction(p, 'fishing_stale');
     if (!seed || !isValidRngKeyPart(seed.keyLow) || !isValidRngKeyPart(seed.keyHigh)) return rejectAction(p, 'invalid_seed');
@@ -276,14 +320,21 @@ export function executeFishing(p: PlayerState, c: FishingCommand, seed: BattleSe
   const streak = landed ? old.streak + 1 : 0;
   const receipt: FishingReceipt = { source: 'fishing', runId: s.runId, spotId: s.spotId, result, paid: s.paid,
     fishId: landed ? s.fishId : null, size: landed ? s.size : 0, stones, isNew,
-    isRecord: landed && !!known && s.size > known.best, streak, sharp: landed && scene.sharp, flawless: landed && scene.flawless };
+    isRecord: landed && !!known && s.size > known.best, streak, sharp: landed && scene.sharp, flawless: landed && scene.flawless,
+    king: landed && s.king, title: null };
   next.fishing = { ...structuredClone(old), session: null, receipt, streak, topStreak: Math.max(old.topStreak, streak),
     landed: old.landed + (landed ? 1 : 0) };
   if (landed) {
     next.fishing.fish[s.fishId] = { count: (known?.count ?? 0) + 1, best: Math.max(known?.best ?? 0, s.size),
       firstDay: known?.firstDay ?? s.dayKey,
-      flawless: (known?.flawless ?? 0) + (scene.flawless ? 1 : 0) };
+      flawless: (known?.flawless ?? 0) + (scene.flawless ? 1 : 0), kings: (known?.kings ?? 0) + (s.king ? 1 : 0) };
+    next.fishing.kingDry = s.king ? 0 : old.kingDry + 1;
     next.fishing.pity[s.spotId] = isNew ? 0 : (old.pity[s.spotId] ?? 0) + 1;
+    const spot = fishingSpot(s.spotId)!;
+    if (fishingComplete(next.fishing, spot) && !next.unlockedTitleIds.includes(spot.title)) {
+      next.unlockedTitleIds.push(spot.title);
+      receipt.title = spot.title;
+    }
   }
   return succeedAction(next, receipt);
 }
