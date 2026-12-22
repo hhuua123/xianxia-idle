@@ -2,6 +2,7 @@ import {
   ART,
   artifactIntentSchema,
   artifactStage,
+  artifactStrengthMaterials,
   awakeningOptions,
   insightSource,
   artifactName,
@@ -337,13 +338,15 @@ export function executeArtifact(
         [stones, qi, iron] = artifactUpgradeCost(x, c.type);
         if (c.type === 'strength') {
           if (x.plus >= 10) return deny('已达本阶上限');
-          const needed = x.grade ? 0 : x.plus >= 5 ? 2 : 1;
-          if (sum(c.raw) !== needed || !spendItems(next, ART.raw, c.raw)) return deny('强化材料不足');
+          const needed = artifactStrengthMaterials(x);
+          if (needed.some((n, i) => c.raw[i] !== n)) return deny('强化用量已变，请重新确认');
+          if (!spendItems(next, ART.raw, needed)) return deny('强化材料不足，四种原料各需 ' + needed[0] + ' 份');
           if (x.grade) {
             if (!a.spirits[x.grade]) return deny('请先炼制本阶灵髓');
             a.spirits[x.grade]--;
             x.paidSpirit[x.grade]++;
-          } else c.raw.forEach((n, i) => (x.paid[i] += n));
+          }
+          needed.forEach((n, i) => (x.paid[i] += n));
           x.plus++;
           if (!x.runes.length && artifactStage(x).runeCount) x.runes = rollSlots(x, [], random, true);
         } else {

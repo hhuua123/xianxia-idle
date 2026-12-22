@@ -2,7 +2,7 @@ import { ConfirmDialog } from '../game/ConfirmButton';
 import { GameChoice, GameQuantity } from '../game/GameFields';
 import { GameButton } from '../game/GameButton';
 import { ActionStatus } from '../game/ActionStatus';
-import { usePhoneList } from '../phone/PhonePages';
+import { DesktopScrollArea } from '../phone/PhonePages';
 import {NpcDialogue} from '../game/NpcDialogue';
 import { useActionNotice } from '../game/ActionNotice';
 import {ProgressionSupplyShop} from '../growth/ProgressionSupplyShop';
@@ -63,7 +63,6 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
   const gifts = player.inventory.filter(item => !item.locked && !item.enhanceLevel &&
     (getItemConfig(item.itemId)?.sellPrice ?? 0) > 0 &&
     !Object.values(player.equipmentSlots).some(gear => gear?.instanceId === item.instanceId));
-  const giftList = usePhoneList(gifts, 2, '备礼');
   const offers = gifts.filter(item => selected[item.instanceId] > 0).map(item => ({
     instanceId: item.instanceId, quantity: Math.min(selected[item.instanceId], item.quantity, 9999),
   }));
@@ -129,12 +128,12 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
     <section className="sect-conversation-body">
       {view!=='shop'&&view!=='gift'&&<blockquote aria-live="polite">「{guidance}」</blockquote>}
       {view === 'shop' && profession === 'alchemy' && <AlchemyWorkshop shopOnly />}
-      {view === 'shop' && profession === 'forging' && <><ProgressionSupplyShop vendor="forging"/><WorkshopMerchant profession="forging"/></>}
+      {view === 'shop' && profession === 'forging' && <DesktopScrollArea label="炼器物资"><ProgressionSupplyShop vendor="forging"/><WorkshopMerchant profession="forging"/></DesktopScrollArea>}
       {view === 'mentor' && profession === 'forging' && <ForgingWorkshop mentorOnly/>}
       {view === 'mentor' && profession === 'alchemy' && <AlchemyWorkshop mentorOnly />}
       {view === 'gift' && <div className="sect-conversation-gifts">
         <div className="sect-gift-heading"><h4>备一份薄礼</h4><span>还差 {Math.max(0, threshold - affinity - (giftPlan?.value ?? 0))} 点 · 满额退回余礼</span></div>
-        <div className="sect-conversation-gift-list">{giftList.visible.map(item => {
+        <div className="sect-conversation-gift-list" role="group" aria-label="赠礼清单">{gifts.map(item => {
           const count = Math.min(selected[item.instanceId] ?? 0, item.quantity, 9999);
           const name = getItemConfig(item.itemId)?.name ?? item.itemId;
           const value = getItemConfig(item.itemId)?.sellPrice ?? 0;
@@ -147,7 +146,6 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
             </div>}
           </div>;
         })}</div>
-        {giftList.controls}
         {!gifts.length && <p>纳戒暂无可赠之物。</p>}
         <div className="sect-conversation-offer">
           <p>已选 {offers.length} 种 · {totalCount} 份 <span>认可 +<GameNumber value={giftPlan?.value??0}/></span></p>

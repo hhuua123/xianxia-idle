@@ -446,8 +446,8 @@
           "name": "石花壁虎",
           "monsterId": "CGM_006",
           "stats": {
-            "health": 130,
-            "attack": 16,
+            "health": 133.9,
+            "attack": 16.48,
             "spirit": 60,
             "qiRecovery": 6,
             "physicalResist": 8.82353,
@@ -467,8 +467,8 @@
           "name": "听砂散人",
           "monsterId": "CGM_095",
           "stats": {
-            "health": 160,
-            "attack": 17,
+            "health": 164.8,
+            "attack": 17.51,
             "spirit": 60,
             "qiRecovery": 6,
             "physicalResist": 8.82353,
@@ -490,8 +490,8 @@
         "name": "卷沙婆",
         "monsterId": "CGM_048",
         "stats": {
-          "health": 220,
-          "attack": 23,
+          "health": 237.6,
+          "attack": 24.84,
           "spirit": 60,
           "qiRecovery": 6,
           "physicalResist": 8.82353,
@@ -513,8 +513,8 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 190,
-          "attack": 22,
+          "health": 195.7,
+          "attack": 22.66,
           "spirit": 60,
           "qiRecovery": 6,
           "physicalResist": 8.82353,
@@ -882,8 +882,8 @@
           "name": "剪雾燕",
           "monsterId": "CGM_005",
           "stats": {
-            "health": 327.780905,
-            "attack": 39.081569,
+            "health": 337.614332,
+            "attack": 40.254016,
             "spirit": 113.865817,
             "qiRecovery": 10.88236,
             "physicalResist": 17.751235,
@@ -903,8 +903,8 @@
           "name": "养烟道童",
           "monsterId": "CGM_096",
           "stats": {
-            "health": 403.422652,
-            "attack": 42.863657,
+            "health": 415.525332,
+            "attack": 44.149567,
             "spirit": 113.865817,
             "qiRecovery": 10.88236,
             "physicalResist": 17.751235,
@@ -926,8 +926,8 @@
         "name": "织雨蛾",
         "monsterId": "CGM_010",
         "stats": {
-          "health": 554.706147,
-          "attack": 57.992007,
+          "health": 599.082639,
+          "attack": 62.631368,
           "spirit": 113.865817,
           "qiRecovery": 10.88236,
           "physicalResist": 17.751235,
@@ -949,8 +949,8 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 479.064399,
-          "attack": 54.20992,
+          "health": 493.436331,
+          "attack": 55.836218,
           "spirit": 113.865817,
           "qiRecovery": 10.88236,
           "physicalResist": 17.751235,
@@ -1362,8 +1362,8 @@
         "name": "寻簪女魂",
         "monsterId": "CGM_064",
         "stats": {
-          "health": 1131.898861,
-          "attack": 117.370195,
+          "health": 1143.21785,
+          "attack": 118.543897,
           "spirit": 174.742692,
           "qiRecovery": 16.231181,
           "physicalResist": 28.345136,
@@ -1754,8 +1754,8 @@
           "name": "绯耳雷狲",
           "monsterId": "CGM_018",
           "stats": {
-            "health": 1345.415209,
-            "attack": 161.449825,
+            "health": 1412.685969,
+            "attack": 169.522316,
             "spirit": 160,
             "qiRecovery": 13,
             "physicalResist": 25,
@@ -1775,8 +1775,8 @@
           "name": "悬针女史",
           "monsterId": "CGM_100",
           "stats": {
-            "health": 1655.895642,
-            "attack": 173.869042,
+            "health": 1738.690424,
+            "attack": 182.562494,
             "spirit": 160,
             "qiRecovery": 13,
             "physicalResist": 25,
@@ -1798,8 +1798,8 @@
         "name": "墨斗量山傀",
         "monsterId": "CGM_086",
         "stats": {
-          "health": 2716.703788,
-          "attack": 281.549302,
+          "health": 3097.042318,
+          "attack": 320.966204,
           "spirit": 160,
           "qiRecovery": 13,
           "physicalResist": 25,
@@ -1821,8 +1821,8 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 1966.376075,
-          "attack": 223.545912,
+          "health": 2064.694879,
+          "attack": 234.723208,
           "spirit": 160,
           "qiRecovery": 13,
           "physicalResist": 25,
@@ -2186,8 +2186,8 @@
           "name": "锁井铜尸",
           "monsterId": "CGM_076",
           "stats": {
-            "health": 2137.160702,
-            "attack": 255.728631,
+            "health": 2244.018737,
+            "attack": 268.515063,
             "spirit": 188.470929,
             "qiRecovery": 14.719021,
             "physicalResist": 28.655916,
@@ -2207,8 +2207,8 @@
           "name": "折光散修",
           "monsterId": "CGM_101",
           "stats": {
-            "health": 2630.351633,
-            "attack": 276.604438,
+            "health": 2761.869215,
+            "attack": 290.43466,
             "spirit": 188.470929,
             "qiRecovery": 14.719021,
             "physicalResist": 28.655916,
@@ -2230,8 +2230,8 @@
         "name": "养砚先生",
         "monsterId": "CGM_103",
         "stats": {
-          "health": 4315.420646,
-          "attack": 448.355392,
+          "health": 4919.579536,
+          "attack": 511.125147,
           "spirit": 188.470929,
           "qiRecovery": 14.719021,
           "physicalResist": 28.655916,
@@ -2253,8 +2253,8 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 3123.542564,
-          "attack": 354.888712,
+          "health": 3279.719692,
+          "attack": 372.633148,
           "spirit": 188.470929,
           "qiRecovery": 14.719021,
           "physicalResist": 28.655916,
@@ -2618,8 +2618,8 @@
           "name": "蜡炬蝉",
           "monsterId": "CGM_014",
           "stats": {
-            "health": 3461.07714,
-            "attack": 415.994848,
+            "health": 3634.130997,
+            "attack": 436.79459,
             "spirit": 226.355595,
             "qiRecovery": 17.271794,
             "physicalResist": 33.904236,
@@ -2639,8 +2639,8 @@
           "name": "听葭道人",
           "monsterId": "CGM_102",
           "stats": {
-            "health": 4259.78725,
-            "attack": 445.946478,
+            "health": 4472.776613,
+            "attack": 468.243802,
             "spirit": 226.355595,
             "qiRecovery": 17.271794,
             "physicalResist": 33.904236,
@@ -2662,8 +2662,8 @@
         "name": "护炉余念",
         "monsterId": "CGM_065",
         "stats": {
-          "health": 6988.713456,
-          "attack": 722.696503,
+          "health": 7967.13334,
+          "attack": 823.874013,
           "spirit": 226.355595,
           "qiRecovery": 17.271794,
           "physicalResist": 33.904236,
@@ -2685,8 +2685,8 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 5058.497359,
-          "attack": 575.736871,
+          "health": 5311.422227,
+          "attack": 604.523715,
           "spirit": 226.355595,
           "qiRecovery": 17.271794,
           "physicalResist": 33.904236,
@@ -3050,8 +3050,8 @@
           "name": "岚骨山魈",
           "monsterId": "CGM_023",
           "stats": {
-            "health": 7911.460163,
-            "attack": 949.37522,
+            "health": 9335.522992,
+            "attack": 1120.26276,
             "spirit": 200,
             "qiRecovery": 14,
             "physicalResist": 27.659574,
@@ -3071,8 +3071,8 @@
           "name": "商陆丹师",
           "monsterId": "CGM_108",
           "stats": {
-            "health": 9737.181739,
-            "attack": 1022.404083,
+            "health": 11489.874452,
+            "attack": 1206.436818,
             "spirit": 200,
             "qiRecovery": 14,
             "physicalResist": 27.659574,
@@ -3094,8 +3094,8 @@
         "name": "伏钟夔牛",
         "monsterId": "CGM_022",
         "stats": {
-          "health": 15975.06379,
-          "attack": 1655.59752,
+          "health": 27796.610995,
+          "attack": 2880.739685,
           "spirit": 200,
           "qiRecovery": 14,
           "physicalResist": 27.659574,
@@ -3117,8 +3117,8 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 11562.903315,
-          "attack": 1314.519535,
+          "health": 13644.225912,
+          "attack": 1551.133051,
           "spirit": 200,
           "qiRecovery": 14,
           "physicalResist": 27.659574,
@@ -3135,8 +3135,8 @@
         ]
       },
       "drops": {
-        "spiritStoneMin": 90,
-        "spiritStoneMax": 150,
+        "spiritStoneMin": 180,
+        "spiritStoneMax": 300,
         "items": [
           {
             "itemId": "lingcao_3",
@@ -3178,11 +3178,11 @@
         }
       },
       "ambushBonus": {
-        "spiritStones": 245,
+        "spiritStones": 490,
         "reputation": 11
       },
       "bossReward": {
-        "spiritStones": 1050,
+        "spiritStones": 2100,
         "items": [
           {
             "itemId": "starter_3_weapon",
@@ -3482,8 +3482,8 @@
           "name": "盐镜玄姬",
           "monsterId": "CGM_055",
           "stats": {
-            "health": 12367.691179,
-            "attack": 1485.350503,
+            "health": 14593.875591,
+            "attack": 1752.713594,
             "spirit": 229.931354,
             "qiRecovery": 15.712569,
             "physicalResist": 30.985791,
@@ -3503,8 +3503,8 @@
           "name": "汲星子",
           "monsterId": "CGM_107",
           "stats": {
-            "health": 15221.773758,
-            "attack": 1595.83112,
+            "health": 17961.693034,
+            "attack": 1883.080722,
             "spirit": 229.931354,
             "qiRecovery": 15.712569,
             "physicalResist": 30.985791,
@@ -3526,8 +3526,8 @@
         "name": "守潮鼋",
         "monsterId": "CGM_021",
         "stats": {
-          "health": 24973.222576,
-          "attack": 2585.204567,
+          "health": 43453.407282,
+          "attack": 4498.255947,
           "spirit": 229.931354,
           "qiRecovery": 15.712569,
           "physicalResist": 30.985791,
@@ -3549,8 +3549,8 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 18075.856337,
-          "attack": 2056.167019,
+          "health": 21329.510478,
+          "attack": 2426.277082,
           "spirit": 229.931354,
           "qiRecovery": 15.712569,
           "physicalResist": 30.985791,
@@ -3567,8 +3567,8 @@
         ]
       },
       "drops": {
-        "spiritStoneMin": 107,
-        "spiritStoneMax": 179,
+        "spiritStoneMin": 225,
+        "spiritStoneMax": 375,
         "items": [
           {
             "itemId": "lingcao_3",
@@ -3610,11 +3610,11 @@
         }
       },
       "ambushBonus": {
-        "spiritStones": 280,
+        "spiritStones": 600,
         "reputation": 12
       },
       "bossReward": {
-        "spiritStones": 1200,
+        "spiritStones": 2600,
         "items": [
           {
             "itemId": "starter_3_helm",
@@ -3914,8 +3914,8 @@
           "name": "雪脊猞猁",
           "monsterId": "CGM_025",
           "stats": {
-            "health": 19334.600237,
-            "attack": 2317.020917,
+            "health": 21654.752265,
+            "attack": 2595.063427,
             "spirit": 264.465969,
             "qiRecovery": 17.643907,
             "physicalResist": 34.681643,
@@ -3935,8 +3935,8 @@
           "name": "守蜕真人",
           "monsterId": "CGM_106",
           "stats": {
-            "health": 23796.431058,
-            "attack": 2497.059707,
+            "health": 26652.002785,
+            "attack": 2796.706872,
             "spirit": 264.465969,
             "qiRecovery": 17.643907,
             "physicalResist": 34.681643,
@@ -3958,8 +3958,8 @@
         "name": "太素雪胎",
         "monsterId": "CGM_059",
         "stats": {
-          "health": 39041.019704,
-          "attack": 4044.201321,
+          "health": 53095.786797,
+          "attack": 5500.113797,
           "spirit": 264.465969,
           "qiRecovery": 17.643907,
           "physicalResist": 34.681643,
@@ -3981,8 +3981,8 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 28258.261883,
-          "attack": 3209.38708,
+          "health": 31649.253309,
+          "attack": 3594.51353,
           "spirit": 264.465969,
           "qiRecovery": 17.643907,
           "physicalResist": 34.681643,
@@ -3999,8 +3999,8 @@
         ]
       },
       "drops": {
-        "spiritStoneMin": 124,
-        "spiritStoneMax": 208,
+        "spiritStoneMin": 270,
+        "spiritStoneMax": 450,
         "items": [
           {
             "itemId": "lingcao_3",
@@ -4042,11 +4042,11 @@
         }
       },
       "ambushBonus": {
-        "spiritStones": 315,
+        "spiritStones": 720,
         "reputation": 13
       },
       "bossReward": {
-        "spiritStones": 1350,
+        "spiritStones": 3150,
         "items": [
           {
             "itemId": "starter_3_ring",
@@ -4346,8 +4346,8 @@
           "name": "山河合契主",
           "monsterId": "CGM_092",
           "stats": {
-            "health": 74199.946805,
-            "attack": 8894.480803,
+            "health": 92007.934038,
+            "attack": 11029.156196,
             "spirit": 206.879153,
             "qiRecovery": 12.371979,
             "physicalResist": 23.573741,
@@ -4367,8 +4367,8 @@
           "name": "负碑道人",
           "monsterId": "CGM_112",
           "stats": {
-            "health": 91323.011452,
-            "attack": 9584.159796,
+            "health": 113240.5342,
+            "attack": 11884.358147,
             "spirit": 206.879153,
             "qiRecovery": 12.371979,
             "physicalResist": 23.573741,
@@ -4390,8 +4390,8 @@
         "name": "周天列宿仪",
         "monsterId": "CGM_091",
         "stats": {
-          "health": 149826.815663,
-          "attack": 15521.831092,
+          "health": 286169.217916,
+          "attack": 29646.697386,
           "spirit": 206.879153,
           "qiRecovery": 12.371979,
           "physicalResist": 23.573741,
@@ -4413,8 +4413,8 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 108446.076099,
-          "attack": 12319.093732,
+          "health": 134473.134363,
+          "attack": 15275.676228,
           "spirit": 206.879153,
           "qiRecovery": 12.371979,
           "physicalResist": 23.573741,
@@ -4431,8 +4431,8 @@
         ]
       },
       "drops": {
-        "spiritStoneMin": 131,
-        "spiritStoneMax": 219,
+        "spiritStoneMin": 315,
+        "spiritStoneMax": 525,
         "items": [
           {
             "itemId": "lingcao_4",
@@ -4475,11 +4475,11 @@
         }
       },
       "ambushBonus": {
-        "spiritStones": 350,
+        "spiritStones": 840,
         "reputation": 14
       },
       "bossReward": {
-        "spiritStones": 1500,
+        "spiritStones": 3800,
         "items": [
           {
             "itemId": "starter_4_weapon",
@@ -4779,8 +4779,8 @@
           "name": "匣月玄狐",
           "monsterId": "CGM_029",
           "stats": {
-            "health": 156662.590053,
-            "attack": 18815.060444,
+            "health": 177028.72676,
+            "attack": 21261.018302,
             "spirit": 214.876201,
             "qiRecovery": 12.21014,
             "physicalResist": 22.730901,
@@ -4800,8 +4800,8 @@
           "name": "藏潮真君",
           "monsterId": "CGM_110",
           "stats": {
-            "health": 192815.49545,
-            "attack": 20253.401843,
+            "health": 217881.509858,
+            "attack": 22886.344083,
             "spirit": 214.876201,
             "qiRecovery": 12.21014,
             "physicalResist": 22.730901,
@@ -4823,8 +4823,8 @@
         "name": "河图负碑灵",
         "monsterId": "CGM_060",
         "stats": {
-          "health": 431035.423888,
-          "attack": 40229.972896,
+          "health": 573277.113771,
+          "attack": 53505.863952,
           "spirit": 352.828065,
           "qiRecovery": 17.820702,
           "physicalResist": 38.221899,
@@ -4846,8 +4846,8 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 228968.400846,
-          "attack": 26045.641522,
+          "health": 258734.292956,
+          "attack": 29431.57492,
           "spirit": 214.876201,
           "qiRecovery": 12.21014,
           "physicalResist": 22.730901,
@@ -4864,8 +4864,8 @@
         ]
       },
       "drops": {
-        "spiritStoneMin": 152,
-        "spiritStoneMax": 254,
+        "spiritStoneMin": 375,
+        "spiritStoneMax": 625,
         "items": [
           {
             "itemId": "lingcao_4",
@@ -4908,11 +4908,11 @@
         }
       },
       "ambushBonus": {
-        "spiritStones": 385,
+        "spiritStones": 1000,
         "reputation": 15
       },
       "bossReward": {
-        "spiritStones": 1650,
+        "spiritStones": 4600,
         "items": [
           {
             "itemId": "starter_4_ring",

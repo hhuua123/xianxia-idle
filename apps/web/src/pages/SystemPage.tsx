@@ -1,7 +1,7 @@
 import { ConfirmDialog } from '../components/game/ConfirmButton';
 import { GameButton } from '../components/game/GameButton';
 import { ActionNotice } from '../components/game/ActionNotice';
-import { PhonePages } from '../components/phone/PhonePages';
+import { ScrollArea } from '../components/phone/PhonePages';
 import { useEffect, useState, type Ref } from 'react';
 import {
   resourceUnits, SYSTEM_CONFIG, getSystemAttention, getSystemItem, getSystemActivity, type SystemCategoryId,
@@ -175,14 +175,14 @@ export function SystemPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             </nav>
             <div className="sys-cat-body">
               <FretRule>{SYSTEM_CONFIG.categories.find((c) => c.id === category)?.name}</FretRule>
-              <PhonePages label={SYSTEM_CONFIG.categories.find(c => c.id === category)!.name} key={category}>{category === 'special'
+              <ScrollArea label={SYSTEM_CONFIG.categories.find(c => c.id === category)!.name} key={category}>{category === 'special'
                 ? <TaskPanel onCheckin={() => setCalendar(true)} submit={submit} busy={busy} goPanel={goPanel} />
-                : <SubsystemGrid category={category} submit={submit} busy={busy} />}</PhonePages>
+                : <SubsystemGrid category={category} submit={submit} busy={busy} />}</ScrollArea>
             </div>
           </div>
         )}
-        {panel === 'draw' && <PhonePages label="天机抽奖"><DrawPanel submit={submit} busy={busy} /></PhonePages>}
-        {panel === 'recycle' && <PhonePages label="系统回收"><RecyclePanel submit={submit} busy={busy} /></PhonePages>}
+        {panel === 'draw' && <ScrollArea label="天机抽奖"><DrawPanel submit={submit} busy={busy} /></ScrollArea>}
+        {panel === 'recycle' && <ScrollArea label="系统回收"><RecyclePanel submit={submit} busy={busy} /></ScrollArea>}
       </div>
 
       <ActionNotice message={notice?.text} tone={notice?.ok ? 'jade' : 'cinnabar'} eventKey={notice ?? undefined}/>

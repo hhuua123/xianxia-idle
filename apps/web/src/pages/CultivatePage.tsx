@@ -39,7 +39,7 @@ import {
 } from '../services/breakthroughPresentation';
 
 /** 大厅中央修炼轴：透明人物 + 境界灵气，底部修为状态与唯一主操作；渡劫准备弹窗。 */
-export function CultivationScene() {
+export function CultivationScene({ onInspect }: { onInspect?: () => void }) {
   const player = useGameStore((s) => s.player);
   const setActiveTab = useGameStore((s) => s.setActiveTab);
   const testRoots = useGameStore((s) => s.testRoots);
@@ -170,6 +170,7 @@ export function CultivationScene() {
           onClick: () => { submitted.current = false; if ((basePlan?.successRate ?? previewRate) >= 1) void runTribulation(0,0); else setShowTribulation(true); },
         };
       case 'weak':
+        if (player.spiritEyes?.remainingMs) return { title: '吞云兽重创 · 静养调息', label: '重伤未愈', note: '重伤剩余 '+Math.ceil(player.spiritEyes.remainingMs/1000)+'秒' };
         return { title: '天劫余威 · 静养调息', label: '调息之中', note: `虚弱调息中 · ${weakSeconds}秒` };
       case 'terminal':
         return { title: '已至当前境界上限', label: '静心修炼中', note: '已至当前境界终点' };
@@ -191,6 +192,7 @@ export function CultivationScene() {
         <span className="lv2-actor-shadow" aria-hidden="true" />
         {fx.includes('platform') && <img className="lv2-fx lv2-fx-platform" src={lobbyAsset('fx/cultivation_platform_foundation.webp')} alt="" />}
         <img className="lv2-actor-img" src={actor.src} alt={`${realm.name}打坐图`} />
+        {onInspect && <button type="button" className="lv2-inspect" aria-label="打坐人物 · 进入内视" title="内视" onClick={onInspect} />}
         {fx.includes('glow') && <img className="lv2-fx lv2-fx-glow" src={lobbyAsset('fx/cultivation_jindan_glow.webp')} alt="" />}
         {fx.includes('ring') && <img className="lv2-fx lv2-fx-ring" src={lobbyAsset('fx/cultivation_ring_qi.webp')} alt="" />}
         {fx.length > 0 && [1, 2, 3].map((i) => <span key={i} className={`lv2-spark s${i}`} aria-hidden="true" />)}
@@ -252,9 +254,13 @@ export function CultivationScene() {
           <p className="tribulation-chance-source">基础 {fmtPercent(plan?.baseRate ?? realm.tribulation?.baseSuccessRate ?? 1)} · 历劫底蕴 +{fmtPercent(failBonus)}{plan?.gardenBonus ? <> · 天机香 +{fmtPercent(plan.gardenBonus)}</> : null}{plan?.artifactBonus ? <> · 法宝 +{fmtPercent(plan.artifactBonus)}</> : null}{plan?.pillBonus ? <> · 破境丹 +{fmtPercent(plan.pillBonus)}</> : null}</p>
           </div>
           {(previewRate < 1 || plan?.gate==='realm') && <section className="tribulation-risk" role="note">
-            <h3>渡劫风险</h3>
+            {plan?.protectedBySoul ? <>
+            <h3>元婴遁 · 护劫一次</h3>
+            <p>若此劫未过，自动消耗一次元婴遁，保留修为，免去虚弱。</p>
+            <p>历劫悟道照常累积，已投入的丹药不退还。</p>
+            </> : <><h3>渡劫风险</h3>
             <p>失败扣除所需修为的 <b>20%</b>{plan && <>（<span title={exactCultivationMicro(plan.failureLossMicro)}>{formatCultivationMicro(plan.failureLossMicro)}</span>）</>}。</p>
-            <p>虚弱 <b>10 分钟</b>，期间无法再次渡劫。{pillCount > 0 && '已投入的破境丹不返还。'}</p>
+            <p>虚弱 <b>10 分钟</b>，期间无法再次渡劫。{pillCount > 0 && '已投入的破境丹不返还。'}</p></>}
           </section>}
           {breakthroughCost !== null && <p className="tribulation-invitation-cost">成功消耗修为 <b title={exactCultivationMicro(breakthroughCost)}>{formatCultivationMicro(breakthroughCost)}</b></p>}
           {basePlan?.pillId && <PojingPillPicker pillId={basePlan.pillId} count={pillCount} limit={pillLimit}
@@ -306,6 +312,7 @@ export function CultivatePage() {
     realm = getRealmConfig(player.realm.realmId);
   const cap = player.lifespan.base + player.lifespan.bonusYears;
   const remaining = lifespanRemainingRatio(player.age, cap);
+  const wounded = player.injury.active || !!player.spiritEyes?.remainingMs;
   const modern = player.numericVersion === 3;
   const cultivation = modern ? getCultivationProgress(player) : null;
   const requirement = cultivation?.nextCostMicro ?? null;
@@ -352,17 +359,17 @@ export function CultivatePage() {
         </dl>
         <div className="cultivation-status">
           <SealBadge
-            variant={remaining < 0.15 || player.injury.active ? 'cinnabar' : 'jade'}
+            variant={remaining < 0.15 || wounded ? 'cinnabar' : 'jade'}
           >
             {remaining <= 0
               ? '衰朽压制'
               : remaining < 0.15
                 ? '大限将至'
-                : player.injury.active
+                : wounded
                   ? '气息未稳'
                   : '气息平稳'}
           </SealBadge>
-          {player.injury.active && (
+          {wounded && (
             <SealBadge variant="cinnabar">重伤未愈 · 静养中</SealBadge>
           )}
           {!modern && player.cultivationBuff && (

@@ -26,7 +26,7 @@ describe('每日七境',()=>{
    for(let floor=1;floor<=6;floor++){const r=challenge(p,cfg.id as 'ice',floor);expect(r.detail?.won).toBe(true);p=r.nextState;}
    expect(g.countUnlockedItem(p,cfg.material3)).toBe(1);expect(g.countUnlockedItem(p,cfg.material6)).toBe(1);expect(challenge(p,cfg.id as 'ice',6).ok).toBe(false);
   }
-  expect(g.resourceUnits(p.resources.spiritStone-before)).toBe(4*1650);expect(g.validPlayerSaveState(p)).toBe(true);
+  expect(g.resourceUnits(p.resources.spiritStone-before)).toBe(4*1950);expect(g.validPlayerSaveState(p)).toBe(true);
  });
  it('资源副本逐层扣费，失败不扣费且不前进，资源不足原子拒绝',()=>{
   let p=player();for(let f=1;f<=6;f++){p=challenge(p,'sha',f).nextState;p=challenge(p,'fu',f).nextState;}
@@ -137,4 +137,123 @@ describe('六器共鸣材料',()=>{
    expect(g.countUnlockedItem(p,'secret_immortal_wood')).toBe(4);
    expect(g.validPlayerSaveState(p)).toBe(true);
  });
+});
+
+describe('法宝秘境重置',()=>{
+ const reset=(p:g.PlayerState,realmId:typeof g.ARTIFACT_REALM_IDS[number],resetNo:number)=>{
+   const {day,serial}=g.dailyRealmState(p);
+   return g.executeDailyRealm(p,{type:'reset',realmId,resetNo,day,serial:serial+1},seed);
+ };
+ it('四境分别扣费，重打恢复掉落并保留最高进度，次日刷新',()=>{
+   let p=player();p.immortalFate=20;
+   for(const id of g.ARTIFACT_REALM_IDS){
+     expect(reset(p,id,1).ok).toBe(false);
+     for(let n=1;n<=3;n++) p=challenge(p,id,n).nextState;
+     const before=p;
+     const r=reset(p,id,1);expect(r.ok).toBe(true);p=r.nextState;
+     expect(p.resources.spiritStone).toBe(before.resources.spiritStone-g.unitsToMicros(2000));
+     expect(p.immortalFate).toBe(before.immortalFate);
+     expect(p.dailyRealms?.best?.[id]).toBe(3);
+     expect(p.inventory).toEqual(before.inventory);
+     const win=challenge(p,id,1);expect(win.detail?.won).toBe(true);
+     p=win.nextState;
+     expect(reset(p,id,1).ok).toBe(false);
+     expect(reset({...p,immortalFate:4},id,2).ok).toBe(false);
+     const second=reset(p,id,2);
+     expect(second.ok).toBe(true);
+     expect(second.nextState.immortalFate).toBe(p.immortalFate-5);
+     expect(second.nextState.resources).toEqual(p.resources);
+     p=challenge(second.nextState,id,1).nextState;
+     expect(reset(p,id,3).ok).toBe(false);
+     expect(g.validDailyRealmState(p.dailyRealms)).toBe(true);
+   }
+   expect(p.immortalFate).toBe(0);
+   expect(g.dailyResetOffer(g.applyDailyStaminaReset(p,101),'ice')?.resetNo).toBe(1);
+ });
+ it('拒绝跨天、无余额、重复请求和非法秘境',()=>{
+   const p=challenge(player(),'ice',1).nextState;
+   const {day,serial}=g.dailyRealmState(p);
+   const cmd={type:'reset',realmId:'ice',day,serial:serial+1,resetNo:1} as const;
+   const done=g.executeDailyRealm(p,cmd,seed);
+   expect(done.ok).toBe(true);
+   expect(g.executeDailyRealm(done.nextState,cmd,seed).ok).toBe(false);
+   expect(g.executeDailyRealm(g.applyDailyStaminaReset(p,101),cmd,seed).ok).toBe(false);
+   for(const id of ['sha','fu','tower'])expect(reset(p,id as 'ice',1).ok).toBe(false);
+   p.resources.spiritStone=g.unitsToMicros(1999);
+   expect(reset(p,'ice',1).ok).toBe(false);
+   expect(p.dailyRealms?.cleared.ice).toBe(1);
+ });
+});
+
+describe('法宝秘境扫荡',()=>{
+  const sweep=(p:g.PlayerState,id:typeof g.ARTIFACT_REALM_IDS[number])=>{
+    const range=g.dailySweepOffer(p,id)!;
+    const {day,serial}=g.dailyRealmState(p);
+    return g.executeDailyRealm(p,{...range,day,serial:serial+1},seed);
+  };
+  const reset=(p:g.PlayerState,realmId:typeof g.ARTIFACT_REALM_IDS[number],resetNo:number)=>{
+    const {day,serial}=g.dailyRealmState(p);
+    return g.executeDailyRealm(p,{type:'reset',realmId,day,serial:serial+1,resetNo},seed).nextState;
+  };
+  it.each(g.ARTIFACT_REALM_IDS)('%s 两轮六层奖励、神通和手打相同，不另收费用',id=>{
+    let p=player();p.immortalFate=5;
+    for(let i=1;i<=6;i++)p=challenge(p,id,i).nextState;
+    expect(g.dailySweepOffer(p,id)).toBeNull();
+    for(const round of [1,2]){
+      p=reset(p,id,round);
+      const before=p;
+      let manual=p;
+      for(let i=1;i<=6;i++)manual=challenge(manual,id,i).nextState;
+      const result=sweep(p,id);
+      expect(result.ok).toBe(true);
+      expect(result.detail).toMatchObject({realmId:id,sweepFrom:1,floor:6,won:true,reward:{spiritStones:1950}});
+      expect(result.detail?.report).toBeUndefined();
+      p=result.nextState;
+      expect(p.resources).toEqual(manual.resources);
+      expect(p.inventory).toEqual(manual.inventory);
+      expect(p.artifacts.learned).toEqual(before.artifacts.learned);
+      expect(p.immortalFate).toBe(before.immortalFate);
+      expect(p.stamina).toEqual(before.stamina);
+      expect(g.dailySweepOffer(p,id)).toBeNull();
+      expect(g.validPlayerSaveState(p)).toBe(true);
+      expect(g.prepareCloudPlayerSave(p).state.dailyRealms).toEqual(p.dailyRealms);
+    }
+  });
+  it('仅扫本轮未领奖的层，第二轮新突破的层数可在第三轮扫荡',()=>{
+    let p=player();p.immortalFate=5;
+    for(let i=1;i<=3;i++)p=challenge(p,'ice',i).nextState;
+    p=challenge(reset(p,'ice',1),'ice',1).nextState;
+    expect(g.dailySweepOffer(p,'ice')).toMatchObject({from:2,floor:3});
+    const r=sweep(p,'ice');
+    expect(r.detail?.reward).toEqual({spiritStones:250,items:[{itemId:'secret_ice_soul',quantity:1}]});
+    p=challenge(r.nextState,'ice',4).nextState;
+    expect(p.dailyRealms?.cleared.ice).toBe(4);
+    p=reset(p,'ice',2);
+    expect(g.dailySweepOffer(p,'ice')).toMatchObject({from:1,floor:4});
+    expect(g.dailySweepOffer(p,'fire')).toBeNull();
+    expect(g.dailySweepOffer(g.applyDailyStaminaReset(p,101),'ice')).toBeNull();
+  });
+  it('拒绝首轮、非四境、跳层、跨日、重放。纳戒已满时灵石和进度一起回滚',()=>{
+    let p=player();
+    const action={type:'sweep',realmId:'ice',day:100,serial:1,from:1,floor:3} as const;
+    expect(g.executeDailyRealm(p,action,seed).ok).toBe(false);
+    for(let i=1;i<=3;i++)p=challenge(p,'ice',i).nextState;
+    p=reset(p,'ice',1);
+    const c={...action,serial:p.dailyRealms!.serial+1};
+    for(const realmId of ['sha','fu','tower','fire'] as const){
+      expect(g.executeDailyRealm(p,{...c,realmId:realmId as 'ice'},seed).ok).toBe(false);
+    }
+    for(const bad of [{from:2},{floor:6},{floor:2},{day:101}]){
+      expect(g.executeDailyRealm(p,{...c,...bad},seed).nextState).toBe(p);
+    }
+    const done=sweep(p,'ice').nextState;
+    expect(g.executeDailyRealm(done,c,seed).ok).toBe(false);
+    expect(g.executeDailyRealm(done,{...c,serial:c.serial+1},seed).ok).toBe(false);
+    p.inventory=p.inventory.filter(x=>x.itemId!=='secret_ice_soul');
+    p=g.addItem(p,'starter_1_armor',g.inventoryCapacity(p)-g.occupiedSlots(p)).nextState;
+    deepFreeze(p);
+    const full=sweep(p,'ice');
+    expect(full.reason).toBe('inventory_full');
+    expect(full.nextState).toBe(p);
+  });
 });

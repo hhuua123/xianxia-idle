@@ -221,7 +221,7 @@ test('旧档超容500条按完整结果全选，复核移出单件，新掉落�
   await page.goto('/');
   await navigateTo(page, '纳戒');
   await expect(rows(page)).toHaveCount(500);
-  await expect(workspace(page)).toContainText('500 / 38 格');
+  await expect(workspace(page)).toContainText('500 / 48 格');
   await btn(page, '批量出售装备').click();
   await btn(page, '选中全部可售 500 件').click();
   await btn(page, '复核出售').click();

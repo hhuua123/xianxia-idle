@@ -1,3 +1,4 @@
+import {runSoul} from './soul';
 import {runGarden,gardenSeedKnown} from './garden';
 import {runVisit} from './visitors';
 import type {PlayerState} from '../types/player';
@@ -50,7 +51,7 @@ export function executeEstate(p:PlayerState,input:EstateIntent,revision:number,s
   const reject=(reason:string)=>({ok:false,nextState:p,reason});
   const parsed=estateIntent.safeParse(input);
   const refining=parsed.data?.type==='puppet'&&parsed.data.action.op==='refine';
-  if(!parsed.success||(!refining&&p.qiV2?.balanceVersion!==2)||!moduleUnlocked(p,'cave')||revision!==getEstate(p).revision)return reject('estate_changed');
+  if(!parsed.success||(!refining&&p.qiV2?.balanceVersion!==2)||(parsed.data.type!=='soul'&&!moduleUnlocked(p,'cave'))||revision!==getEstate(p).revision)return reject('estate_changed');
   let next=clonePlayerState(p);
   const s=getEstate(next),a=parsed.data;
   next.estate=s;
@@ -61,6 +62,11 @@ export function executeEstate(p:PlayerState,input:EstateIntent,revision:number,s
     return {ok:true,nextState:result.state,detail:{revision:s.revision,paid:s.paid,rank:s.rank,...(result.guestReport?{guestReport:result.guestReport}:{})}};
   }
   switch(a.type){
+    case 'soul':{
+      const error=runSoul(next,a.action);
+      if(error)return reject(error);
+      break;
+    }
     case 'garden':{
       const result=runGarden(next,a.action);
       if(typeof result==='string')return reject(result);

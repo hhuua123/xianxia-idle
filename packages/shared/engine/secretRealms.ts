@@ -13,20 +13,33 @@ import { createEnemyUnit } from './battleFormations';
 import { runTeamBattle } from './combatEngine';
 import { realmMeets } from './sect';
 import { unitsToMicros } from './precision';
+import { eyeValue } from './spiritEyeRules';
 import { keyedUniform, keyedHash32, isValidRngKeyPart } from './prng';
+import { mineNeighbors, startTowerBoard, uncover } from './towerBoard';
+export { mineNeighbors } from './towerBoard';
 
 export const SECRET_REALM_DAILY = deepFreeze(raw);
 export const DAILY_REALM_IDS = ['ice','fire','dragon','shadow','sha','fu','tower'] as const;
 export type DailyRealmId = typeof DAILY_REALM_IDS[number];
+export const ARTIFACT_REALM_IDS = ['ice','fire','dragon','shadow'] as const;
+type ArtifactRealmId = typeof ARTIFACT_REALM_IDS[number];
+export function isArtifactRealm(id: DailyRealmId | null):id is ArtifactRealmId {
+  return ARTIFACT_REALM_IDS.some(key => key === id);
+}
 export interface MineBoard {
   floor:number; status:'ready'|'playing'|'lost'|'won';
   /** Private server field, removed from every public snapshot. */
   mines?:number[];
-  cells:number[]; flags:number[];
+  cells:number[]; flags:number[]; sighted?:number[];
 }
-export interface DailyRealmReceipt {realmId:DailyRealmId;floor:number;won:boolean;reward:MapReward;report?:BattleResult;learnedSkill?:number}
-export interface DailyRealmState {version:1;day:number;serial:number;cleared:Partial<Record<DailyRealmId,number>>;board:MineBoard|null;receipt:DailyRealmReceipt|null}
+export interface DailyRealmReceipt {realmId:DailyRealmId;floor:number;won:boolean;reward:MapReward;report?:BattleResult;learnedSkill?:number;sweepFrom?:number}
+export interface DailyRealmState {version:1;day:number;serial:number;
+  resets?: Partial<Record<ArtifactRealmId, number>>;
+  best?: Partial<Record<ArtifactRealmId, number>>;
+  cleared:Partial<Record<DailyRealmId,number>>;board:MineBoard|null;receipt:DailyRealmReceipt|null}
 export type DailyRealmCommand = {type:'challenge';realmId:Exclude<DailyRealmId,'tower'>;floor:number;day:number;serial:number;choice?:AdvancedEnhanceMaterial}
+  | {type:'sweep';realmId:ArtifactRealmId;day:number;serial:number;from:number;floor:number}
+  | {type:'reset';realmId:ArtifactRealmId;day:number;serial:number;resetNo:number}
   | {type:'towerStart';floor:number;day:number;serial:number}
   | {type:'reveal'|'flag'|'chord';cell:number;day:number;serial:number};
 export function dailyRealmState(p:PlayerState):DailyRealmState {
@@ -38,13 +51,22 @@ const integer=(n:unknown,min=0,max=Number.MAX_SAFE_INTEGER):n is number=>typeof 
 export function validDailyRealmState(s:DailyRealmState|undefined):boolean {
   if(s===undefined)return true;
   if(!s||s.version!==1||!integer(s.day)||!integer(s.serial)||!s.cleared||Object.entries(s.cleared).some(([id,n])=>!DAILY_REALM_IDS.includes(id as DailyRealmId)||!integer(n,0,id==='tower'?4:6)))return false;
+  for (const [map,max] of [[s.resets,raw.resetCosts.length],[s.best,6]] as const) {
+    if (map!==undefined && (!map || typeof map!=='object' || Array.isArray(map) ||
+      Object.entries(map).some(([id,n])=>!isArtifactRealm(id as DailyRealmId)||!integer(n,1,max)))) return false;
+  }
   const r=s.receipt;
   if(r!==null&&(!r||!DAILY_REALM_IDS.includes(r.realmId)||!integer(r.floor,1,r.realmId==='tower'?4:6)||typeof r.won!=='boolean'||!r.reward||!integer(r.reward.spiritStones)||!Array.isArray(r.reward.items)||!r.reward.items.every(i=>typeof i.itemId==='string'&&integer(i.quantity,1))||r.won&&s.cleared[r.realmId]!==r.floor))return false;
+  if(r?.sweepFrom!==undefined && (!isArtifactRealm(r.realmId)||!r.won||r.report||
+    !integer(r.sweepFrom,1,r.floor)||!s.resets?.[r.realmId]||r.floor!==s.best?.[r.realmId]))return false;
   const b=s.board;
   if(!b)return b===null;
   if(!integer(b.floor,1,4)||!['ready','playing','lost','won'].includes(b.status)||!Array.isArray(b.cells)||b.cells.length!==49||!b.cells.every(n=>integer(n,-2,8))||!Array.isArray(b.flags)||new Set(b.flags).size!==b.flags.length||!b.flags.every(n=>integer(n,0,48)&&b.cells[n]===-2))return false;
   if(b.mines!==undefined&&(!Array.isArray(b.mines)||b.mines.length!==raw.towerMines[b.floor-1]||new Set(b.mines).size!==b.mines.length||!b.mines.every(n=>integer(n,0,48))))return false;
   const count=raw.towerMines[b.floor-1],opened=b.cells.filter(n=>n>=0).length;
+  if(b.sighted!==undefined && (!Array.isArray(b.sighted)||b.sighted.length>count||
+    new Set(b.sighted).size!==b.sighted.length||b.sighted.some(n=>!integer(n,0,48)||
+      (b.status==='lost'?b.cells[n]!==-1:!b.flags.includes(n))||(b.mines&&!b.mines.includes(n)))))return false;
   if(b.flags.length>count||(s.cleared.tower??0)!==(b.status==='won'?b.floor:b.floor-1))return false;
   if(b.status==='won'&&opened!==49-count||b.status==='playing'&&(opened===0||opened>=49-count||b.cells.includes(-1))||b.status==='lost'&&b.cells.filter(n=>n===-1).length!==count)return false;
   if(b.mines&&b.cells.some((value,i)=>value>=0&&(b.mines!.includes(i)||value!==mineNeighbors(i).filter(n=>b.mines!.includes(n)).length)))return false;
@@ -59,24 +81,25 @@ export function publicDailyRealmPlayer(p:PlayerState):PlayerState {
   next.alchemy?.job?.reserve?.rolls.fill(0);
   return next;
 }
-export function mineNeighbors(cell:number):number[] {
-  const row=Math.floor(cell/7),col=cell%7,out:number[]=[];
-  for(let y=Math.max(0,row-1);y<=Math.min(6,row+1);y++)for(let x=Math.max(0,col-1);x<=Math.min(6,col+1);x++)if(y*7+x!==cell)out.push(y*7+x);
-  return out;
+// 只扫当天前几轮实际通关的楼层，本轮已手打的部分不再结算。
+export function dailySweepOffer(p:PlayerState, id:DailyRealmId|null) {
+  if(!isArtifactRealm(id))return null;
+  const state=dailyRealmState(p);
+  const from=(state.cleared[id]??0)+1;
+  const floor=state.best?.[id]??0;
+  if(!state.resets?.[id]||from>floor)return null;
+  return {type:'sweep',realmId:id,from,floor} as const;
 }
-function plantMines(cell:number,count:number,seed:BattleSeed,serial:number) {
-  const safe=new Set([cell,...mineNeighbors(cell)]),pool=Array.from({length:49},(_,i)=>i).filter(i=>!safe.has(i));
-  for(let i=pool.length-1;i>0;i--){const j=Math.floor(keyedUniform(seed.keyLow,seed.keyHigh,serial*49+i)*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-  return pool.slice(0,count).sort((a,b)=>a-b);
-}
-function uncover(b:MineBoard,cells:number[]) {
-  const mines=new Set(b.mines),todo=[...cells];
-  while(todo.length){const cell=todo.pop()!;if(b.cells[cell]!==-2||b.flags.includes(cell))continue;
-    if(mines.has(cell)){b.status='lost';b.flags=[];for(const m of mines)b.cells[m]=-1;return;}
-    const near=mineNeighbors(cell),count=near.filter(n=>mines.has(n)).length;b.cells[cell]=count;
-    if(count===0)todo.push(...near);
-  }
-  if(b.cells.filter(n=>n>=0).length===49-mines.size)b.status='won';
+export function dailyResetOffer(p:PlayerState, id:DailyRealmId|null) {
+  if(!isArtifactRealm(id)) return null;
+  const s=dailyRealmState(p), used=s.resets?.[id]??0;
+  const cost=raw.resetCosts[used];
+  if(!cost) return null;
+  const stones=cost.currency==='spiritStone';
+  const balance=stones?p.resources.spiritStone:p.immortalFate;
+  const debit=stones?unitsToMicros(cost.amount):cost.amount;
+  return {realmId:id, resetNo:used+1, stones, debit, label:cost.amount+(stones?' 灵石':' 仙缘'),
+    affordable:Number.isSafeInteger(balance)&&balance>=debit};
 }
 /** 挑战费用按当前层计算，自动连战在每一层重新核对。 */
 export function dailyRealmEntry(p:PlayerState,id:DailyRealmId|null,floor:number) {
@@ -106,6 +129,15 @@ export function dailyRealmEnemy(id:Exclude<DailyRealmId,'tower'>,floor:number) {
   const f=raw.floors[floor-1],base=getRealmBaseAttributes({...f,realmId:f.realmId as RealmId});
   return {name:`${raw.realms.find(r=>r.id===id)!.name}·第${floor}层守卫`,stats:{...base,health:Math.round(base.health*f.scaleBp/10000),attack:base.attack*f.scaleBp/10000},activeSkillIds:['cloud_strike']};
 }
+function learnRealmSkill(p:PlayerState,receipt:DailyRealmReceipt) {
+  const id=receipt.realmId;
+  if(!receipt.won || receipt.floor!==6 || !isArtifactRealm(id) || !realmMeets(p,'jindan'))return;
+  const skill={ice:3,fire:2,dragon:16,shadow:8}[id];
+  if(!p.artifacts.learned.includes(skill)){
+    p.artifacts.learned.push(skill);
+    receipt.learnedSkill=skill;
+  }
+}
 export function executeDailyRealm(p:PlayerState,c:DailyRealmCommand,seed:BattleSeed):GameActionResult<DailyRealmReceipt|null> {
   if(!validDailyRealmState(p.dailyRealms))return rejectAction(p,'秘境存档异常');
   if(!dailyRealmsUnlocked(p))return rejectAction(p,'筑基后期开启秘境');
@@ -113,6 +145,39 @@ export function executeDailyRealm(p:PlayerState,c:DailyRealmCommand,seed:BattleS
   if(c.day!==old.day||c.serial!==old.serial+1||!integer(c.serial,1,100000000))return rejectAction(p,'秘境进度已更新，请重试');
   if(!seed||!isValidRngKeyPart(seed.keyLow)||!isValidRngKeyPart(seed.keyHigh))return rejectAction(p,'invalid_seed');
   let next=clonePlayerState(p);next.dailyRealms=structuredClone(old);const s=next.dailyRealms;s.serial=c.serial;s.receipt=null;
+  if(c.type==='reset'){
+    const offer=dailyResetOffer(p,c.realmId);
+    if(!offer||offer.resetNo!==c.resetNo)return rejectAction(p,'本次重置已失效');
+    const floor=s.cleared[c.realmId]??0;
+    if(!floor)return rejectAction(p,'尚未通过第一层');
+    if(!offer.affordable)return rejectAction(p,offer.stones?'灵石不足':'仙缘不足');
+    if(offer.stones)next.resources.spiritStone-=offer.debit;
+    else next.immortalFate-=offer.debit;
+    s.resets={...s.resets,[c.realmId]:offer.resetNo};
+    // 保留今日最高进度，避免重置撤销拍卖会资格和系统任务计数。
+    s.best={...s.best,[c.realmId]:Math.max(s.best?.[c.realmId]??0,floor)};
+    s.cleared[c.realmId]=0;
+    return succeedAction(next,null);
+  }
+  if(c.type==='sweep'){
+    const range=dailySweepOffer(p,c.realmId);
+    if(!range||range.from!==c.from||range.floor!==c.floor)return rejectAction(p,'本轮可扫荡层数已变化');
+    const reward:MapReward={spiritStones:0,items:[]};
+    for(let n=range.from;n<=range.floor;n++){
+      const row=dailyRealmReward(range.realmId,n,p);
+      reward.spiritStones+=row.spiritStones;
+      reward.items.push(...row.items);
+    }
+    // 整段只结算一次，任意一件奖励放不下时，层数、灵石和材料均不变。
+    const grant=grantMapReward(next,reward);
+    if(!grant.ok)return rejectAction(p,grant.reason);
+    next=grant.nextState;
+    const receipt:DailyRealmReceipt={realmId:range.realmId,floor:range.floor,sweepFrom:range.from,won:true,reward};
+    next.dailyRealms!.cleared[range.realmId]=range.floor;
+    next.dailyRealms!.receipt=receipt;
+    learnRealmSkill(next,receipt);
+    return succeedAction(next,receipt);
+  }
   if(c.type==='challenge'){
     if(!raw.realms.some(r=>r.id===c.realmId)||!integer(c.floor,1,6)||c.floor!==(s.cleared[c.realmId]??0)+1)return rejectAction(p,'本层已通关或尚未开启');
     if(c.choice!==undefined && (!ADVANCED_ENHANCE_MATERIALS.includes(c.choice)||!hasAdvancedDrops(p,c.realmId)||!ADVANCED_DROPS[c.floor]))
@@ -126,23 +191,22 @@ export function executeDailyRealm(p:PlayerState,c:DailyRealmCommand,seed:BattleS
     if(won && c.realmId==='sha' && c.floor===1) next.shaFirstClearClaimed=true;
     if(won)next.dailyRealms!.cleared[c.realmId]=c.floor;
     next.dailyRealms!.receipt={realmId:c.realmId,floor:c.floor,won,reward,report};
-    if (won && c.floor === 6 && realmMeets(next, 'jindan')) {
-      const skill = {ice:3, fire:2, dragon:16, shadow:8, sha:null, fu:null}[c.realmId];
-      if (skill !== null && !next.artifacts.learned.includes(skill)) {
-        next.artifacts.learned.push(skill);
-        next.dailyRealms!.receipt.learnedSkill = skill;
-      }
-    }
+    learnRealmSkill(next,next.dailyRealms!.receipt);
     return succeedAction(next,next.dailyRealms!.receipt);
   }
   if(c.type==='towerStart'){
     if(!integer(c.floor,1,4)||c.floor!==(s.cleared.tower??0)+1)return rejectAction(p,'妖塔本层已通关或尚未开启');
     if(s.board&&['ready','playing'].includes(s.board.status))return rejectAction(p,'请先完成当前阵局');
-    s.board={floor:c.floor,status:'ready',cells:Array(49).fill(-2),flags:[]};return succeedAction(next,null);
+    const count=Math.min(raw.towerMines[c.floor-1],eyeValue(p,'tower'));
+    const cells=Array.from({length:49},(_,i)=>i);
+    const sighted=Array.from({length:count},(_,i)=>cells.splice(Math.floor(keyedUniform(seed.keyLow,seed.keyHigh,i)*cells.length),1)[0]);
+    s.board={floor:c.floor,status:'ready',cells:Array(49).fill(-2),flags:sighted.slice(),...(count?{sighted}:{})};
+    return succeedAction(next,null);
   }
   const b=s.board;
   if(!b||!['ready','playing'].includes(b.status)||!integer(c.cell,0,48))return rejectAction(p,'当前阵局不可操作');
   if(c.type==='flag'){
+    if(b.sighted?.includes(c.cell))return rejectAction(p,'灵目已辨明此处煞气');
     if(b.cells[c.cell]!==-2)return rejectAction(p,'已探明的阵位不可标记');
     if(b.flags.includes(c.cell))b.flags=b.flags.filter(n=>n!==c.cell);
     else {if(b.flags.length>=raw.towerMines[b.floor-1])return rejectAction(p,'封印标记已用尽');b.flags.push(c.cell);}
@@ -150,10 +214,9 @@ export function executeDailyRealm(p:PlayerState,c:DailyRealmCommand,seed:BattleS
   }
   if(b.status==='ready'){
     if(c.type!=='reveal'||b.flags.includes(c.cell))return rejectAction(p,'请先探查未标记的阵位');
-    b.mines=plantMines(c.cell,raw.towerMines[b.floor-1],seed,c.serial);b.status='playing';
-  }
-  if(!b.mines)return rejectAction(p,'请等待服务端阵局结果');
-  if(c.type==='chord'){
+    startTowerBoard(b,c.cell,seed,c.serial);
+  }else if(!b.mines)return rejectAction(p,'请等待服务端阵局结果');
+  else if(c.type==='chord'){
     const n=b.cells[c.cell],near=mineNeighbors(c.cell);
     if(n<=0||near.filter(i=>b.flags.includes(i)).length!==n)return rejectAction(p,'相邻封印数须与数字相同');
     uncover(b,near);

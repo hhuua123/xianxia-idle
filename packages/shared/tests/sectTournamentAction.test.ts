@@ -147,6 +147,15 @@ describe('大比记录的存档清理', () => {
 });
 
 describe('大比名次奖励', () => {
+  it('按赛道发放灵石，川国金丹组前四分档', () => {
+    expect(tournamentPrizeRows('chuanguo', 'jindan', 'jindan').slice(0,4).map(r => r.prize.stones))
+      .toEqual([6000, 5200, 4600, 4200]);
+    for (const track of ['qi', 'foundation'] as const) {
+      const sect = tournamentPrizeRows('sect', track, track);
+      const national = tournamentPrizeRows('chuanguo', track, track);
+      expect(national[0].prize.stones).toBeGreaterThan(sect[0].prize.stones);
+    }
+  });
   it.each([['sect','qi'],['sect','foundation'],['chuanguo','qi'],['chuanguo','foundation'],['chuanguo','jindan']] as const)(
     '%s %s 所有名次唯一覆盖，前十逐名设奖，丹药符合境界', (scope, track) => {
       const rows = tournamentPrizeRows(scope, track, track);

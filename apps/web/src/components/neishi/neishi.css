@@ -34,7 +34,7 @@
 .ns-link { color:var(--ns-jade); text-align:start; min-height:32px; font-size:14px; }
 .ns-link:hover { text-decoration:underline; text-underline-offset:3px; }
 .ns-subtle,.ns-stat-hint,.ns-waiting { color:var(--ns-muted); font-size:14px; }
-.ns-waiting,.ns-codex { padding:24px; }
+.ns-waiting { padding:24px; }
 .ns-warning { color:var(--accent-cinnabar); }
 .ns-primary { background:var(--button-jade); color:#fffdf4; border:1px solid var(--ns-jade); min-height:48px; padding:8px 12px; }
 .ns-main button.ns-primary:hover:not(:disabled),.ns-dialog button.ns-primary:hover:not(:disabled) { background:color-mix(in srgb,var(--button-jade) 85%,black); }
@@ -331,3 +331,12 @@
   .danqi-ledger img {width:30px;height:30px}
   .ns-header .ns-tabs button {white-space:nowrap}
 }
+
+@media (min-width: 761px) and (max-width: 950px) {
+  .neishi-shell .ns-main { padding: 8px 12px; }
+  .ns-overview .ns-stage { min-height: 385px; }
+  .ns-overview .ns-character { max-height: 100%; }
+  .ns-overview .ns-loadout { margin-top: 0; padding-top: 4px; }
+}
+
+.ns-sources .phone-sheet .ns-source-list { overflow: visible; }

@@ -168,7 +168,7 @@ function ShopBlock({ player, yard, h }: { player: PlayerState; yard: PetYard; h:
 
 function AdoptBlock({ player, yard, h }: { player: PlayerState; yard: PetYard; h: Handlers }) {
   return (
-    <Block id="adopt" title="收服灵兽" note={`灵兽袋 ${yard.owned.length}/${yard.capacity}。绿品灵兽可前往万宝主阁一层购买。`}>
+    <Block id="adopt" title="收服灵兽" note={`灵兽袋 ${yard.owned.length}/${yard.capacity}。绿品灵兽可前往万宝主阁一层购买，在纳戒中认主。`}>
       <ul className="pet-adopt-grid">
         {yard.species.map((row) => {
           const s = { ...row, speciesId: row.speciesId as PetSpecies };

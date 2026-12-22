@@ -521,3 +521,21 @@
 .fd-shell .fd-order {
   min-height: 32px;
 }
+
+@media (max-width: 700px) and (max-height: 720px) {
+  .fd-shell .fd-art { height: clamp(74px, 13dvh, 95px); padding: 3px 6px 3px 34%; gap: 1px; }
+  .fd-shell .fd-art img { width: 32%; }
+  .fd-shell .fd-art span { padding: 0; }
+  .fd-shell .fd-columns { gap: 3px; margin-top: 3px; }
+  .fd-shell .fd-ledger { gap: 3px; padding-block: 4px; }
+  .fd-shell .fd-ledger ul { min-height: 0; height: auto; }
+  .fd-shell .fd-notice { margin-block: 2px; }
+}
+
+@media (max-width: 700px) and (max-height: 600px) {
+  .fd-shell .fd-art { height: 87px; }
+  .fd-shell .scroll-modal-page { padding-top: 3px; }
+  .fd-shell .scroll-modal-title { margin-bottom: 0; }
+  .fd-shell .fd-art h3 { font-size: 17px; }
+  .fd-shell .fd-notice { min-height: 22px; }
+}

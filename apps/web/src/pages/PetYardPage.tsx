@@ -1,3 +1,4 @@
+import {soulCapacity} from "@xianxia/shared";
 import { GameButton } from '../components/game/GameButton';
 import { ActionStatus } from '../components/game/ActionStatus';
 import { ActionNotice } from '../components/game/ActionNotice';
@@ -133,7 +134,7 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     : state.phase==='done' && (state.adopted || state.receipt.stopReason || Object.keys(state.receipt.grant).length>0) ? <>{COMMAND_LABEL[state.receipt.command as PetCommand['type']] ?? '灵兽'}{state.adopted && '已核对确认'}{state.receipt.count>1&&` ×${state.receipt.count}`}{state.receipt.stopReason&&`（停止：${petReason(state.receipt.stopReason)}）`}<ReceiptCost cost={state.receipt.cost}/>{Object.keys(state.receipt.grant).length>0&&<> · 获得 <GrantList grant={state.receipt.grant}/></>}</> : '', [state, message]);
 
 
-  const capacity = getSpiritArrayLevel(player.spiritArrayLevel, player.qiEconomyRulesVersion).poolCapacity;
+  const capacity = soulCapacity(player,getSpiritArrayLevel(player.spiritArrayLevel, player.qiEconomyRulesVersion).poolCapacity);
   const migrateOffer = yard.version !== 2 ? queryPetOffer(player, { type: 'migrate' }) : null;
   const joined = yard.species[0]!.unlocked;
   const archive = yard.legacyAccess?.mode === 'archive' ? yard.legacyAccess.data : null;

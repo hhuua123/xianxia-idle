@@ -55,6 +55,7 @@ function newPaths(event:BreakthroughPresentation){
     realm==='foundation'?'修仙百艺 · 可在宗门研习炼丹、炼器':null,
     realm==='foundation'?'洞府晋品 · 清幽小院可竞拍聚灵地母石':null,
     realm==='jindan'?'本命法宝 · 可凝炼丹火、锻造法宝':null,
+    realm==='yuanying'?'内视 · 万里仙踪、元婴反哺与元婴遁':null,
     realm==='yuanying'?'宗门百艺 · 可研习元婴丹方':null,
     realm===TRIAL_CONFIG.forbidden.requiredRealm?'宗门禁地':null,
     realm===TRIAL_CONFIG.portal.requiredRealm?'大晋古阵筹备':null
@@ -122,9 +123,27 @@ function Success({ event }: { event: BreakthroughPresentation }) {
   );
 }
 
+
+function usedEscape(result?:TribulationFailure) {
+  return result?.after.tribulation?.escaped===true && String(result.lostCultivationMicro)==='0';
+}
+function SoulEscape({gained}:{gained:boolean}){
+ return <>
+  <div className="escape-apparition" aria-hidden="true">
+   <div className="escape-wheel"/><div className="escape-wheel reverse"/>
+   <div className="escape-spray">{Array.from({length:24},(_,k)=><i key={k} style={{rotate:k*15+'deg',animationDelay:(k%5)*.075+'s'}}/>)}</div>
+   <img src="/assets/soul/escape.png" alt=""/>
+  </div>
+  <h1>元婴遁 · 一念归真</h1>
+  <p>此劫未过。元婴遁出，护住一身修为。</p>
+  <p className="tribulation-note">未受虚弱，可再次渡劫。已用丹药不返还。</p>
+  <p className="tribulation-pity">{gained?'历劫悟道 · 下次成功率 +'+fmtPercent(TRIBULATION.failBonusPerFail):'历劫悟道已圆满'}　·　本期遁法已用</p>
+ </>
+}
 function Failure({ result }: { result: TribulationFailure }) {
   const plan = getTribulationPlan(result.after);
   const gained = result.after.breakthroughFailCount <= TRIBULATION.maxFailBonusStacks;
+  if(usedEscape(result))return <SoulEscape gained={gained}/>;
   const remaining = result.after.realm.cultivationMicro;
   return (
     <>
@@ -268,11 +287,11 @@ export function TribulationSceneContent({ result, beat, verseIndex, phase, befor
   const waiting = phase === 'waiting';
   return <>
     <TribulationBackdrop mode={mode} beat={beat} />
-    <article className="tribulation-content" key={mode}>
+    <article className="tribulation-content" data-escape={usedEscape(failure)||undefined} key={mode}>
       {success && <Success event={success} />}
       {failure && <Failure result={failure} />}
       {result ? <div className="tribulation-result-actions"><SealButton variant="jade" autoFocus onClick={onClose}>
-        {failure ? '静心疗伤' : '稳固道心'}
+        {usedEscape(failure)?'收归紫府':failure ? '静心疗伤' : '稳固道心'}
       </SealButton>{success && onContinue && <SealButton variant="jade" onClick={onContinue}>继续突破</SealButton>}</div> : <>
         <span className="tribulation-process-kicker">{thunderCount === 3 ? '三雷炼身' : thunderCount === 6 ? '六雷炼神' : '九雷问道'}</span>
         {before && from && <p className="tribulation-process-path">{formatRealmNode(before.realm)}

@@ -1,6 +1,6 @@
 import { ConfirmButton } from '../components/game/ConfirmButton';
 import { GameButton } from '../components/game/GameButton';
-import { PhonePages, usePhone } from '../components/phone/PhonePages';
+import { ScrollArea, usePhone } from '../components/phone/PhonePages';
 import { useActionNotice } from '../components/game/ActionNotice';
 import {useForgingJourney} from '../stores/forgingJourney';
 import {useTrialJourney} from '../stores/trialJourney';
@@ -91,7 +91,7 @@ export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         <main className="sect-manor-roster">
           <h2>择师入门</h2>
 
-          <PhonePages label="选择宗门"><SectRoster player={player} run={run} /></PhonePages>
+          <ScrollArea label="选择宗门"><SectRoster player={player} run={run} /></ScrollArea>
         </main>
       )}
       <ScrollModal
@@ -490,7 +490,7 @@ function SectResidence({
             className="sect-manor-task-content"
             key={`${building.id}:${npc.id}:${task ?? ''}`}
           >
-            <PhonePages label={task || building.name}><SectTask
+            <ScrollArea label={task || building.name}><SectTask
               visit={(id) => {
                 select({ ...desk, npcs: { ...desk.npcs, [building.id]: id } });
                 setConversation(true);
@@ -502,7 +502,7 @@ function SectResidence({
               run={run}
               notify={notify}
               onBetray={onBetray}
-            /></PhonePages>
+            /></ScrollArea>
           </div>
         </section>
       </div>
@@ -571,7 +571,7 @@ function SectTask({
     </section>;
     return <SectWorkshop kind={pill ? 'pill' : 'gear'} />;
   }
-  if (building === 'forbidden') return <section className="forbidden-entrance"><img src="/assets/sect-v3/forbidden-sanctuary.webp" alt="山间封印禁地" style={{width:'100%',maxHeight:280,objectFit:'cover'}}/><h3>宗门禁地 · 叩玄双阙</h3><p className="sect-intro">外围叩双阙，内境六重试心。</p><SealButton onClick={()=>{const message=forbiddenRequirement(player);if(message)notify({ok:false,message});else useTrialJourney.setState({forbiddenOpen:true});}}>进入宗门禁地</SealButton></section>;
+  if (building === 'forbidden') return <section className="forbidden-entrance"><img src="/assets/sect-v3/forbidden-sanctuary.webp" alt="山间封印禁地" style={{width:'100%',objectFit:'cover'}}/><h3>宗门禁地 · 叩玄双阙</h3><p className="sect-intro">外围叩双阙，内境六重试心。</p><SealButton onClick={()=>{const message=forbiddenRequirement(player);if(message)notify({ok:false,message});else useTrialJourney.setState({forbiddenOpen:true});}}>进入宗门禁地</SealButton></section>;
   if (building === 'enforce') return <SectTournamentDesk player={player} notify={notify} />;
   if (building === 'practice') return <SectRetreatRoom player={player} run={run}/>;
   switch (task) {

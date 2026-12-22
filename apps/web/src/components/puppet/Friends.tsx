@@ -1,3 +1,4 @@
+import { Disciples } from '../disciples/Disciples';
 import { useState } from 'react';
 import {
   CAVE_FACILITIES, validateDisplayName, unitsToMicros,
@@ -73,7 +74,7 @@ export function Friends() {
       </nav>
       {!tab ? (
         <Artisan p={p} />
-      ) : tab === 2 && met ? (
+      ) : tab === 1 ? <Disciples p={p}/> : met ? (
         <article className="friends-destinations">
           <img width="128" src="/assets/npc/npc_youth_f5.webp" alt="苏若竹" />
           <h3>苏若竹 · 采药弟子</h3>
@@ -83,7 +84,7 @@ export function Friends() {
       ) : (
         <div className="pu-empty">
           <img src="/assets/ui/manual_scroll.png" alt="" />
-          {tab === 1 ? '尚无修真道徒' : '尚未结识宇内道友'}
+          尚未结识宇内道友
         </div>
       )}
     </div>
@@ -568,7 +569,7 @@ function Fusion({ p, slot, send }: Panel) {
     <div className="pu-command">
       {!candidates.length ? (
         <>
-          <span>暂无可融入的灵兽，可前往万宝主阁一层购买。</span>
+          <span>暂无可融入的灵兽，可前往万宝主阁一层购买，在纳戒中认主。</span>
           <Button skin="primary" disabled>
             融灵激活
           </Button>

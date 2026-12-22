@@ -84,7 +84,7 @@ function sample(p:g.PlayerState, id:string, seeds:g.BattleSeed[]) {
   const percentile = (p:number)=>rounds[Math.ceil(p*rounds.length)-1];
   return {id,node:p.realm,gear:Object.values(p.equipmentSlots).flatMap((g)=>g ? [{itemId:g.itemId,enhance:g.enhanceLevel}] : []),
     sources:{main:p.skills.originSkillId, learned:p.skills.learned,roots:p.spiritRoots.stages,
-      passive:p.skills.passiveSkillIds,artifacts:p.artifacts,daoCodex:p.daoCodex,companions:p.companions.activeIds},
+      passive:p.skills.passiveSkillIds,artifacts:p.artifacts,companions:p.companions.activeIds},
     player:unit,enemy:foe,
     summary:{wins:outcomes.filter((x)=>x.winner==='player').length,
       losses:outcomes.filter((x)=>x.winner==='enemy').length,

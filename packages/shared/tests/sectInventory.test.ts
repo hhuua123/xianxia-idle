@@ -188,7 +188,7 @@ describe('T2.1 六派加入与断承', () => {
     q.sect.sectRelations.qingyun = 'hostile';
     expect(joinSect(q, 'qingyun').ok).toBe(false);
     expect(joinSect(q, 'bad' as SectId).ok).toBe(false);
-    const full = add(ready(), 'gift_sword', 38);
+    const full = add(ready(), 'gift_sword', 48);
     expect(joinSect(full, 'qingyun').nextState).toBe(full);
   });
   it('叛门回收锁定秘籍副本与功法进度、贡献/职务清零，原门派仇恨，入门装备保留', () => {
@@ -311,8 +311,8 @@ describe('T2.1 每日领取与交易防重复', () => {
     expect(r.nextState.sect.contribution).toBe(200);
     expect(buySectShopItem(ready(), 'qingyun', 'manual_breath').ok).toBe(false);
     expect(buySectShopItem(s, 'qingyun', 'manual_star_chart').ok).toBe(false);
-    let full = add(s, 'gift_sword', 37);
-    expect(full.inventory).toHaveLength(38);
+    let full = add(s, 'gift_sword', 47);
+    expect(full.inventory).toHaveLength(48);
     expect(buySectShopItem(full, 'qingyun', 'commerce_qi_helm').nextState).toBe(full);
   });
   it.each(SECTS.map((s) => [s.id] as const))(
@@ -399,7 +399,7 @@ describe('R1：赠礼资格独立于师承与仇恨，六派不可循环刷取',
   it.each(SECTS.map((s) => [s.id] as const))(
     '%s 首次赠礼失败不会消耗资格，释放空间后原子发礼及标记',
     (id) => {
-      const state = add(ready(), 'gift_sword', 38);
+      const state = add(ready(), 'gift_sword', 48);
       deepFreeze(state);
       const failed = joinSect(state, id);
       expect(failed.ok).toBe(false);
@@ -411,7 +411,7 @@ describe('R1：赠礼资格独立于师承与仇恨，六派不可循环刷取',
       expect(joined.ok).toBe(true);
       expect(joined.detail?.giftGranted).toBe(true);
       expect(joined.nextState.sect.welcomeGiftClaimed).toEqual([id]);
-      expect(joined.nextState.inventory).toHaveLength(38);
+      expect(joined.nextState.inventory).toHaveLength(48);
       expect(freed.sect.welcomeGiftClaimed).toEqual([]);
     },
   );
@@ -422,7 +422,7 @@ describe('R1：赠礼资格独立于师承与仇恨，六派不可循环刷取',
     state = batchSellByQuality(state, 'legendary').nextState;
     state = betraySect(state).nextState;
     state = appeaseSectHostility(state, 'qingyun', 'intimidation').nextState;
-    state = add(state, 'gift_sword', 38);
+    state = add(state, 'gift_sword', 48);
     deepFreeze(state);
     const rejoined = joinSect(state, 'qingyun');
     expect(rejoined.ok).toBe(true);

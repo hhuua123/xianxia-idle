@@ -325,11 +325,6 @@
       }
     ]
   },
-  "codexBonusPerSkill": {
-    "health": 2,
-    "attack": 0.2,
-    "spirit": 0.5
-  },
   "companionCapacity": {
     "mortal": 1,
     "body": 1,

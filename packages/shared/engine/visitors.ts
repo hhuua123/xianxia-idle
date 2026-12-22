@@ -22,7 +22,7 @@ export function todayGuests(p: PlayerState) {
 }
 export function waitingGuests(p: PlayerState) {
   const book = todayGuests(p);
-  return book ? book.entries.filter((e) => !e.receipt).length : guestLimit(p);
+  return (book ? book.entries.filter((e) => !e.receipt).length : guestLimit(p)) + (p.disciples?.visitor ? 1 : 0);
 }
 export function visitOffer(id: GuestId, grade: number) {
   const cost = id === 'healer' ? 'lingcao_' + grade : id === 'smith' ? 'jingpo_' + grade : undefined;

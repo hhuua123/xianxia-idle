@@ -226,6 +226,18 @@
       "file": "generic.webp",
       "ready": true
     },
+    "cloud_beast": {
+      "name": "吞云兽",
+      "subtitle": "天地灵池",
+      "file": "commerce_sealed.webp",
+      "ready": true
+    },
+    "heart_barrier": {
+      "name": "心障试炼",
+      "subtitle": "深度闭关",
+      "file": "arena.webp",
+      "ready": true
+    },
     "inner_demon": {
       "name": "心魔试炼",
       "subtitle": "照见本心",

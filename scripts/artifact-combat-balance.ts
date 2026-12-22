@@ -40,7 +40,6 @@ function fixture([realmId, periodIndex, layer]: (typeof stages)[number]) {
     const level = s.forms[0].maxLevel;
     p.skills.learned[s.id] = { level, manualTier: s.manualTier };
     p.sect.manuals[s.id] = { sectId: 'qingyun', level, cultivationMicro: 0 };
-    p.daoCodex.push(s.id + ':' + s.manualTier);
   }
   const ids = (c: string, n: number) =>
     skills

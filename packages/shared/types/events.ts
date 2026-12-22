@@ -7,11 +7,7 @@ export interface XuanluReceipt {
 export interface XuanluState {
   version:1;maxFloor:number;actionId:number;sweepDay:number;lastReceipt:XuanluReceipt|null;
 }
-export type WorldCycleKind = 'alchemy_day' | 'spirit_tide' | 'tianchuan_fair';
-export interface FairPurchases {
-  cycleId: number;
-  counts: Record<string, number>;
-}
+export type WorldCycleKind = 'alchemy_day' | 'spirit_tide';
 export const ARENA_REALMS = ['qi', 'foundation', 'jindan'] as const;
 export type ArenaRealm = typeof ARENA_REALMS[number];
 export interface TrialsState {

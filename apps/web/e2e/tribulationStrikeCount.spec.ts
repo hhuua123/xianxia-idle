@@ -11,6 +11,8 @@ for (const count of [3,6,9]) for (const success of [true,false]) {
   const at=Date.now();
   let player=g.enableManualTribulation(g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),at),at),at,true));
   player.realm={realmId:'qi',periodIndex:count===9?2:0,layer:count===3?1:10,cultivationMicro:'0'};player.lifespan.base=130; player.qiV2!.rootTested=true;
+  // 这组用例从渡劫准备开始，避免首次入境的灵根教学遮住渡劫按钮。
+  player.mapProgress.lessons=[...g.GUIDE_MODULES];
   if(count===9)player=g.addItem(player,'alchemy_foundation_demon',10).nextState;
   const plan=g.getTribulationPlan(player)!;
   player.realm.cultivationMicro=(BigInt(plan.costMicro)*2n).toString();

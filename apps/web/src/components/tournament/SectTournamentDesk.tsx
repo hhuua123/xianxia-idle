@@ -1,10 +1,11 @@
+import { SectDiscipleDesk } from '../disciples/DiscipleTournament';
 import { GameButton } from '../game/GameButton';
-import { playerAvatarPath } from '@xianxia/shared';
+import { playerAvatarPath, TOURNAMENT_PUPPET_BP } from '@xianxia/shared';
 import { usePlayerProfile } from '../../hooks/usePlayerName';
 import { useMemo, useState } from 'react';
 import {
   TOURNAMENT_COMBAT_VERSION,
-  getTournamentEntryPlan,
+  discipleCandidates, getTournamentEntryPlan,
   getTournamentSize,
   getTournamentTrack,
   hasChuanguoQualification,
@@ -16,7 +17,7 @@ import {
 import { confirmProgressionAction } from '../../services/confirmedProgression';
 import { syncClient } from '../../services/syncClient';
 import { useGameStore, type ActionFeedback } from '../../stores/gameStore';
-import { SealBadge, SealButton } from '../game';
+import { SealBadge, SealButton, ScrollModal } from '../game';
 import { PrizePreview, PrizeReceipt } from './TournamentPrizes';
 import { TournamentStage } from './TournamentStage';
 import './tournament.css';
@@ -33,9 +34,10 @@ import {
 } from './tournamentModel';
 
 type Tab = TournamentScope | 'board';
-const TABS: readonly { id: Tab; label: string }[] = [
+const TABS: readonly { id: Tab|'disciples'; label: string }[] = [
   { id: 'sect', label: '内部大比' },
   { id: 'chuanguo', label: '川国大比' },
+  { id: 'disciples', label: '道徒出战' },
   { id: 'board', label: '上届榜单' },
 ];
 
@@ -51,6 +53,7 @@ export function tournamentTrackFor(player: PlayerState, scope: TournamentScope):
 /** 执法堂今日是否还有可报的大比（建筑红点用）。 */
 export function hasTournamentToday(player: PlayerState): boolean {
   return (['sect','chuanguo'] as const).some(scope => {
+    if(discipleCandidates(player,'qi',scope).length||discipleCandidates(player,'foundation',scope).length)return true;
     const track = tournamentTrackFor(player, scope);
     return !!track && getTournamentEntryPlan(player, scope, track).ok;
   });
@@ -116,6 +119,7 @@ export function SectTournamentDesk({ player, notify }: { player: PlayerState; no
   const [tab, setTab] = useState<Tab>(() =>
     (player.realm.realmId === 'jindan' || hasChuanguoQualification(player.sect.tournaments?.sect, player.sect.tournaments?.sect?.track ?? 'qi', player.sect.dayIndex)) &&
       player.sect.tournaments?.chuanguo?.dayKey !== player.sect.dayIndex ? 'chuanguo' : 'sect');
+  const [disciplesOpen,openDisciples]=useState(false);
   const [watching, setWatching] = useState<TournamentScope | null>(null);
   const [busy, setBusy] = useState(false);
   const profile = usePlayerProfile();
@@ -162,6 +166,7 @@ export function SectTournamentDesk({ player, notify }: { player: PlayerState; no
               ? '同境切磋，同门留力。前八名可于当日报名川国大比。'
               : '六派同境界弟子同台。练气、筑基需当日内部大比前八，金丹直接报名。'}
           </p>
+          <p className="td-rule">对手每场随机带灵兽、傀儡或两者。{track!=='qi'&&<>出战傀儡保留 {TOURNAMENT_PUPPET_BP/100}% 气血与攻击。</>}</p>
           {track && <PrizePreview scope={scope} track={track} realm={todayRecord?.prize?.pillRealm ?? player.realm.realmId} rank={todayRecord?.prize ? todayRecord.playerRank : undefined} />}
           <div className="td-status">
             今日 ·{' '}
@@ -212,11 +217,12 @@ export function SectTournamentDesk({ player, notify }: { player: PlayerState; no
       <h3>宗门大比</h3>
       <nav className="td-tabs" aria-label="大比事务">
         {TABS.map((entry) => (
-          <GameButton skin="custom" key={entry.id} type="button" aria-pressed={tab === entry.id} onClick={() => setTab(entry.id)}>
+          <GameButton skin="custom" key={entry.id} type="button" aria-pressed={tab === entry.id} onClick={() => entry.id==='disciples'?openDisciples(true):setTab(entry.id)}>
             {entry.label}
           </GameButton>
         ))}
       </nav>
+      {disciplesOpen&&<ScrollModal scene open closePosition="top-right" title="道徒出战" className="dt-dialog" onClose={()=>openDisciples(false)}><SectDiscipleDesk p={player}/></ScrollModal>}
       {tab === 'board' ? (
         <div className="td-boards">
           <Board record={records.sect} scope="sect" />

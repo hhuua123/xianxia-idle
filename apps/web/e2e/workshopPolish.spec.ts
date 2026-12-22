@@ -20,15 +20,15 @@ for(const [width,height]of [[375,667],[1280,720]])for(const dark of [false,true]
  await expect(shop.getByText('青阳炼丹炉',{exact:true})).toHaveCount(0);const expected=g.ALCHEMY.shop.filter(x=>g.ALCHEMY.recipes.find(r=>r.id===x.recipeId)?.rank===1).length;
  const cards=shop.locator('.alchemy-shop-list article');
  const manuals=new Set<string>();
- for(let i=0;i<expected;i+=width===375?2:expected){
-   if(i)await shop.getByRole('button',{name:/下一页/}).click();
-   await expect(cards).toHaveCount(width===375?Math.min(2,expected-i):expected);
-   for(const name of await cards.locator('h4').allTextContents())manuals.add(name);
- }
+ await expect(cards).toHaveCount(expected);
+ await cards.last().scrollIntoViewIfNeeded();
+ await expect(cards.last()).toBeInViewport();
+ for(const name of await cards.locator('h4').allTextContents())manuals.add(name);
  expect(manuals.size).toBe(expected);
  await expect(page.locator('.action-notice-stack .is-action-notice')).toHaveCount(0);await page.screenshot({path:`../../docs/workshop-ui-refinement/evidence/alchemy-manual-${width}-${dark}.png`,fullPage:true});
  await shop.getByRole('button',{name:'购买丹药',exact:true}).click();await shop.getByRole('navigation',{name:'货架品阶'}).getByRole('button',{name:'练气',exact:true}).click();
- const qi=g.getAlchemyPillOffers(player()).find(x=>x.realmId==='qi')!,before=await saved(page);await expect(shop.locator('article')).toHaveCount(1);await shop.locator('article').getByRole('button',{name:'购买练气破境丹',exact:true}).click();const confirm=page.getByRole('dialog',{name:'购入灵丹',exact:true});await expect(confirm).toBeHidden();
+ await shop.getByRole('button',{name:'破境',exact:true}).click();
+ const qi=g.getAlchemyPillOffers(player()).find(x=>x.realmId==='qi' && g.getItemConfig(x.itemId)?.name==='练气破境丹')!,before=await saved(page);await expect(shop.locator('article')).toHaveCount(1);await shop.locator('article').getByRole('button',{name:'购买练气破境丹',exact:true}).click();const confirm=page.getByRole('dialog',{name:'购入灵丹',exact:true});await expect(confirm).toBeHidden();
  const bought=await saved(page);expect(g.countUnlockedItem(bought,qi.itemId)).toBe(g.countUnlockedItem(before,qi.itemId)+1);expect(before.resources.spiritStone-bought.resources.spiritStone).toBe(g.unitsToMicros(qi.price));await expect(shop.locator('article')).toContainText(`今日可购 ${qi.dailyLimit-1} / ${qi.dailyLimit}`);
  await expect(page.locator('.action-notice-stack .is-action-notice')).toHaveCount(0);await page.screenshot({path:`../../docs/workshop-ui-refinement/evidence/alchemy-pill-${width}-${dark}.png`,fullPage:true});
  await shop.getByRole('button',{name:'购买丹炉',exact:true}).click();await expect(shop.locator('.alchemy-shop-list')).toHaveCount(0);await expect(shop.getByRole('navigation',{name:'货架品阶'})).toHaveCount(0);await expect(shop.locator('article')).toHaveCount(1);await expect(shop).toContainText('地火租金降低20%');
@@ -36,7 +36,7 @@ for(const [width,height]of [[375,667],[1280,720]])for(const dark of [false,true]
  await expect(page.locator('.action-notice-stack .is-action-notice')).toHaveCount(0);await page.screenshot({path:`../../docs/workshop-ui-refinement/evidence/alchemy-furnace-${width}-${dark}.png`,fullPage:true});
  await page.getByRole('button',{name:'返回会面',exact:true}).click();await page.keyboard.press('Escape');await forge(page);
  if(width===375)await page.getByRole('button',{name:'备料开炉',exact:true}).click();
- const frame=page.getByRole('region',{name:'炼器材料与开炉',exact:true}),scroll=page.getByRole('region',{name:'炼器配方',exact:true});
+ const frame=page.getByRole('region',{name:'炼器材料与开炉',exact:true}),scroll=frame.locator('.phone-sheet');
  await expect(frame.getByRole('status')).toHaveText('缺少太白剑髓 ×1。');await expect(frame.getByRole('button',{name:'开炉炼器',exact:true})).toBeDisabled();await expect(frame.locator('.forge-refine')).not.toHaveAttribute('open');await expect(frame).not.toContainText('每项基础属性独立随机为');
  expect(await frame.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
  if(width>=1000){const f=await frame.boundingBox(),s=await scroll.boundingBox();expect(s!.y-f!.y).toBeGreaterThanOrEqual(50);expect(f!.y+f!.height-(s!.y+s!.height)).toBeGreaterThanOrEqual(34);expect(await frame.evaluate(el=>el.scrollTop)).toBe(0);}
@@ -50,9 +50,11 @@ for(const issue of ['rank','realm','ore','rent']as const)test(`炼器禁用原�
  await page.setViewportSize({width:1280,height:720});await seed(page,p);
  if(issue==='rank'){
   await page.getByRole('button',{name:'炼器房',exact:true}).click();
-  await expect(page.getByText(/请师父传授一品心得/)).toBeVisible();
+  await expect(page.getByText(/晋升一品后可打造装备/)).toBeVisible();
   await expect(page.getByRole('button',{name:/请教岑泊石/})).toBeEnabled();
-  await expect(page.getByRole('button',{name:'进入炼器房'})).toHaveCount(0);
+  await page.getByRole('button',{name:'进入炼器房'}).click();
+  await expect(page.locator('#forge-craft-status')).toContainText('当前为炼器学徒');
+  await expect(page.getByRole('button',{name:'开炉炼器',exact:true})).toBeDisabled();
   return;
  }
  await forge(page);if(issue==='realm')await page.getByRole('navigation',{name:'炼器品阶'}).getByRole('button',{name:'三品',exact:true}).click();

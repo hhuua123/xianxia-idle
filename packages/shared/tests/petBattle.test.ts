@@ -165,20 +165,17 @@ it('内视来源与战斗使用同一光环前后值，物种面板不吃主人�
   expect(battle.activePet?.stats).toEqual(getPetPanel(pet));
 });
 
-it('皇级与灵根百分比以同一个含旧道藏的固定值为基数', () => {
+it('皇级与灵根百分比以同一个固定值为基数', () => {
   const state = migrateQiEconomyV1(migrateCultivationRulesV2(migrateCultivationV3(createInitialPlayerState(),0),1),2);
   state.realm.realmId = 'jindan';
-  state.legacyCodexGrants = {manual_breath:{attack:0.2, health:2, spirit:0, legacySectId:null, sourceReceipt:'fixture:manual_breath'}};
   state.spiritRoots.stages.metal = state.spiritRoots.stages.wood = 1;
   for (const [species, key] of [['wolf','attack'],['ape','health']] as const) {
     const pet = {...makePet(species),bloodStage:3,king:true,emperor:true} as const;
     state.pets = {...freshPets(), owned:[pet],activePetId:1,nextPetId:2};
     const {steps} = computeCombatStatsWithBreakdown(state,key);
-    const codex = steps.find(step => step.kind === 'codex')!;
     const root = steps.find(step => step.kind === 'root')!;
     const aura = steps.find(step => step.kind === 'pet')!;
     expect(aura.raw).toBe(root.raw);
-    expect(aura.raw).toBe(codex.after);
-    expect(aura.after-aura.before).toBeCloseTo(codex.after * 0.03,10);
+    expect(aura.after-aura.before).toBeCloseTo(root.raw * 0.03,10);
   }
 });

@@ -1,8 +1,8 @@
 import { GameSearch, GameSelect } from '../components/game/GameFields';
 import { GameButton } from '../components/game/GameButton';
-import { useGridSize } from '../components/phone/PhonePages';
+import { ScrollArea, useGridSize } from '../components/phone/PhonePages';
 import {useEffect,useMemo,useRef,useState,type Ref} from 'react';
-import {BESTIARY,BESTIARY_PROGRESS_RULES,CHUANGUO_BESTIARY_IDS,getBestiaryDropSources,getItemConfig,getMonsterAbility,MONSTER_ABILITIES,
+import {SAND_YIELD,BESTIARY,BESTIARY_PROGRESS_RULES,CHUANGUO_BESTIARY_IDS,getBestiaryDropSources,getItemConfig,getMonsterAbility,MONSTER_ABILITIES,
   type MonsterEntry,type BestiaryDropSource} from '@xianxia/shared';
 import {useGameStore} from '../stores/gameStore';
 import {ScrollModal,SealButton} from '../components/game';
@@ -16,6 +16,7 @@ const chance=(bp:number)=>`${bp/100}%`;
 const REALM_IDS=['qi','foundation','jindan','yuanying'] as const;
 
 function DropList({source}:{source:BestiaryDropSource}){
+  const multiplier=source.kind==='boss'?SAND_YIELD.boss:1;
   return <>
     <p className="bestiary-stones"><span>灵石</span><strong>{range(source.spiritStoneMin,source.spiritStoneMax)}</strong><small>{source.kind==='boss'?'守关保证奖励':'基础区间'}</small></p>
     <ul className="bestiary-drops" aria-label="可能掉落的物品">
@@ -24,6 +25,7 @@ function DropList({source}:{source:BestiaryDropSource}){
         <span><ItemName itemId={item.itemId}/><small>×{range(item.min,item.max)}</small></span><b>{chance(item.chanceBp)}</b>
       </li>)}
     </ul>
+    {source.sand.length>0&&<p className="bestiary-help">另得 {source.sand.map((id,i)=><span key={id}>{i?' 或 ':''}<ItemName itemId={id}/></span>)} ×{range(SAND_YIELD.min*multiplier,SAND_YIELD.max*multiplier)}，两系等概率。</p>}
     {source.equipment&&source.equipment.chanceBp>0&&<section className="bestiary-equipment" aria-label="装备掉落">
       <h5>装备机会 <span>{chance(source.equipment.chanceBp)} · 命中后选一件</span></h5>
       <ul>{source.equipment.itemIds.map(id=><li key={id}><ItemGradeFrame itemId={id} className="bestiary-drop-icon"><img src={getItemConfig(id)?.icon} alt="" loading="lazy"/></ItemGradeFrame><ItemName itemId={id}/></li>)}</ul>
@@ -75,7 +77,7 @@ export function BestiaryPage({backRef}:{backRef:Ref<HTMLButtonElement>}){
       .sort((a,b)=>Number(known.has(b.id))-Number(known.has(a.id))||a.no-b.no);
   },[pool,realm,category,status,query,known]);
   const {ref,size}=useGridSize(122,3);
-  const perPage=size??BESTIARY_PROGRESS_RULES.pageSize;
+  const perPage=Math.min(size,BESTIARY_PROGRESS_RULES.pageSize);
   const pages=Math.max(1,Math.ceil(filtered.length/perPage));
   const currentPage=Math.min(page,pages-1);
   const visible=filtered.slice(currentPage*perPage,(currentPage+1)*perPage);
@@ -115,7 +117,7 @@ export function BestiaryPage({backRef}:{backRef:Ref<HTMLButtonElement>}){
         </li>)}</ul>:<div className="bestiary-empty"><h3>未有相应记录</h3><p>调整筛选条件，或继续历练，收录更多生灵。</p><GameButton skin="secondary" fit onClick={()=>{setQuery('');setCategory('all');setRealm('all');setStatus('all');setPage(0);}}>清除筛选</GameButton></div>}</div>
         <nav className="bestiary-pagination" aria-label="图录分页"><GameButton skin="secondary" fit disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>上一页</GameButton><span>第 {currentPage+1} / {pages} 页</span><GameButton skin="secondary" fit disabled={currentPage>=pages-1} onClick={()=>setPage(currentPage+1)}>下一页</GameButton></nav>
       </section>
-      <aside className="bestiary-inspector" aria-label="生灵详情">{chosen?<CreatureDetail monster={chosen} onMap={onMap}/>:<div className="bestiary-unwritten"><div className="bestiary-seal" aria-hidden="true"><span>待录</span></div><h3>山野见闻，待君亲历</h3><p>在秘境交战或通关后的历练中遇见生灵，会自动记入此卷。</p><p>旧档会按已过段落、通关记录补录旧版生灵；云端还会补入历史战报中的实际见闻。</p><SealButton onClick={onMap}>前往山河舆图</SealButton></div>}</aside>
+      <aside className="bestiary-inspector" aria-label="生灵详情"><ScrollArea label="生灵详情" key={chosen?.id}>{chosen?<CreatureDetail monster={chosen} onMap={onMap}/>:<div className="bestiary-unwritten"><div className="bestiary-seal" aria-hidden="true"><span>待录</span></div><h3>山野见闻，待君亲历</h3><p>在秘境交战或通关后的历练中遇见生灵，会自动记入此卷。</p><p>旧档会按已过段落、通关记录补录旧版生灵；云端还会补入历史战报中的实际见闻。</p><SealButton onClick={onMap}>前往山河舆图</SealButton></div>}</ScrollArea></aside>
     </div>
     <ScrollModal open={open&&!!chosen} title="生灵详情" closeLabel="关闭详情" closePosition="top-right" className="bestiary-modal" titleAdornment={<GameButton skin="custom" className="bestiary-sheet-close" aria-label="关闭详情" onClick={()=>setOpen(false)}>×</GameButton>} onClose={()=>setOpen(false)} restoreFocus={()=>activeCard.current?.focus()} focusTitle>
       {chosen&&<CreatureDetail monster={chosen} onMap={onMap}/>}

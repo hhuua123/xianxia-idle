@@ -31,8 +31,16 @@ describe('XLSX whole-encounter probabilities and manual gates',()=>{
    const fail=g.attemptRealmBreakthrough(p,{authoritativeRoll:percent/100});
    expect(fail.detail).toMatchObject({success:false});
    expect(fail.nextState.realm).toMatchObject({realmId:realm,periodIndex:period,layer});
-   expect(BigInt(fail.nextState.realm.cultivationMicro)).toBe(BigInt(p.realm.cultivationMicro)-BigInt(plan!.costMicro)/5n);
-   expect(fail.nextState.tribulation?.weaknessRemainingMs).toBe(600000);
+   const protectedHere = realm === 'yuanying';
+   expect(plan?.protectedBySoul).toBe(protectedHere);
+   if (protectedHere) {
+     expect(fail.nextState.realm.cultivationMicro).toBe(p.realm.cultivationMicro);
+     expect(fail.nextState.tribulation).toMatchObject({escaped:true,weaknessRemainingMs:0});
+   }
+   const unprotected = protectedHere ? g.attemptRealmBreakthrough(fail.nextState,{authoritativeRoll:.99}) : fail;
+   expect(unprotected.detail).toMatchObject({success:false});
+   expect(BigInt(unprotected.nextState.realm.cultivationMicro)).toBe(BigInt(p.realm.cultivationMicro)-BigInt(plan!.costMicro)/5n);
+   expect(unprotected.nextState.tribulation?.weaknessRemainingMs).toBe(600000);
    expect(fail.nextState.injury.active).toBe(false);
    expect(p).toEqual(frozen);
    expect(g.validPlayerSaveState(success.nextState)).toBe(true);

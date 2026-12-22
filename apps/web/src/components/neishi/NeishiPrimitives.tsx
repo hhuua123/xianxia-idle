@@ -1,5 +1,5 @@
 import { GameButton } from '../game/GameButton';
-import { PhonePages } from '../phone/PhonePages';
+import { PhoneScrollArea } from '../phone/PhonePages';
 import { AttributeNumber } from '../game/AttributeNumber';
 import { ItemName, ItemGrade, ItemGradeFrame } from '../game/RealmGrade';
 import { useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
@@ -44,7 +44,7 @@ export function GearName({ entry }: { entry: InventoryEntry }) {
 }
 
 export function ItemBase({ entry }: { entry: InventoryEntry }) {
-  return <BonusList bonuses={getEquipmentStatContribution(entry.itemId, 0, entry.forgedRolls).base} />;
+  return <BonusList bonuses={getEquipmentStatContribution(entry.itemId, 0, entry.forgedRolls, entry.soulMix).base} />;
 }
 
 export function NeishiDialog({ title, subtitle, className, style, close, children }: {
@@ -77,6 +77,6 @@ export function NeishiDialog({ title, subtitle, className, style, close, childre
       <div><h2 id={id} tabIndex={-1} ref={titleRef}>{title}</h2>{subtitle && <p>{subtitle}</p>}</div>
       <GameButton skin="custom" className="ns-close" aria-label="关闭" type="button" onClick={close}>×</GameButton>
     </header>
-    <PhonePages label={title}>{children}</PhonePages>
+    <PhoneScrollArea label={title}>{children}</PhoneScrollArea>
   </dialog>;
 }

@@ -1,6 +1,8 @@
+import {soulSchema,soulIntent} from './soul';
 import {visitIntent,visitorBook} from './visitors';
 import {puppetIntent,puppetSchema} from './puppet';
-import {auctionIntent,auctionBook} from './auction';
+import {auctionIntent,auctionBook,auctionPrice} from './auction';
+import {SPIRIT_POOL} from '../engine/spiritEyeRules';
 import {z} from 'zod';
 
 export const estates = [
@@ -19,6 +21,10 @@ export function cropEffect(id:keyof typeof crops){
 }
 const count=z.number().int().min(0).max(10000000);
 const price=z.number().int().min(earthheart.start).max(earthheart.ceiling).multipleOf(earthheart.step);
+// 地母石成交后可能跨日留在府库，仅额外允许真实可达的灵目折后成交价。
+const discountedStones=new Set(SPIRIT_POOL.eyes.auction.values.flatMap(discount=>
+  [12,14,15,16,18,20].map(units=>auctionPrice(earthheart.step*units,discount))));
+const paidPrice=price.or(z.int().refine(n=>discountedStones.has(n)));
 const page=z.number().int().min(0).max(2);
 const site=z.enum(['east','west']);
 const name=z.string().trim().max(10).regex(/^[\p{L}\p{N}·]*$/u);
@@ -28,6 +34,7 @@ const orderFields=z.strictObject({
 });
 const validSteps=(o:{target:number;from:number;prepare?:number})=>(o.target>o.from||!!o.prepare&&o.target===o.from)&&o.target<=o.from+10;
 export const estateIntent=z.discriminatedUnion('type',[
+  soulIntent,
   puppetIntent,
   visitIntent,
   gardenIntent,
@@ -40,6 +47,7 @@ export const estateIntent=z.discriminatedUnion('type',[
 ]);
 export type EstateIntent=z.infer<typeof estateIntent>;
 const estateSchema=z.strictObject({
+  soul:soulSchema.optional(),
   visitors:visitorBook.optional(),garden:gardenSchema.optional(),
   auction:auctionBook.optional(),puppet:puppetSchema.optional(),
   report:z.strictObject({
@@ -47,7 +55,7 @@ const estateSchema=z.strictObject({
     wood:z.number().int().nonnegative().safe(),iron:count,herb:count,food:count,spiritStone:count,
     status:z.enum(['active','done','partial','stopped']),
   }).optional(),
-  revision:count,rank:page,site,name,paid:price.nullable(),outbid:price.nullable(),
+  revision:count,rank:page,site,name,paid:paidPrice.nullable(),outbid:price.nullable(),
   placedAt:z.number().nonnegative().nullable(),order:orderFields.extend({buildsLeft:count.max(96),hiresLeft:count.max(72)}).refine(validSteps).nullable(),
   planted:z.boolean(),growing:cropId.nullable(),dew:cropId.nullable(),elapsed:z.number().int().min(0).max(86400000),
 });

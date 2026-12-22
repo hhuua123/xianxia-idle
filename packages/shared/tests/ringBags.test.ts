@@ -56,12 +56,12 @@ it.each(g.BAG_RECIPES)('图纸 $id 必须拍得，打造独立于装备，重载
   expect(g.useRingBag(g.toggleItemLock(p, id).nextState, id).ok).toBe(false);
   for (let i = 1; i <= 10; i++) {
     p = g.useRingBag(deepFreeze(p), id).nextState;
-    expect(g.inventoryCapacity(p)).toBe(38 + i * 2);
+    expect(g.inventoryCapacity(p)).toBe(48 + i * 2);
   }
   expect(g.useRingBag(p, id).nextState).toBe(p);
   expect(g.getForgingPlan(p, r.id)?.reason).toBe('ring_bag_limit');
   expect(g.validForging({ ...p, forging: { ...p.forging!, bagsUsed: { [r.id]: 11 } } })).toBe(false);
-  expect(g.inventoryCapacity(g.prepareCloudPlayerSave(JSON.parse(JSON.stringify(p))).state)).toBe(58);
+  expect(g.inventoryCapacity(g.prepareCloudPlayerSave(JSON.parse(JSON.stringify(p))).state)).toBe(68);
 });
 it('锁定物品、装备、芥子袋、错配或超量的消耗品不可销毁', () => {
   let p = g.addItem(g.createInitialPlayerState(), 'healing_pill', 3).nextState;
@@ -80,7 +80,7 @@ it('仙缘袋与三品分别计数，旧档超限可整理并只允许既有堆�
   const p = g.createInitialPlayerState();
   p.forging = { ...g.freshForging(), bagsUsed: { sack_1: 10, sack_2: 10, sack_3: 10 } };
   p.commerce.qixian = { day: 0, daily: {}, lifetime: { bag: 4 } };
-  expect(g.inventoryCapacity(p)).toBe(118);
+  expect(g.inventoryCapacity(p)).toBe(128);
   const old = g.addItem(g.createInitialPlayerState(), 'healing_pill', 2).nextState;
   for (let i = 2; i <= 500; i++)
     old.inventory.push({ instanceId: i, itemId: 'gift_sword', quantity: 1, locked: false, enhanceLevel: 0 });

@@ -1,7 +1,9 @@
+import { useMusicScene } from '../../music/backgroundMusic';
 import { useEffect, useRef } from 'react';
 export type TribulationMode = 'process' | 'success' | 'fail';
 /** Spec §4.4: painted stills + separate motion layers; no random game logic here. */
 export function TribulationBackdrop({ mode, beat }: { mode: TribulationMode; beat: number }) {
+  useMusicScene(mode === 'process' && 'battle');
   const sceneRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!beat || mode !== 'process' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;

@@ -88,7 +88,7 @@ for (const width of [375, 1280]) {
     await page.getByRole('button', { name: /^道具/ }).click();
     await btn(page, '查看一品芥子袋').click();
     await page.getByRole('button', { name: /使用芥子袋/ }).click();
-    await expect.poll(async () => g.inventoryCapacity(await settledPlayer(page))).toBe(40);
+    await expect.poll(async () => g.inventoryCapacity(await settledPlayer(page))).toBe(50);
   });
   test('芥子袋扩容与销毁确认 ' + width, async ({ page }, info) => {
     let p = g.addItem(seed(), 'sack_1').nextState;
@@ -99,7 +99,7 @@ for (const width of [375, 1280]) {
     await page.getByRole('button', { name: /^道具/ }).click();
     await btn(page, '查看一品芥子袋').click();
     await page.getByRole('button', { name: /使用芥子袋/ }).click();
-    await expect.poll(async () => g.inventoryCapacity(await settledPlayer(page))).toBe(40);
+    await expect.poll(async () => g.inventoryCapacity(await settledPlayer(page))).toBe(50);
     await page.getByRole('button', { name: /^丹药/ }).first().click();
     await btn(page, '查看' + g.getItemConfig('healing_pill')!.name).click();
     await btn(page, '销毁').click();
@@ -122,7 +122,7 @@ for (const width of [375, 1280]) {
     await navigateTo(page, '内视');
     await btn(page, '丹器详情').click();
     const ledger = page.getByRole('dialog', { name: '丹器详情' });
-    await expect(ledger).toContainText('纳戒共 44 格');
+    await expect(ledger).toContainText('纳戒共 54 格');
     await expect(ledger).toContainText('可用 13');
     await page.screenshot({ path: info.outputPath('ledger.png') });
     await ledger.getByRole('button', { name: '三品' }).click();
@@ -142,7 +142,7 @@ for(const width of [375,1280])test('批量扩容用令 '+width,async({page},info
   await btn(page,'最多 3').click();
   await page.screenshot({path:info.outputPath('bag.png')});
   await page.getByRole('button',{name:/使用芥子袋/}).click();
-  await expect.poll(async()=>g.inventoryCapacity(await settledPlayer(page))).toBe(44);
+  await expect.poll(async()=>g.inventoryCapacity(await settledPlayer(page))).toBe(54);
   await btn(page,'查看半小时闭关令').click();
   await expect(page.locator('.inventory-detail')).toContainText('今日剩余 10 枚');
   await btn(page,'增加数量').click();

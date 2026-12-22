@@ -450,3 +450,24 @@
   display: block;
   font-size: min(1em, calc(97cqi / var(--title-length)));
 }
+.dt-visit{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--border-subtle);font-size:14px}
+.dt-visit img{width:54px;border-radius:50%}
+.dt-visit p{margin:0}
+.dt-visit .seal-button{flex:none}
+
+.renown-dialog:not(.rn-visits) .renown-sheet {
+  height: min(550px, 95dvh - 154px);
+  min-height: 0;
+}
+.renown-sheet .rn-content { display: flex; flex-direction: column; min-height: 0; }
+.renown-sheet .phone-sheet .rn-list { min-height: 0; max-height: none; overflow: visible; }
+.renown-sheet .rn-tabs { flex: none; }
+@media (max-width: 849px), (max-height: 619px) {
+  .renown-dialog .renown-sheet { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .renown-dialog .renown-sheet .rn-banner { padding: 9px 12px; gap: 3px 8px; }
+  .renown-sheet .rn-banner img { width: 58px; height: 58px; }
+  .renown-sheet .rn-banner h3 { font-size: 20px; margin: 0; }
+  .renown-sheet .rn-banner p { margin: 0; }
+  .renown-sheet .rn-line { padding-block: 5px; }
+  .renown-dialog .scroll-modal-page { padding: 10px; }
+}

@@ -30,7 +30,7 @@ for (const width of [375, 1280])
     p.resources.spiritStone = g.unitsToMicros(24000);
     p.resources.iron = g.unitsToMicros(0);
     p.mapProgress.lessons = [...g.GUIDE_MODULES];
-    for (const id of g.ART.raw) p = g.addItem(p, id, 10).nextState;
+    for (const id of g.ART.raw) p = g.addItem(p, id, 78).nextState;
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     const button = (name: string) => page.getByRole('button', { name, exact: true });
@@ -139,7 +139,7 @@ for (const width of [375, 1280])
     p.resources.spiritStone = g.unitsToMicros(90000);
     p.forging = { ...g.freshForging(), rank: 2, apprenticed: true, manualRanks: [1, 2] };
     p.mapProgress.lessons = [...g.GUIDE_MODULES];
-    for (const id of [...g.ART.raw, ...g.ART.fuel]) p = g.addItem(p, id, 24).nextState;
+    for (const id of [...g.ART.raw, ...g.ART.fuel]) p = g.addItem(p, id, 100).nextState;
     const use = (c: gIntent) => {
       const r = g.executeArtifact(p, p.artifacts.serial + 1, c, { keyLow: 3, keyHigh: 5 }, 1);
       if (!r.ok) throw Error(r.reason);
@@ -147,7 +147,7 @@ for (const width of [375, 1280])
     };
     use({ type: 'craft', form: 3, prefix: 1, middle: 2 });
     for (let i = 0; i < 10; i++)
-      use({ type: 'strength', id: 1, raw: g.selectArtifactMaterials(p, i < 5 ? 1 : 2) });
+      use({ type: 'strength', id: 1, raw: g.artifactStrengthMaterials(p.artifacts.list[0]) });
     const click = async (name: string) => page.getByRole('button', { name, exact: true }).click();
     await enterWithPlayer(page, p);
     await navigateTo(page, '内视');
@@ -372,7 +372,7 @@ for (const width of [375, 1280])
     await expect(page.locator('.fu-level')).toContainText('蓝阶 +9');
     await expect(page.locator('.fu-resource').first()).toContainText('1,000');
     const materials = await page.locator('.fu-resource b').allTextContents();
-    expect(materials.slice(1).reduce((total, n) => total + Number(n), 0)).toBe(2);
+    expect(materials.slice(1)).toEqual(['11', '11', '11', '11']);
     await expect(button('确认强化')).toBeInViewport();
     await button('取消').click();
     await button('神通与被动').click();

@@ -3,18 +3,20 @@ import { Vault } from '../components/puppet/Materials';
 import { GameSearch, GameSelect } from '../components/game/GameFields';
 import { GameButton } from '../components/game/GameButton';
 import { ActionStatus } from '../components/game/ActionStatus';
-import { PhonePages } from '../components/phone/PhonePages';
+import { ScrollArea } from '../components/phone/PhonePages';
 import { ActionNotice, useActionNotice } from '../components/game/ActionNotice';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import {
   occupiedSlots, inventoryCapacity, SKILL_CONFIG, getEquipmentSaleBlock, getItemConfig, resourceUnits,
-  type EquipmentSlot,
+  unboundPetSpecies, petForm, type EquipmentSlot, type PetAction,
 } from '@xianxia/shared';
 import { ItemName, GameNumber, ScrollModal, SealButton, floatText } from '../components/game';
 import { InventoryCategories, InventoryFilterDialog, InventorySaleDialog } from '../components/inventory/InventoryControls';
 import { InventoryDetail, saleBlockLabel } from '../components/inventory/InventoryDetail';
 import { InventoryList } from '../components/inventory/InventoryList';
 import { InventoryLock } from '../components/inventory/InventoryLock';
+import { DissolveUnboundDialog } from '../components/inventory/UnboundPets';
+import { usePetSubmit } from '../components/pet/usePetSubmit';
 import {
   emptyFilters, filterInventory, previewEquipmentSale, sortInventory, summarizeInventoryFilters,
   type InventoryFilters, type InventorySort, type SalePreview,
@@ -88,6 +90,8 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   const [filterOpen, setFilterOpen] = useState(false);
   const [learnedId, setLearnedId] = useState<string|null>(null);
   const [notice, setNotice] = useActionNotice('');
+  const pets = usePetSubmit();
+  const [dissolve, setDissolve] = useState<{initialId: number | null} | null>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const listFocus = useRef<HTMLElement | null>(null);
   const selectionScope = useRef<'batch' | 'single'>('batch');
@@ -105,6 +109,8 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   const outdated = !!salePreview && (previewNow?.ok !== true || previewNow.signature !== salePreview.signature);
   const pending = waiting || !!sync.equipmentSalePending;
   const lockedActions = pending || (sync.online && syncClient.hasBlockingWrite());
+  const unbound = availableEntries.filter(e => unboundPetSpecies(e.itemId) && !e.locked)
+    .reduce((sum, entry) => sum + entry.quantity, 0);
   const needsRetry = !pending && !sync.busy && syncClient.hasUnsettledAction();
   const condition = summarizeInventoryFilters(category, query, filters);
 
@@ -250,8 +256,21 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
         row.focus({ preventScroll: true });
     });
   };
+  // 回执由纳戒页面接收。末只灵兽被消费后，对应的详情会随物品一起卸载。
+  const submitPet = (action: PetAction) => {
+    const bound = action.command.type === 'v3Bind' ? unboundPetSpecies(active?.itemId ?? '') : undefined;
+    pets.submit(action, {onSettled: receipt => {
+      setKnownIds(new Set(useGameStore.getState().player.inventory.map(e => e.instanceId)));
+      setDissolve(null);
+      closeDetail();
+      if (bound) setNotice(petForm(bound, 1).formName + '已认主，进入灵兽苑');
+      else setNotice('获得 ' + Object.entries(receipt.grant).map(([id, n]) =>
+        getItemConfig(id)!.name + ' × ' + n).join('、'));
+    }});
+  };
   const detail = active && (
     <InventoryDetail key={active.instanceId} entry={active} player={player} blocked={lockedActions} saleBlocked={pending}
+      submitPet={submitPet} onDissolve={() => {closeDetail(); setDissolve({initialId: active.instanceId});}}
       onClose={closeDetail} onNotice={setNotice} onLearn={setLearnedId} onSell={() => openPreview([active.instanceId], 'single')} docked={!mobile} />
   );
   return (
@@ -266,6 +285,8 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
         </div>
       </header>
       <SyncSaleStatus sync={sync} notice={notice} />
+      <ActionNotice message={pets.message} eventKey={pets.state} />
+      {pets.busy && <ActionStatus waiting>正在结算灵兽…</ActionStatus>}
       {waiting && <ActionStatus>
         <span>结算后出售 {waitingFor.current?.rows.length} 件，离开纳戒取消等待</span>
         <SealButton variant="ink" onClick={() => { waitingFor.current = null; setWaiting(false); }}>取消等待</SealButton>
@@ -330,13 +351,13 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
                 if (row) listFocus.current = row;
               }
             }}>
-              <PhonePages label="纳戒" key={category+condition+sort}><InventoryList rows={rows} listRef={scroll} activeId={activeId} selectedIds={selectedIds} batch={batch} blocked={pending}
+              <InventoryList key={category+condition+sort} rows={rows} listRef={scroll} activeId={activeId} selectedIds={selectedIds} batch={batch} blocked={pending}
                 onView={setActiveId} toggle={(id) => setSelectedIds((previous) => {
                   const next = new Set(previous);
                   if (next.has(id)) next.delete(id);
                   else if (eligibleIds.has(id)) next.add(id);
                   return next;
-                })} /></PhonePages>
+                })} />
             </div>
           ) : (
             <p className="inventory-empty-state">
@@ -345,6 +366,14 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
                 : '此类尚无藏物。'}
             </p>
           )}
+          {category !== 'equipment' && !(category === 'pet' && unbound > 0) && <footer className="inventory-batch">
+            <p>合计 <GameNumber value={current.reduce((sum, entry) => sum + entry.quantity, 0)} /> 件 · 已锁定 <GameNumber value={current.reduce((sum, entry) => sum + (entry.locked ? entry.quantity : 0), 0)} /> 件</p>
+          </footer>}
+          {category === 'pet' && unbound > 0 && <footer className="inventory-batch">
+            <p>未认主 · 可解灵 {unbound} 只</p>
+            <SealButton variant="ink" disabled={lockedActions || pets.busy}
+              onClick={() => setDissolve({initialId: null})}>批量解灵</SealButton>
+          </footer>}
           {category === 'equipment' && <footer className="inventory-batch">
             <p>可售 {eligible.length} 件 · 受保护 {current.length - eligible.length} 件{batch && <> · 已选 {selectedIds.size} 件</>}</p>
             <div>
@@ -356,8 +385,10 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
             </div>
           </footer>}
         </section>
-        {!mobile && <aside className="inventory-dock">{detail ?? <p className="inventory-empty-state">选择一件藏物，查看详情。</p>}</aside>}
+        {!mobile && <aside className="inventory-dock"><ScrollArea label="藏物详情" key={activeId}>{detail ?? <p className="inventory-empty-state">选择一件藏物，查看详情。</p>}</ScrollArea></aside>}
       </div>
+      {dissolve && <DissolveUnboundDialog player={player} initialId={dissolve.initialId}
+        blocked={lockedActions || pets.busy} close={() => setDissolve(null)} submit={submitPet} />}
       {mobile && active && activeItem && <ScrollModal open title={activeItem.name} onClose={closeDetail}
         titleContent={<ItemName itemId={activeItem.id} />}
         titleAdornment={active.locked && <InventoryLock />}

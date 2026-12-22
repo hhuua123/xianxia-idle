@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  gongfaEffectName, GONGFA, GONGFA_BOOKS, GONGFA_RULES, SKILL_CONFIG, SECT_IDS, SKILL_SYSTEM_VERSION,
+  gongfaEffectName, GONGFA, NPC_GONGFA, GONGFA_BOOKS, GONGFA_RULES, SKILL_CONFIG, SECT_IDS, SKILL_SYSTEM_VERSION,
   addItem, betraySect, buySectShopItem, computeCombatStats, computeCombatStatsWithBreakdown,
   createInitialPlayerState, getGongfaLevel, getGongfa, evolveGongfa, getLearnedGongfa, getSpiritArrayLevel,
   joinSect, learnSkillFromManual, migrateLegacyGongfa, runBattle, sellGongfaBook, equipOriginSkill,
   upgradeSkill, validLoadoutState, validLegacyGongfaSnapshot, validInventoryState, getGongfaOfferQuote,
-  buyTianchuanFairItem, buyCityItem, unitsToMicros, buyWandererTrade, MAP_CONFIG, CYCLE_CONFIG, getGongfaSource,
+  buyCityItem, unitsToMicros, buyWandererTrade, MAP_CONFIG, getGongfaSource,
   canEquipGongfa, getBatchSalePlan, grantGongfa, keyedUniform, type BattleSeed, type CombatRuleHook,
   validateGongfaCatalog, type CombatUnit, type ManualTier, type PlayerState, type RealmId,
 } from '../index';
@@ -34,10 +34,34 @@ it('publication has 63 books, 81 forms and 639 exact runtime rows, each at its o
   expect(forms.reduce((count, {form}) => count + form.levels.length, 0)).toBe(639);
   for (const { id, form } of forms) {
     const tier = form.tier as ManualTier;
-    for (const row of form.levels)
-      expect(getGongfaLevel(id, tier, row.level)).toMatchObject({ row });
+    const npc = NPC_GONGFA.find(s => s.id === id)!.forms.find(f => f.tier === tier)!;
+    expect(npc.levels).toEqual(form.levels);
+    let previous = 0;
+    for (const { flatStats, ...row } of form.levels) {
+      const current = getGongfaLevel(id, tier, row.level)!;
+      expect(current).toMatchObject({ row });
+      const fixed = current.row.flatStats;
+      expect(Object.keys(fixed).sort()).toEqual(Object.keys(flatStats).sort());
+      const total = Object.values(fixed).reduce((n,v) => n + v, 0);
+      expect(Object.values(fixed).every(n => Number.isSafeInteger(n) && n > 0)).toBe(true);
+      expect(total).toBeGreaterThan(previous);
+      expect(total).toBeGreaterThan(Object.values(flatStats).reduce((n,v) => n + v, 0));
+      previous = total;
+    }
     expect(getGongfaLevel(id, tier, 0)).toBeUndefined();
     expect(getGongfaLevel(id, tier, form.maxLevel + 1)).toBeUndefined();
+  }
+});
+
+it('玄铁焚元经九层的固定加成进入角色面板且与主修百分比分开', () => {
+  const p = place('foundation', 'badao');
+  const id = 'gf_badao_origin_green';
+  p.skills.originSkillId = id;
+  p.skills.learned[id].level = p.sect.manuals[id].level = 9;
+  expect(getLearnedGongfa(p, id)!.row.flatStats).toEqual({health:240, attack:30});
+  for (const stat of ['health','attack'] as const) {
+    const entry = computeCombatStatsWithBreakdown(p, stat).steps.find(s => s.sourceId === id && s.operation === 'add');
+    expect(entry?.raw).toBe(stat === 'health' ? 240 : 30);
   }
 });
 
@@ -116,7 +140,6 @@ describe('evolution and stat sources', () => {
     expect(after.form.effect).toEqual(before.form.effect);
     expect(changed.nextState.sect.contribution).toBe(p.sect.contribution - 120);
     expect(evolveGongfa(changed.nextState, id).nextState).toBe(changed.nextState);
-    expect(changed.nextState.daoCodex).toContain(id + ':blue');
     expect(validLoadoutState(changed.nextState)).toBe(true);
     const last = structuredClone(changed.nextState);
     last.skills.learned[id].level = last.sect.manuals[id].level = 8;
@@ -148,7 +171,6 @@ describe('legacy migration and acquisition', () => {
     p.skills.activeSkillIds = ['blaze','heavy_cut','cloud_strike'];
     p.skills.passiveSkillIds = [];
     p.skills.learned = {};
-    p.daoCodex = [];
     if (sect) {
       p.sect.currentSectId = sect;
       p.sect.rank = 0;
@@ -157,7 +179,6 @@ describe('legacy migration and acquisition', () => {
     }
     for (const row of migration.rows.filter((row) => !row.legacySectId || row.legacySectId === sect)) {
       p.skills.learned[row.legacySkillId] = { level: 9 };
-      p.daoCodex.push(row.legacySkillId);
       if (row.legacySectId)
         p.sect.manuals[row.legacySkillId] = { sectId: row.legacySectId as typeof SECT_IDS[number], level: 9, cultivationMicro: 17 };
     }
@@ -167,9 +188,9 @@ describe('legacy migration and acquisition', () => {
     expect(next.spiritQi).toBe(p.spiritQi);
     expect(next.inventory).toEqual(p.inventory);
     expect(next.migrationStudyQiCredit).toBe(Object.keys(p.skills.learned).length * 20400);
-    expect(Object.keys(next.legacyCodexGrants!).sort()).toEqual([...p.daoCodex].sort());
     expect(Object.values(next.skills.learned).every((progress) => progress.level === 1)).toBe(true);
-    expect(next.daoCodex).toEqual([]);
+    expect(next).not.toHaveProperty('daoCodex');
+    expect(next).not.toHaveProperty('legacyCodexGrants');
     expect(migrateLegacyGongfa(next, hash)).toBe(next);
     const q = upgradeSkill(next, 'gf_common_origin');
     expect(q).toMatchObject({ ok: true, detail: { qiSpent: 0, creditSpent: 80 } });
@@ -184,15 +205,12 @@ describe('legacy migration and acquisition', () => {
     expect(upgradeSkill(member, blue).nextState).toBe(member);
     const left = betraySect(member).nextState;
     expect(left.migrationStudyQiCredit).toBe(next.migrationStudyQiCredit);
-    expect(left.legacyCodexGrants?.blaze).toBeDefined();
-    expect(left.legacyCodexGrants?.[`manual_${owner}`]).toBeUndefined();
     const rejoined = joinSect(left, owner === 'badao' ? 'qingyun' : 'badao').nextState;
     expect(rejoined.skills.learned[`gf_${rejoined.sect.currentSectId}_attack_blue_a`]).toBeUndefined();
   });
   it('rejects fabricated ownership before mapping and rejects retired production after migration', () => {
     const p = old();
     p.skills.learned.manual_qingyun = { level: 9 };
-    p.daoCodex.push('manual_qingyun');
     expect(() => migrateLegacyGongfa(p, hash)).toThrow();
     const current = createInitialPlayerState();
     expect(addItem(current, 'book_clear_mind').nextState).toBe(current);
@@ -222,18 +240,11 @@ describe('legacy migration and acquisition', () => {
     expect(sale).toMatchObject({ ok: true, detail: { proceeds: unitsToMicros(8) } });
     expect(validInventoryState(sale.nextState)).toBe(true);
   });
-  it('binds public purchase quote to current sect and preserves the fair legacy claim key', () => {
+  it('removes the retired offer and keeps visitor quotes bound to the current sect', () => {
     const p = place('jindan','qingyun');
     p.resources.spiritStone = unitsToMicros(1000);
     p.age = 33;
-    const id = CYCLE_CONFIG.fairItems[0].itemId;
-    const offer = getGongfaOfferQuote(p, id)!;
-    const stale = getGongfaOfferQuote(place('jindan','badao'), id)!;
-    expect(buyTianchuanFairItem(p, stale.itemId, stale).nextState).toBe(p);
-    const bought = buyTianchuanFairItem(p, offer.itemId, offer);
-    expect(bought).toMatchObject({ ok: true, detail: { ...offer, skillSystemVersion: SKILL_SYSTEM_VERSION } });
-    expect(bought.nextState.fairPurchases.counts[getGongfaSource(id)!.legacyItemId]).toBe(1);
-    expect(buyTianchuanFairItem(bought.nextState, offer.itemId, offer).reason).toBe('fair_limit_reached');
+    expect(getGongfaSource('fair_star_chart_inheritance')).toBeUndefined();
     p.mapProgress.currentRoomId = 'market';
     const city = getGongfaOfferQuote(p, 'city_focus_inheritance')!;
     expect(buyCityItem(p, city.itemId, city).nextState).toBe(p);
@@ -242,6 +253,8 @@ describe('legacy migration and acquisition', () => {
       const visitor = MAP_CONFIG.wanderers[day];
       p.mapProgress.currentRoomId = visitor.roomId;
       const quote = getGongfaOfferQuote(p, visitor.trade.itemId)!;
+      const stale = getGongfaOfferQuote(place('jindan','badao'), visitor.trade.itemId)!;
+      expect(buyWandererTrade(p, stale).nextState).toBe(p);
       const trade = buyWandererTrade(p, quote);
       expect(trade).toMatchObject({ ok: true, detail: quote });
       expect(buyWandererTrade(trade.nextState, quote).reason).toBe('wanderer_trade_exhausted');

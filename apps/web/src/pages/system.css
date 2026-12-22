@@ -51,9 +51,8 @@
 .sys-page button:disabled { cursor: not-allowed; }
 .sys-page :focus-visible { outline: 2px solid var(--sys-jade); outline-offset: 3px; }
 .sys-sky {
-  position: sticky;
-  top: 0;
-  height: 0;
+  position: absolute;
+  inset: 0 22px;
   z-index: -1;
 }
 .sys-sky > span {
@@ -61,7 +60,7 @@
   left: -22px;
   right: -22px;
   top: 0;
-  height: 100vh;
+  height: 100%;
   pointer-events: none;
 }
 .sys-sky-stars {
@@ -1145,4 +1144,39 @@
 }
 @media (min-width: 960px) {
   .sys-cat .sys-dot { right: 15px; top: calc(50% - 4px); }
+}
+
+/* 三个模块共享一个工作区。任务列表独立滚动，任务商店保持可用。 */
+@media (min-width: 761px) {
+  .sys-shell .sys-page { display: flex; flex-direction: column; padding-bottom: 12px; }
+  .sys-page > :is(.sys-header,.sys-tabs,.sys-guide) { flex: none; }
+  .sys-body, .sys-cat-body { display: flex; flex: 1; flex-direction: column; min-height: 0; min-width: 0; }
+  .sys-body .sys-subsystems { flex: 1; min-height: 0; grid-template-rows: minmax(0,1fr); align-items: stretch; }
+  .sys-subsystems .sys-cats { align-self: start; }
+  .sys-cat-body > .sys-fret { flex: none; }
+  .sys-cat-body .sys-special { height: 100%; grid-template-rows: minmax(0,1fr); align-items: stretch; }
+  .sys-special .sys-board { min-height: 0; display: flex; flex-direction: column; }
+  .sys-special .sys-board > :not(.phone-pages) { flex: none; }
+  .sys-page .sys-card { min-height: 264px; }
+  .sys-grid .sys-card header { min-height: 54px; }
+}
+@media (min-width: 761px) and (max-height: 825px) {
+  .sys-page .sys-guide { margin-top: 8px; padding-block: 6px; }
+  .sys-page .sys-tabs { margin: 8px 0; }
+  .sys-page .sys-tab { padding-block: 5px; }
+  .sys-page .sys-draw-stage { min-height: 0; padding-block: 12px; }
+  .sys-page .sys-draw-altar { height: 148px; }
+  .sys-special .sys-board { padding: 10px; }
+}
+@media (max-width: 760px) {
+  .sys-page .sys-choices { grid-template-rows: repeat(2, clamp(38px,5.5dvh,46px)); }
+  .sys-page .sys-card header { min-height: 54px; }
+  .sys-page .sys-grid .sys-card { min-height: 235px; }
+}
+
+@media (min-width: 761px) and (max-width: 980px) {
+  .sys-page .sys-subsystems { grid-template-columns: 1fr; grid-template-rows: auto minmax(0,1fr); }
+  .sys-page .sys-cats { display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; }
+  .sys-page .sys-special { grid-template-columns: minmax(0,1fr) 265px; gap: 8px; }
+  .sys-special .sys-board { padding: 8px; }
 }

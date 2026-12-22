@@ -1,3 +1,4 @@
+import { soulDiscount,soulBonus } from './soulEffects';
 import { artifactCaveBp } from './artifactLife';
 import type { CaveFacilityId, PlayerState } from '../types/player';
 import { clonePlayerState } from './state';
@@ -9,7 +10,7 @@ import { CAVE_V2_IDS, CAVE_STORAGE, caveV2Levels, CAVE_V2_RECRUIT_CAP, QI_V2, ca
 const cave = QI_V2.cave;
 const people = (state: PlayerState) => CAVE_V2_IDS.reduce((n,id) => n + state.caveServants[id],0);
 
-function caveGrossMicro(state: PlayerState, id: CaveFacilityId, bonus = artifactCaveBp(state,id)) {
+function caveGrossMicro(state: PlayerState, id: CaveFacilityId, bonus = artifactCaveBp(state,id)+(id==='vein'?0:soulBonus(state,id)*100)) {
   const base = unitsToMicros(caveV2Output(state,id) * state.caveServants[id]);
   return Math.floor(base * (100 + systemCaveOutputPct(state,id)) / 100) + Math.round(base * bonus / 10000);
 }
@@ -58,7 +59,7 @@ export function getCaveV2Upgrade(state: PlayerState, id: CaveFacilityId) {
   const level = state.caveFacilityLevels[id];
   const levels = caveV2Levels(state);
   const table = levels[level - 1][id];
-  const cost = table.upgrade;
+  const cost = soulDiscount(table.upgrade,soulBonus(state,'building'));
   const upgrade = level < caveV2LevelCap(state,id) ? {level:level+1,cost:{wood:cost}} : undefined;
   const capacity = caveV2Capacity(state,'wood');
   const required = unitsToMicros(cost);
@@ -188,5 +189,5 @@ export function getCaveV2Forecast(state: PlayerState, id: CaveFacilityId) {
   const settlement=settleCaveV2(state,{...state,qiV2:{...state.qiV2!}},remaining,remaining);
   const net=settlement.gainedMicro[key]/MICRO;
   const received=net+(id==='farm'?wages*settlement.paidRounds:0);
-  return {perWorker,base,systemPct,artifactPct,received,net,paid:!!settlement.paidRounds,overflow:(settlement.lostMicro[key]??0)/MICRO,id,key,capacity,held,workers,staffCap:caveV2StaffCap(state,id),output,wages:workers*caveV2Wage(state,id),eta};
+  return {perWorker,base,systemPct,artifactPct,collectionPct:id==='vein'?0:soulBonus(state,id),received,net,paid:!!settlement.paidRounds,overflow:(settlement.lostMicro[key]??0)/MICRO,id,key,capacity,held,workers,staffCap:caveV2StaffCap(state,id),output,wages:workers*caveV2Wage(state,id),eta};
 }

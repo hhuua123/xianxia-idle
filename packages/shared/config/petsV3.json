@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "priceVersion": "pet-v3-20261215",
+  "priceVersion": "pet-v3-20261217",
   "pillsPerBreakthrough": 10,
   "training": {
     "qi": [
@@ -182,8 +182,8 @@
   ],
   "dissolveRanges": [
     [
-      1,
-      2
+      3,
+      5
     ],
     [
       3,

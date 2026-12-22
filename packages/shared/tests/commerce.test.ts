@@ -43,10 +43,6 @@ function prepare(p: PlayerState, realmId: RealmId, periodIndex: number) {
     const current = meetsGongfaRealm(realmId, form.realmGate) ? form : skill.forms[0];
     state.skills.learned[skill.id] = { level: current.maxLevel, manualTier: current.tier };
     state.sect.manuals[skill.id].level = current.maxLevel;
-    for (const f of skill.forms.filter((f) => meetsGongfaRealm(realmId, f.realmGate))) {
-      const id = `${skill.id}:${f.tier}`;
-      if (!state.daoCodex.includes(id)) state.daoCodex.push(id);
-    }
   }
   const pick = (category: 'origin' | 'attack' | 'defense', n: number) =>
     eligible.filter((skill) => skill.category === category).sort((a, b) =>
@@ -85,7 +81,7 @@ describe('万宝商盟', () => {
     expect(buyCommerceItem(state, 'gate', first.itemId).nextState).toBe(state);
     const poor = funded(good.price - 1);
     expect(buyCommerceItem(poor, 'gate', good.itemId).nextState).toBe(poor);
-    const full = addItem(state, good.itemId, 38).nextState;
+    const full = addItem(state, good.itemId, 48).nextState;
     expect(buyCommerceItem(full, 'gate', good.itemId).nextState).toBe(full);
   });
 
@@ -121,6 +117,22 @@ describe('万宝商盟', () => {
     expect(
       buyCommerceItem(ready, 'jindan', COMMERCE_CONFIG.floors[1].goods[0].itemId).reason,
     ).toBe('commerce_floor_locked');
+  });
+
+  it('元婴阁以元婴前期为标杆，金丹前期全套强化与满级功法不能轻易破关', () => {
+    const ready = prepare(funded(), 'jindan', 0);
+    ready.commerce = { unlockedFloor: 2, bribedGate: false, defeatedGolems: ['wood', 'iron'] };
+    const advanced = clonePlayerState(ready);
+    advanced.realm = { ...advanced.realm, realmId: 'yuanying', layer: 1 };
+    advanced.lifespan.base = getRealmConfig('yuanying').baseLifespan;
+    // 突破后仍穿原金丹装，避免用尚未开放的三层装备验证准入。
+    const wins = (p: PlayerState) => Array.from({length: 32}, (_, i) => {
+      const r = challengeCommerceGolem(p, 'copper', {keyLow: i + 1, keyHigh: 99});
+      expect(r.ok).toBe(true);
+      return r.detail!.won;
+    }).filter(Boolean).length;
+    expect(wins(ready)).toBe(0);
+    expect(wins(advanced)).toBeGreaterThanOrEqual(28);
   });
 
   it('真实战斗按木铁铜银顺序开放，战败无进度，跳层与重复挑战不执行', () => {

@@ -11,11 +11,8 @@ function player(tokens=18,today=0,highest=5){
 }
 async function showSweep(page:Page) {
  const sweep=page.locator('.wending-sweep');
- const next=page.locator('.phone-panel').getByRole('button',{name:/下一页/});
- await expect(async()=>{
-   if(await next.isVisible() && !(await sweep.isVisible()))await next.click();
-   await expect(sweep).toBeVisible({timeout:400});
- }).toPass({timeout:5000});
+ await sweep.scrollIntoViewIfNeeded();
+ await expect(sweep).toBeInViewport();
 }
 async function openDesk(page:Page) {
  if ((page.viewportSize()?.width ?? 1280) > 760) return;
@@ -71,4 +68,88 @@ test('问鼎九十九层上限：今日已到98层只扫末层，目标上下界
 });
 test('问鼎今日已登临所有历史层数时无可扫荡入口',async({page})=>{
  await open(page,player(18,5,5));await expect(page.getByRole('button',{name:'暂无可扫荡层',exact:true})).toBeDisabled();
+});
+
+for (const [width,height] of [[375,667],[1280,720]]) test(`问鼎自动挑战跨段，在历史最高层收势，不占扫荡 ${width}`, async ({page}, info) => {
+  await page.setViewportSize({width,height});
+  await open(page,player(18,8,10),false,true);
+  const stop = page.getByRole('checkbox',{name:/到历史最高层自动停止/});
+  await stop.check();
+  await page.screenshot({path:info.outputPath('tower.png')});
+  const auto = page.getByRole('button',{name:'自动挑战',exact:true});
+  await auto.click();
+  const battle = page.getByRole('dialog',{name:'问鼎守关战报'});
+  for (const floor of [9,10]) {
+    await expect(battle).toContainText(`第 ${floor} 层`);
+    await battle.getByRole('button',{name:'跳过直达结算'}).click();
+    await expect(battle).toContainText('胜出 · 收势');
+  }
+  await expect(battle).toContainText('已到历史最高层');
+  await battle.getByRole('button',{name:'关闭',exact:true}).click();
+  await expect(auto).toBeDisabled();
+  await stop.uncheck();
+  await expect(auto).toBeEnabled();
+  const p = await saved(page);
+  expect(g.getWendingDailyFloor(p)).toBe(10);
+  expect(g.countUnlockedItem(p,'tower_token')).toBe(18);
+  expect(p.trials.wendingSweepDay).not.toBe(p.stamina.lastResetDayKey);
+});
+
+test('问鼎自动挑战默认可破纪录，关闭战报即停', async ({page}) => {
+  await open(page,player(18,0,1),false,true);
+  await page.getByRole('button',{name:'自动挑战',exact:true}).click();
+  const battle = page.getByRole('dialog',{name:'问鼎守关战报'});
+  await expect(battle).toContainText('第 1 层');
+  await battle.getByRole('button',{name:'跳过直达结算'}).click();
+  await expect(battle).toContainText('第 2 层');
+  await battle.getByRole('button',{name:'停止自动挑战并关闭'}).click();
+  await page.waitForTimeout(2000);
+  await expect(battle).toBeHidden();
+  expect((await saved(page)).trials.wendingMaxFloor).toBe(2);
+});
+
+test('问鼎自动挑战战败后保留结算，不再次请求', async ({page}) => {
+  await open(page,player(18,96,99),false,true);
+  await page.getByRole('button',{name:'自动挑战',exact:true}).click();
+  const battle = page.getByRole('dialog',{name:'问鼎守关战报'});
+  await battle.getByRole('button',{name:'跳过直达结算'}).click();
+  await expect(battle).toContainText('惜败');
+  await expect(battle.getByRole('button',{name:'关闭',exact:true})).toBeVisible();
+  await page.waitForTimeout(2000);
+  await expect(battle).toContainText('惜败');
+  expect(g.getWendingDailyFloor(await saved(page))).toBe(96);
+});
+
+test('问鼎自动挑战等待服务端确认和自然收势，每层只打一场', async ({page}) => {
+  await page.setViewportSize({width:1280,height:800});
+  await open(page,player(18,0,2),false,true);
+  const floors: number[] = [];
+  let resume!: () => void;
+  const waiting = new Promise<void>(resolve => { resume = resolve; });
+  await page.route('**/api/sync/gongfa-v1', async route => {
+    const command = route.request().postDataJSON().actions.at(-1)?.command;
+    if (command?.type === 'tower') {
+      floors.push(command.floor);
+      if (command.floor === 1) await waiting;
+    }
+    await route.continue();
+  });
+  await page.getByRole('checkbox',{name:/到历史最高层自动停止/}).check();
+  const battle = page.getByRole('dialog',{name:'问鼎守关战报'});
+  await page.getByRole('button',{name:'自动挑战',exact:true}).click();
+  try {
+    await expect.poll(() => floors.length).toBe(1);
+    await page.waitForTimeout(1500);
+    expect(floors).toEqual([1]);
+    await expect(battle).toBeHidden();
+  } finally { resume(); }
+  await expect(battle).toContainText('第 1 层');
+  await battle.getByRole('button',{name:'4 倍速'}).click();
+  await expect(battle).toContainText('胜出 · 收势',{timeout:15000});
+  expect(floors).toEqual([1]);
+  await expect(battle).toContainText('第 2 层');
+  await battle.getByRole('button',{name:'跳过直达结算'}).click();
+  await expect(battle).toContainText('已到历史最高层');
+  await page.waitForTimeout(2000);
+  expect(floors).toEqual([1,2]);
 });

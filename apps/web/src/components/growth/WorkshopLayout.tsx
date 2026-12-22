@@ -1,5 +1,5 @@
 import { GameButton } from '../game/GameButton';
-import { PhonePages } from '../phone/PhonePages';
+import { PhoneScrollArea } from '../phone/PhonePages';
 import { useEffect, useState, type ReactNode } from 'react';
 
 export function WorkshopLayout({ forging = false, blueprint = false, active, children }: { blueprint?:boolean; forging?: boolean; active: boolean; children: ReactNode }) {
@@ -11,6 +11,6 @@ export function WorkshopLayout({ forging = false, blueprint = false, active, chi
       {Object.entries(tabs)
         .map(([id, label]) => <GameButton skin="tab" fit key={id} aria-pressed={panel === id} onClick={() => setPanel(id)}>{label}</GameButton>)}
     </nav>
-    <div className="alch-layout" data-panel={panel}><PhonePages label={tabs[panel]}>{children}</PhonePages></div>
+    <div className="alch-layout" data-panel={panel}><PhoneScrollArea label={tabs[panel]}>{children}</PhoneScrollArea></div>
   </>;
 }

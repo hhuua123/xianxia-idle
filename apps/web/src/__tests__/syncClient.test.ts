@@ -845,17 +845,21 @@ it.each(['missing','mismatch','lost','completed','missingJob','sold'] as const)(
  const reopened=new SyncClient(f.storage,f.fetcher,()=>1800000000000,()=>0);reopened.attach({getPlayer:()=>f.player,apply:()=>{}});reopened.restore();let recovered=damage==='completed'||damage==='sold'?alchemy.advanceForgingTime(settled.nextState,5000):settled.nextState;if(damage==='sold'){const gear=recovered.inventory.find(i=>i.forgedRolls)!;recovered=alchemy.removeItem(recovered,gear.instanceId,1).nextState;}f.setState(recovered);f.setMode('ok');f.setResults([good]);await reopened.syncNow();
  expect(reopened.getSnapshot().pending).toBe(0);expect(f.requests.at(-1)!.body).toEqual(original);expect(JSON.parse(f.memory.get(SESSION_KEY)!).state.resources.iron).toBe(0);
 });
-it('炼器未提交的409响应丢失后，权威同版本409可安全解除原请求',async()=>{
+it.each(['forging','alchemy'] as const)('%s 未提交的409响应丢失后，权威同版本409可安全解除原请求',async type=>{
  const f=fixture();let p=createInitialPlayerState();p.realm.realmId='foundation';p.lifespan.base=220;p=joinSect(p,'qingyun').nextState;p.forging={...alchemy.freshForging(),rank:1,apprenticed:true,manualRanks:[1]};f.setState(p);await f.client.login('hero','password');
  let lost=true;const transport:typeof fetch=async(url,options)=>{
   if(!String(url).includes('/sync/'))return f.fetcher(url,options);
   const body=JSON.parse(options!.body as string);if(!body.actions.length)return f.fetcher(url,options);if(lost){lost=false;throw new Error('lost rejected response');}
-  return Response.json({version:body.baseVersion,serverNow:1800000000000,state:{...p,version:body.baseVersion},actionResults:[],skillSystemVersion:alchemy.SKILL_SYSTEM_VERSION,attributeRulesVersion:2,tribulationRulesVersion:1,message:'forging_material_missing'},{status:409});
+  return Response.json({version:body.baseVersion,serverNow:1800000000000,state:{...p,version:body.baseVersion},actionResults:[],skillSystemVersion:alchemy.SKILL_SYSTEM_VERSION,attributeRulesVersion:2,tribulationRulesVersion:1,message:type==='forging'?'forging_material_missing':'alchemy_material_missing'},{status:409});
  };
  const client=new SyncClient(f.storage,transport,()=>1800000000000,()=>0);client.attach({getPlayer:()=>f.player,apply:()=>{}});client.restore();await client.syncNow();
- const intent:alchemy.ForgingIntent={type:'craft',recipeId:'foundation_weapon'},a:alchemy.ClientAction={kind:'growth',command:{type:'forging',intent,actionId:1,quote:alchemy.forgingQuote(f.player,intent)}};
+ const forge = {type:'craft',recipeId:'foundation_weapon'} as const;
+ const brew = {type:'craft',recipeId:'foundation_breakthrough',batches:1} as const;
+ const a:alchemy.ClientAction = type==='forging'
+   ? {kind:'growth',command:{type,intent:forge,actionId:1,quote:alchemy.forgingQuote(f.player,forge)}}
+   : {kind:'growth',command:{type,intent:brew,actionId:1,quote:alchemy.alchemyQuote(f.player,brew)}};
  expect(client.queue(a)).toMatchObject({pending:true});await client.syncNow();expect(client.getSnapshot().pending).toBe(1);
- await client.syncNow();expect(client.getSnapshot().pending).toBe(0);expect(JSON.parse(f.memory.get(SESSION_KEY)!).state.resources.iron).toBe(p.resources.iron);
+ await client.syncNow();expect(client.getSnapshot().pending).toBe(0);expect(JSON.parse(f.memory.get(SESSION_KEY)!).state.resources).toEqual(p.resources);
 });
 
 it('热更新等待普通待办入账，切换中阻止新动作；断网不重载', async () => {
@@ -982,4 +986,24 @@ it('即时请求断网后两秒即可恢复，沿用原队列，随后可继续�
   expect(f.requests.at(-1)!.body).toEqual(failed);
   expect(f.client.getSnapshot()).toMatchObject({pending:0,busy:false});
   expect(f.client.queue({kind:'assign',facility:'mine',amount:1})?.ok).toBe(true);
+});
+
+it('开炉前普通操作保存失败，保留普通队列，不发送炼器或在恢复网络时擅自开炉', async () => {
+  const f = fixture();
+  await f.client.login('hero','password');
+  const ordinary = {kind:'assign',facility:'mine',amount:1} as const;
+  expect(f.client.queue(ordinary)?.ok).toBe(true);
+  expect(f.client.hasBlockingWrite()).toBe(false);
+  const intent = {type:'craft',recipeId:'foundation_weapon'} as const;
+  const command = {type:'forging',intent,actionId:1,quote:alchemy.forgingQuote(f.player,intent)} as const;
+  f.setMode('offline');
+  const submitted = f.client.queue({kind:'growth',command});
+  expect(await submitted?.completion).toMatchObject({ok:false});
+  expect(JSON.parse(f.memory.get(SESSION_KEY)!).pendingActions).toEqual([ordinary]);
+  expect(f.client.getPendingRequestId()).toBeUndefined();
+  f.setMode('ok');
+  f.setResults([{}]);
+  await f.client.syncNow();
+  expect(f.requests.at(-1)!.body).toMatchObject({actions:[ordinary]});
+  expect(f.client.getSnapshot().pending).toBe(0);
 });

@@ -3,7 +3,7 @@ import type { ForgingState } from './forging';
 import type { AlchemyState } from './alchemy';
 import type { TournamentRecord } from '../engine/sectTournament';
 import type { PetCollection } from './pet';
-import type { FairPurchases, TrialsState } from './events';
+import type { TrialsState } from './events';
 import type { CompanionsState } from './growth';
 import type { StaminaState, MapProgress } from './map';
 import type { ManualTier } from '../engine/gongfaConfig';
@@ -49,6 +49,7 @@ export interface InventoryEntry {
   locked: boolean;
   enhanceLevel: number;
   /** 打造属性独立万分比；缺省为旧装备100%。 */
+  soulMix?: number[];
   forgedRolls?: Partial<Record<import('./combat').CombatStatId, number>>;
 }
 export interface SectManualProgress {
@@ -107,6 +108,12 @@ export interface SectState {
   preachDay: number;
   /** 每日闭关跨转派保留；旧存档缺省视为从未领取。 */
   retreatDay?: number;
+  deepRetreat?: {
+    day: number;
+    floor: number;
+    gains: string[];
+    report: import('./combat').BattleResult;
+  };
   retreatTokens?: { day: number; used: number };
   retreatReceipt?: {day:number;tier:'foundation'|'jindan'|'yuanying';gainMicro:string};
   bountyDay: number;
@@ -215,6 +222,7 @@ export interface CultivationV3State {
   /** Completed randomized rounds; no secret material is serialized. Missing old-save value means zero. */
   randomRound?: number;
   /** Fixed title points × elapsed milliseconds in this incomplete round. */
+  soulFixedWork?: number;
   titlePointMs?: number;
   artifactTitleBpMs?: number;
   phaseMs: number;
@@ -292,13 +300,6 @@ export interface PlayerState {
     legacyOriginLevel: number;
     legacyOriginSkillId: string | null;
   };
-  legacyCodexGrants?: Record<string, {
-    legacySectId: SectId | null;
-    health: number;
-    attack: number;
-    spirit: number;
-    sourceReceipt: string;
-  }>;
   legacyBookAllowance?: Record<string, { itemId: string; quantity: number }>;
   numericVersion: 2 | 3;
   cultivationRulesVersion?: 1 | 2;
@@ -310,13 +311,11 @@ export interface PlayerState {
   reputation: number;
   equippedTitleId: string;
   unlockedTitleIds: string[];
-  fairPurchases: FairPurchases;
   trials: TrialsState;
   artifacts: import('../engine/artifactRules').ArtifactsState;
   companions: CompanionsState;
   petSystemVersion?: 2;
   pets?: PetCollection;
-  daoCodex: string[];
   /** 遭遇图鉴；旧档按冻结的旧物种与权威战报做一次历史补录。 */
   bestiary?: { version:1; seenIds:string[]; historyVersion?:1 };
   craftingNonce: number;
@@ -337,6 +336,8 @@ export interface PlayerState {
   sect: SectState;
   commerce: CommerceState;
   travel?: import("../engine/cloudTravel").TravelState;
+  disciples?: import("./disciples").DiscipleBook;
+  spiritEyes?: import('../engine/spiritEyes').SpiritEyes;
   sumeru?: SumeruState;
   /** 剧情完成记录（服务端写入）；未看过任何剧情时缺省。 */
   story?: import('../engine/story').StoryState;
@@ -358,7 +359,7 @@ export interface PlayerState {
   lifespan: LifespanState;
   injury: InjuryState;
   /** Whole-encounter manual tribulations; real elapsed ms, independent of age/injury. */
-  tribulation?: { version: 1; weaknessRemainingMs: number; demonBattle?: import('./combat').BattleResult };
+  tribulation?: { version: 1; escaped?: boolean; weaknessRemainingMs: number; demonBattle?: import('./combat').BattleResult };
   /**
    * 当前大境界渡劫连续失败次数（历劫悟道保底）：
    * 每次失败为本次渡劫永久叠加 +10% 基础成功率，最多叠加 3 次；

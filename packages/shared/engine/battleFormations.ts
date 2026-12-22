@@ -15,7 +15,7 @@ const weights = (list: readonly number[]) =>
   list.every((w) => Number.isSafeInteger(w) && w >= 0) && list.some((w) => w > 0);
 {
   const f = BATTLE_FORMATIONS;
-  if (f.version !== 1 ||
+  if (f.version !== 1 || ![f.enemyStrengthBp,f.mapMonsterStrengthBp].every(n=>Number.isSafeInteger(n)&&n>0) ||
       ![1, 2, 3].every((k) => bp(f.groupScaleBp[String(k) as '1' | '2' | '3'])) ||
       !weights(f.map.battleSizeWeights) || f.map.battleSizeWeights.length > 3 ||
       ![1, 2, 3].includes(f.map.ambush.size) ||
@@ -49,7 +49,9 @@ export function createEnemyUnit(source: EnemySource, index: number, options: {
   /** 现成头像路径（如商盟傀儡）；不参与结算。 */
   portrait?: string;
 } = {}): CombatUnit {
-  const scale = (options.scaleBp ?? 10000) / 10000;
+  // 舆图连战保留损耗，单独定标，编队与难度只在最后取整一次。
+  const strength = source.monsterId ? BATTLE_FORMATIONS.mapMonsterStrengthBp : BATTLE_FORMATIONS.enemyStrengthBp;
+  const scale = (options.scaleBp ?? 10000) * strength / 100_000_000;
   const stats = { ...source.stats };
   if (scale !== 1) {
     stats.health = Math.max(1, Math.round(stats.health * scale));

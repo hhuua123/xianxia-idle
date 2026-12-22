@@ -49,6 +49,6 @@ it('锁定装备可穿戴，满包不能卸下', () => {
   let player = addItem(neishiFixtures().equipped,'gift_sword',2).nextState;
   player.inventory[0].locked=true;
   expect(equipGear(player,2).nextState.equipmentSlots.weapon?.locked).toBe(true);
-  player=addItem(player,'gift_sword',36).nextState;
+  player=addItem(player,'gift_sword',46).nextState;
   expect(unequipGear(player,'weapon')).toMatchObject({ok:false,reason:'inventory_full'});
 });

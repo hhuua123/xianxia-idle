@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { MAP_CONFIG, type ExploreDetail, type BattleResult, type MapReward } from '@xianxia/shared';
+import { getRemainingRealmSweeps, MAP_CONFIG, type ExploreDetail, type BattleResult, type MapReward } from '@xianxia/shared';
 import { confirmProgressionAction } from '../../services/confirmedProgression';
 import { useGameStore } from '../../stores/gameStore';
 import { syncClient } from '../../services/syncClient';
@@ -28,6 +28,7 @@ export function AutoExpedition({ realmId }: { realmId: string }) {
     async function step() {
       if (cancelled || stopped.current || running.current) return;
       const snapshot = syncClient.getSnapshot(), before = useGameStore.getState().player;
+      if (!getRemainingRealmSweeps(before,realmId)) { setActive(false); setNotice('今日该图次数已用尽。'); return; }
       if (syncClient.hasBlockingWrite() || before.mapProgress.currentMapNodeId !== realmId || before.stamina.current + before.stamina.reserve < MAP_CONFIG.exploreCost) {
         setActive(false); setNotice('精力不足或尚有待核对事务，自动历练已停止。'); return;
       }
@@ -70,8 +71,8 @@ export function AutoExpedition({ realmId }: { realmId: string }) {
     return () => { if (running.current) leaveBattleScene(); cancelled = true; stopped.current = true; continueAfterPlayback.current=null; if(timer)clearTimeout(timer); };
   }, [active, realmId, epoch, sync.generation]);
   return <section className="auto-expedition" aria-label="自动历练">
-    <SealButton variant={active ? 'ink' : 'jade'} disabled={!active && (inFlight || syncClient.hasBlockingWrite() || p.stamina.current + p.stamina.reserve < MAP_CONFIG.exploreCost)} onClick={() => { if (active) { stopped.current = true; setActive(false); } else { runIdentity.current={realmId,epoch,generation:sync.generation};setViewReport(false); setActive(true); } }}>{active ? '停止自动历练' : '开启自动历练'}</SealButton>
-    <p>每场消耗 {MAP_CONFIG.exploreCost} 精力，不消耗扫荡令。切到后台仍按回放倍速连战，暂停回放、失利或精力不足时停止推进。</p>
+    <SealButton variant={active ? 'ink' : 'jade'} disabled={!active && (!getRemainingRealmSweeps(p,realmId) || inFlight || syncClient.hasBlockingWrite() || p.stamina.current + p.stamina.reserve < MAP_CONFIG.exploreCost)} onClick={() => { if (active) { stopped.current = true; setActive(false); } else { runIdentity.current={realmId,epoch,generation:sync.generation};setViewReport(false); setActive(true); } }}>{active ? '停止自动历练' : '开启自动历练'}</SealButton>
+    <p>与扫荡、道徒驻守共享次数，今日余 {getRemainingRealmSweeps(p,realmId)} 次。每场消耗 {MAP_CONFIG.exploreCost} 精力，不耗令。切到后台仍按回放倍速连战，暂停回放、失利或精力不足时停止推进。</p>
     {(active || count > 0 || notice) && <p role="status">已历练 {count} 场 · {notice || '正在迎战…'}</p>}
     {report && !active && <SealButton variant="ink" onClick={() => setViewReport(true)}>查看最近战报</SealButton>}
     <BattleReportModal key={count} continueInBackground={active} reward={reward} onPlaybackComplete={playbackComplete} closeLabel={active?'停止自动历练并关闭':'关闭'} report={viewReport ? report : null} scene={{id:`map.${realmId}`,kind:'battle'}} title="自动历练战报" settlementNote={active?'播放结束后自动继续；关闭可停止自动历练。':'战斗已结算，回放不会重复发奖。'} onClose={()=>{stopped.current=true;continueAfterPlayback.current=null;setActive(false);setViewReport(false);}} />

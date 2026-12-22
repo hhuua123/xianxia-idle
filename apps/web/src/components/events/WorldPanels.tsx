@@ -1,16 +1,11 @@
-import { PurchaseControl } from '../game/PurchaseControl';
 import { useActionNotice } from '../game/ActionNotice';
-import { ItemName, ItemGrade, RealmLabel } from '../game/RealmGrade';
+import { ItemName, RealmLabel } from '../game/RealmGrade';
 import { GameNumber } from '../game/GameNumber';
 import { useState } from 'react';
 import {
   getWorldCycleStatus,
-  getNextFairYears,
   CYCLE_CONFIG,
   TRIAL_CONFIG,
-  getItemConfig,
-  getAlternateGongfa, getGongfaOfferQuote, getGongfaSource,
-  isInsightPillPaused,
   getRealmConfig,
   getDajinPortalRequirements,
 } from '@xianxia/shared';
@@ -72,57 +67,6 @@ export function CycleHud() {
         </p>
       </ScrollModal>
     </div>
-  );
-}
-export function FairPanel() {
-  const p = useGameStore((s) => s.player),
-    c = getWorldCycleStatus(p.age),
-    active = c.type === 'tianchuan_fair';
-  return (
-    <ScrollCard variant="gold">
-      <div className="event-heading">
-        <h2>天川易宝会</h2>
-        <SealBadge variant={active ? 'gold' : 'ink'}>
-          {active ? '商盟开库' : '候会囤货'}
-        </SealBadge>
-      </div>
-      <p className="mud-flavor">
-        {active
-          ? `第 ${c.cycleId + 1} 轮货架 · 余 ${c.remainingYears.toFixed(2)} 年`
-          : `距下一期易宝会 ${getNextFairYears(p.age).toFixed(2)} 游戏年`}
-      </p>
-      <ul className="event-goods">
-        {CYCLE_CONFIG.fairItems.map((g) => {
-          const alternate = getAlternateGongfa(p, g.itemId);
-          const offer = getGongfaOfferQuote(p, g.itemId);
-          const itemId = alternate?.itemId ?? g.itemId;
-          const countKey = getGongfaSource(g.itemId)?.legacyItemId ?? g.itemId;
-          const count =
-            p.fairPurchases.cycleId === c.cycleId ? (p.fairPurchases.counts[countKey] ?? 0) : 0;
-          return (
-            <li key={g.itemId}>
-              <div>
-                <h3>
-                  {alternate && !alternate.itemId ? '拜入宗门后可见传承' : <><ItemName itemId={itemId} /> ×{g.quantity} <ItemGrade itemId={itemId} /></>}
-                </h3>
-                <p>
-                  <GameNumber value={g.price} suffix=" 灵石" /> · 每期限 {g.limit} 份
-                  {active ? ` · 已购 ${count}` : ''}
-                  {isInsightPillPaused(p, itemId) ? ' · 用途调整中，暂停售卖' : ''}
-                  {alternate?.itemId && !offer && <> · <RealmLabel realmId={alternate.realmGate} />解锁</>}
-                </p>
-              </div>
-              <PurchaseControl source={{type:'fair', inheritance:offer}} itemId={itemId}
-                price={g.price} remaining={g.limit-count} bundle={g.quantity}
-                disabled={!active || (!!alternate && !offer) || isInsightPillPaused(p,itemId)}
-                label={`易宝购入${getItemConfig(itemId)?.name ?? '宗门传承'}`}
-                text={active && count >= g.limit ? '本期售罄' : '购入'} />
-            </li>
-          );
-        })}
-      </ul>
-
-    </ScrollCard>
   );
 }
 export function PortalPanel() {

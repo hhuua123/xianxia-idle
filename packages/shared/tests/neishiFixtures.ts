@@ -11,7 +11,6 @@ export function neishiFixtures(): Record<string, PlayerState> {
   equipped.spiritRoots.stages = { metal:2, wood:2, water:2, fire:2, earth:2 };
   equipped.skills.learned.gf_common_origin.level = 3;
   equipped.skills.learned.gf_common_defense.level = 3;
-  equipped.daoCodex = ['gf_common_origin:white', 'gf_common_defense:white'];
   let prepared=structuredClone(equipped);
   prepared.realm.realmId='jindan';
   prepared.lifespan.base=getRealmConfig('jindan').baseLifespan;

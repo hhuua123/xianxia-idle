@@ -129,7 +129,7 @@ describe('多敌人编组配置', () => {
     const src = { name: '青矶石兽', stats: { ...SKILL_CONFIG.dummies[0].stats, health: 131, attack: 16 }, activeSkillIds: [] };
     const lead = createEnemyUnit(src, 0);
     const second = createEnemyUnit(src, 1, { scaleBp: 5000, name: '随从' });
-    expect([lead.id, lead.stats.health, lead.stats.attack]).toEqual(['enemy', 131, 16]);
-    expect([second.id, second.name, second.stats.health, second.stats.attack, second.health]).toEqual(['enemy-2', '随从', 66, 8, 66]);
+    expect([lead.id, lead.stats.health, lead.stats.attack]).toEqual(['enemy', 138, 16.8]);
+    expect([second.id, second.name, second.stats.health, second.stats.attack, second.health]).toEqual(['enemy-2', '随从', 69, 8.4, 69]);
   });
 });

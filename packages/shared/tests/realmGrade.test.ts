@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import file from '../config/items.json';
 import {
   ITEMS, REALMS, isBlueprint, REALM_GRADES, getItemRealmGrade, getRealmGradeById, validateItemsFile,
+  PET_SPECIES, petForm, unboundPetItem, unboundPetSpecies,
   createInitialPlayerState, useLongevityPill, getRealmConfig, attemptRealmBreakthrough, addItem, batchSellByQuality,
   expPerLayerMicro, getLegacyRealmConfig,
 } from '..';
@@ -34,9 +35,17 @@ it('distinguishes zero, general and unknown; rejects missing/invalid/contradicto
   expect(ITEMS.filter((item) => item.id.endsWith(':patterned'))).toHaveLength(8);
   const general = ITEMS.filter(item => item.realmGrade === null && !item.id.startsWith('pet_'));
   expect(general.filter(item => isBlueprint(item.id))).toHaveLength(4);
-  expect(general.filter(item => !isBlueprint(item.id))).toHaveLength(118);
+  expect(general.filter(item => !isBlueprint(item.id))).toHaveLength(120);
   expect(getItemRealmGrade('retreat_30m')).toBeNull();
-  expect(ITEMS.filter((item) => item.realmGrade === null && item.id.startsWith('pet_'))).toHaveLength(21);
+  const pets = ITEMS.filter(item => item.realmGrade === null && item.id.startsWith('pet_'));
+  expect(pets.filter(item => !unboundPetSpecies(item.id))).toHaveLength(21);
+  for (const species of PET_SPECIES) {
+    const form = petForm(species, 1);
+    expect(pets.find(item => item.id === unboundPetItem(species))).toMatchObject({
+      name: form.formName + '（未认主）', group: 'pet', purpose: '未认主',
+      stackable: true, sellPrice: 0, icon: '/' + form.main,
+    });
+  }
 });
 
 it('keeps realm and quality rules independent of the new presentation rank', () => {

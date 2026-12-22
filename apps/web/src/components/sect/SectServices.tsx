@@ -1,6 +1,6 @@
 import { PurchaseControl, usePurchaseSelection } from '../game/PurchaseControl';
 import { GameButton } from '../game/GameButton';
-import { PhonePages } from '../phone/PhonePages';
+import { ScrollArea } from '../phone/PhonePages';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
   getItemConfig, getGongfaByBook, getItemPurchaseRealm, getSectShopOffer, REALMS, SECT_RANKS,
@@ -30,7 +30,7 @@ export function SectMarket({sect}:{sect:SectConfig}) {
       const status=o.paused?'用途调整中，暂停售卖':o.forbidden?'仇恨核心禁售':o.rankRequired?`${SECT_RANKS[o.goods.minRank].name}解锁`:o.memberOnly?'本门弟子专享':o.realmRequired?'境界不足':o.affordable?'可购入':o.currency==='contribution'?'宗门贡献不足':'灵石不足';
       return {itemId:g.itemId,source:'sect' as const,category:getItemConfig(g.itemId)!.category,realm:getItemPurchaseRealm(g.itemId)??'common' as const,price:o.price,currency:o.currency,affordable:o.affordable,status};
     }),
-    ...getSupplyOffers(player,'market').map(o=>({itemId:o.itemId,source:'supply' as const,category:'sweep' as const,realm:Object.keys(o.limits)[0] as RealmId,price:o.price,currency:'spiritStone' as const,affordable:!!player.sect.currentSectId&&o.remaining>0&&resourceUnits(player.resources.spiritStone)>=o.price,status:o.remaining<1?'今日售罄':`今日余 ${o.remaining}/${o.limit}`,remaining:o.remaining,limit:o.limit})),
+    ...getSupplyOffers(player,'market').map(o=>({itemId:o.itemId,source:'supply' as const,category:'sweep' as const,realm:Object.keys(o.limits)[0] as RealmId,price:o.price,currency:o.contribution?'contribution' as const:'spiritStone' as const,affordable:!!player.sect.currentSectId&&o.remaining>0&&(o.contribution?player.sect.contribution:resourceUnits(player.resources.spiritStone))>=o.price,status:o.remaining<1?'今日售罄':`今日余 ${o.remaining}/${o.limit}`,remaining:o.remaining,limit:o.limit})),
   ];
   const realms=[...REALMS.map(r=>r.id),'common'].filter(id=>catalogue.some(g=>g.realm===id));
   const activeRealm=realms.includes(realm)||realm==='all'?realm:'all';
@@ -51,7 +51,7 @@ export function SectMarket({sect}:{sect:SectConfig}) {
     <div className="library-layout"><section className="library-catalogue" aria-label="物资目录">
       <div className="library-catalogue-heading"><nav aria-label="商品境界">{['all',...realms].map(id=><GameButton skin="tab" fit key={id} aria-pressed={activeRealm===id} onClick={()=>{setRealm(id);setCategory('all');setSelected('');}}>{id==='all'?'全部境界':id==='common'?'通用':REALMS.find(r=>r.id===id)?.name}</GameButton>)}</nav></div>
       <nav className="library-filters" aria-label="坊市品类">{[{id:'all',name:'全部'},...categories.map(id=>({id,name:categoryNames[id]}))].map(c=><GameButton skin="tab" fit key={c.id} aria-pressed={activeCategory===c.id} onClick={()=>{setCategory(c.id);setSelected('');}}>{c.name}</GameButton>)}</nav>
-      <PhonePages label="目录" key={activeRealm+activeCategory}><div className="market-goods-grid">{visible.map(o=><article key={o.itemId} data-selected={current?.itemId===o.itemId}><GameButton skin="custom" className="market-goods-select" aria-label={`查看${getItemConfig(o.itemId)?.name}`} aria-pressed={current?.itemId===o.itemId} onClick={()=>{setSelected(o.itemId);if(window.matchMedia('(max-width:760px)').matches)setDetailOpen(true);}}>{art(o.itemId)}<span><strong><ItemName itemId={o.itemId}/></strong><small><GameNumber value={o.price}/> {o.currency==='contribution'?'贡献':'灵石'}</small><small>{o.status}</small></span></GameButton>{purchase(o)}</article>)}</div></PhonePages>
+      <ScrollArea label="目录" key={activeRealm+activeCategory}><div className="market-goods-grid">{visible.map(o=><article key={o.itemId} data-selected={current?.itemId===o.itemId}><GameButton skin="custom" className="market-goods-select" aria-label={`查看${getItemConfig(o.itemId)?.name}`} aria-pressed={current?.itemId===o.itemId} onClick={()=>{setSelected(o.itemId);if(window.matchMedia('(max-width:760px)').matches)setDetailOpen(true);}}>{art(o.itemId)}<span><strong><ItemName itemId={o.itemId}/></strong><small><GameNumber value={o.price}/> {o.currency==='contribution'?'贡献':'灵石'}</small><small>{o.status}</small></span></GameButton>{purchase(o)}</article>)}</div></ScrollArea>
       {!visible.length&&<p className="library-empty">当前分类暂无商品。</p>}
     </section><section className="library-detail" aria-label="物资详情">{detail}</section></div>
     <ScrollModal open={detailOpen&&!!item} title="物资详情" className="library-mobile-detail" closePosition="top-right" onClose={()=>setDetailOpen(false)}>{detail}</ScrollModal>

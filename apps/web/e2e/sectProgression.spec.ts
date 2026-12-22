@@ -5,14 +5,10 @@ import { navigateTo, toggleTheme } from './lobbyHelpers';
 const g=('default' in sharedModule?sharedModule.default:sharedModule) as typeof sharedModule;
 // 云端版要等回执落地才算结算完成。
 const saved=(page:import('@playwright/test').Page)=>settledPlayer(page);
-async function turnTo(page:import('@playwright/test').Page, label:string, target:import('@playwright/test').Locator) {
+async function scrollToAction(page:import('@playwright/test').Page, label:string, target:import('@playwright/test').Locator) {
  if ((page.viewportSize()?.width ?? 0) > 760) return;
- const next = page.getByRole('navigation',{name:label+'翻页'}).getByRole('button',{name:/下一页/});
- // The dialog mounts before its first paginated layout. Wait for page controls
- // instead of treating that initial unpaginated frame as a visible target.
- await expect(next).toBeVisible();
- for(let i=0; i<10 && !await target.isVisible() && await next.isEnabled(); i++) await next.click();
- await expect(target).toBeVisible();
+ await target.scrollIntoViewIfNeeded();
+ await expect(target, label).toBeInViewport();
 }
 function player(realm:sharedModule.RealmId='foundation') {
  let p=g.createInitialPlayerState();p.realm.realmId=realm;p.lifespan.base=g.getRealmConfig(realm).baseLifespan;
@@ -37,12 +33,12 @@ for(const width of [375,1280])for(const dark of [false,true])test(`宗门交付�
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
  if(width===1280)expect(await board.locator('.sect-delivery-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(3);
  await page.screenshot({path:`/private/tmp/sect-v2-bounty-${width}-${dark?'dark':'light'}.png`,fullPage:true});
- await turnTo(page,'今日悬赏',page.getByRole('button',{name:'交付丹堂济急·筑基',exact:true}));await page.getByRole('button',{name:'交付丹堂济急·筑基',exact:true}).click();await page.getByRole('dialog',{name:'确认悬赏交付'}).getByRole('button',{name:'确认交付',exact:true}).click();
+ await scrollToAction(page,'今日悬赏',page.getByRole('button',{name:'交付丹堂济急·筑基',exact:true}));await page.getByRole('button',{name:'交付丹堂济急·筑基',exact:true}).click();await page.getByRole('dialog',{name:'确认悬赏交付'}).getByRole('button',{name:'确认交付',exact:true}).click();
  expect((await saved(page)).sect.contribution).toBe(p.sect.contribution+150);
  await expect(board.getByRole('button',{name:'交付丹堂济急·筑基',exact:true})).toBeDisabled();
  await page.getByRole('button',{name:'宗门差事',exact:true}).click();const choices=page.getByRole('group',{name:'选择宗门差事'});await expect(choices.locator('button')).toHaveCount(6);await expect(choices).toContainText('云台巡检');await expect(choices).not.toContainText('太清守阙');
- await turnTo(page,'宗门差事',choices.getByRole('button').filter({hasText:'地火司炉'}));
- await choices.getByRole('button').filter({hasText:'地火司炉'}).click();await turnTo(page,'宗门差事',page.getByRole('button',{name:'开始差事',exact:true}));await page.getByRole('button',{name:'开始差事',exact:true}).click();expect((await saved(page)).sect.activeDuty?.dutyId).toBe('foundation_fire');
+ await scrollToAction(page,'宗门差事',choices.getByRole('button').filter({hasText:'地火司炉'}));
+ await choices.getByRole('button').filter({hasText:'地火司炉'}).click();await scrollToAction(page,'宗门差事',page.getByRole('button',{name:'开始差事',exact:true}));await page.getByRole('button',{name:'开始差事',exact:true}).click();expect((await saved(page)).sect.activeDuty?.dutyId).toBe('foundation_fire');
  await page.screenshot({path:`/private/tmp/sect-v2-duties-${width}-${dark?'dark':'light'}.png`,fullPage:true});
  await page.getByRole('button',{name:'练功房',exact:true}).click();const room=page.getByRole('region',{name:'宗门闭关',exact:true});await expect(room).toContainText('九个月修为');await room.getByRole('button',{name:'确认闭关',exact:true}).click();await expect(page.getByRole('dialog',{name:'闭关圆满',exact:true})).toBeVisible();await page.getByRole('dialog',{name:'闭关圆满',exact:true}).getByRole('button',{name:'关闭',exact:true}).click();await expect(room.getByRole('button',{name:'今日已闭关',exact:true})).toBeDisabled();
  await page.getByRole('button',{name:'宗门坊市',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'购买物资',exact:true}).click();
@@ -57,8 +53,8 @@ for(const width of [375,1280])test(`长老破境丹、炼丹炉与炼器鼎商�
  // 长老丹药铺分丹方、丹药、丹炉三栏。
  const direct=page.getByRole('region',{name:'长老丹药铺',exact:true});await direct.getByRole('button',{name:'购买丹炉',exact:true}).click();await expect(direct).toContainText('青阳炼丹炉');await direct.getByRole('button',{name:'购入炉鼎',exact:true}).click();await expect(direct.getByRole('button',{name:'已持有',exact:true})).toBeDisabled();
  await page.getByRole('button',{name:'购买丹药',exact:true}).click();await expect(page.locator('.alchemy-shop-list')).toContainText('筑基破境丹');
- await page.keyboard.press('Escape');await page.getByRole('button',{name:'结束会面'}).click();await page.getByRole('button',{name:'炼器房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'炼器物资',exact:true}).click();const materialShop=page.getByRole('region',{name:'炼器材料与洗练石',exact:true});await turnTo(page,'与岑泊石交流',materialShop.getByRole('button',{name:'购买太白剑髓',exact:true}));
- await materialShop.getByLabel('太白剑髓购买数量',{exact:true}).fill('3');await materialShop.getByRole('button',{name:'购买太白剑髓',exact:true}).click();await expect(materialShop.getByRole('button',{name:'购买太白剑髓',exact:true})).toBeDisabled();expect(g.countUnlockedItem(await saved(page),'forge_weapon_core')).toBe(3);await materialShop.getByRole('button',{name:'购买洗练石',exact:true}).click();expect(g.countUnlockedItem(await saved(page),'refine_stone')).toBe(1);const forge=page.getByRole('region',{name:'器鼎购置',exact:true});await turnTo(page,'与岑泊石交流',forge.getByRole('button',{name:'购入炉鼎'}));
+ await page.keyboard.press('Escape');await page.getByRole('button',{name:'结束会面'}).click();await page.getByRole('button',{name:'炼器房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'炼器物资',exact:true}).click();const materialShop=page.getByRole('region',{name:'炼器材料与洗练石',exact:true});await scrollToAction(page,'与岑泊石交流',materialShop.getByRole('button',{name:'购买太白剑髓',exact:true}));
+ await materialShop.getByLabel('太白剑髓购买数量',{exact:true}).fill('3');await materialShop.getByRole('button',{name:'购买太白剑髓',exact:true}).click();await expect(materialShop.getByRole('button',{name:'购买太白剑髓',exact:true})).toBeDisabled();expect(g.countUnlockedItem(await saved(page),'forge_weapon_core')).toBe(3);await materialShop.getByRole('button',{name:'购买洗练石',exact:true}).click();expect(g.countUnlockedItem(await saved(page),'refine_stone')).toBe(1);const forge=page.getByRole('region',{name:'器鼎购置',exact:true});await scrollToAction(page,'与岑泊石交流',forge.getByRole('button',{name:'购入炉鼎'}));
  await expect(forge).toContainText('玄火炼器鼎');await forge.getByRole('button',{name:'购入炉鼎',exact:true}).click();await expect(forge.getByRole('button',{name:'已持有',exact:true})).toBeDisabled();
  await page.screenshot({path:`/private/tmp/sect-v2-forge-${width}.png`,fullPage:true});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
 });
@@ -66,7 +62,7 @@ for(const width of [375,1280])test(`金丹交付闭关令、一年静室修为�
  let p=player('jindan');p=g.addItem(p,'pojing_pill_3',1).nextState;
  await seed(page,p);await page.setViewportSize({width,height:1000});await page.goto('/');await navigateTo(page,'宗门');
  await page.locator('.sect-manor-people button').filter({hasText:g.getSectConfig('qingyun')!.buildingNpcs.hall.find(n=>n.id==='steward')!.name}).click();await page.getByRole('button',{name:'今日悬赏',exact:true}).click();
- await turnTo(page,'今日悬赏',page.getByRole('button',{name:'交付入定机缘·金丹',exact:true}));await page.getByRole('button',{name:'交付入定机缘·金丹',exact:true}).click();await page.getByRole('dialog',{name:'确认悬赏交付'}).getByRole('button',{name:'确认交付',exact:true}).click();
+ await scrollToAction(page,'今日悬赏',page.getByRole('button',{name:'交付入定机缘·金丹',exact:true}));await page.getByRole('button',{name:'交付入定机缘·金丹',exact:true}).click();await page.getByRole('dialog',{name:'确认悬赏交付'}).getByRole('button',{name:'确认交付',exact:true}).click();
  expect(g.countUnlockedItem(await saved(page),'retreat_1h')).toBe(3);
  await page.getByRole('button',{name:'练功房',exact:true}).click();await expect(page.getByRole('region',{name:'宗门闭关'})).toContainText('一年修为');await page.getByRole('button',{name:'确认闭关',exact:true}).click();await expect(page.getByRole('dialog',{name:'闭关圆满',exact:true})).toBeVisible();await page.getByRole('dialog',{name:'闭关圆满',exact:true}).getByRole('button',{name:'关闭',exact:true}).click();
  const before=await saved(page),expected=g.getTimedCultivationPlan(before,3600).gainMicro;
@@ -133,5 +129,7 @@ for (const width of [375,1280]) test('宗门坊市整单贡献与扫荡令 ' + w
   await grid.getByRole('button',{name:'购买地图扫荡令',exact:true}).click();
   const last=await saved(page);
   expect(g.countUnlockedItem(last,'map_token')).toBe(g.countUnlockedItem(after,'map_token')+2);
+  expect(last.sect.contribution).toBe(after.sect.contribution-2);
+  expect(last.resources.spiritStone).toBe(after.resources.spiritStone);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
 });

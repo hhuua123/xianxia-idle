@@ -58,3 +58,49 @@ it('越过本期上限、旧装备和过期序号不结算，突破重试不重�
  expect(g.countUnlockedItem(current.state,'secret_immortal_wood')).toBe(2);
  expect(current.state.resources.spiritStone).toBe(g.unitsToMicros(10000-2420));
 });
+it('单境两次重置由服务端计价，断线补领回执不重复扣费',async()=>{
+ const save=await db.getSave(userId);
+ save.state.resources.spiritStone=g.unitsToMicros(2000);
+ save.state.immortalFate=5;
+ db.saves.set(userId,save);
+ const challenge=(serial:number):g.ClientAction=>({kind:'dailyRealm',command:{type:'challenge',realmId:'ice',floor:1,day,serial}});
+ const reset=(serial:number,resetNo:number):g.ClientAction=>({kind:'dailyRealm',command:{type:'reset',realmId:'ice',day,serial,resetNo}});
+ expect((await send(1,challenge(1),'a')).statusCode).toBe(200);
+ for(const [n,key] of [[1,'b'],[2,'d']] as const){
+   const serial=n*2;
+   const response=await send(serial,reset(serial,n),key);
+   expect(response.statusCode,response.body).toBe(200);
+   const current=await db.getSave(userId);
+   expect(current.state.dailyRealms?.cleared.ice).toBe(0);
+   expect(current.state.immortalFate).toBe(n===1?5:0);
+   expect(g.resourceUnits(current.state.resources.spiritStone)).toBe(n*150);
+   expect((await send(serial,reset(serial,n),key)).statusCode).toBe(200);
+   expect(await db.getSave(userId)).toEqual(current);
+   expect((await send(serial+1,challenge(serial+1),n===1?'c':'e')).statusCode).toBe(200);
+ }
+ expect((await send(6,reset(6,1),'f')).statusCode).toBe(409);
+ expect((await db.getSave(userId)).state.dailyRealms?.cleared.ice).toBe(1);
+});
+it('法宝秘境扫荡按本日进度结算，不能越层、伪造奖励或重复领奖',async()=>{
+ const save=await db.getSave(userId);
+ save.state.resources.spiritStone=g.unitsToMicros(2000);
+ db.saves.set(userId,save);
+ for(const floor of [1,2,3]){
+   const r=await send(floor,{kind:'dailyRealm',command:{type:'challenge',realmId:'ice',day,serial:floor,floor}},'abc'[floor-1]);
+   expect(r.statusCode).toBe(200);
+ }
+ expect((await send(4,{kind:'dailyRealm',command:{type:'reset',realmId:'ice',day,serial:4,resetNo:1}},'d')).statusCode).toBe(200);
+ const command={type:'sweep',realmId:'ice',day,serial:5,from:1,floor:3} as const;
+ const action={kind:'dailyRealm',command} as const;
+ expect((await send(5,{...action,command:{...command,floor:6}},'e')).statusCode).toBe(409);
+ expect(g.clientActionSchema.safeParse({...action,command:{...command,reward:{spiritStones:9999}}}).success).toBe(false);
+ const received=await send(5,action,'f');
+ expect(received.statusCode,received.body).toBe(200);
+ expect(received.json().actionResults[0]).toMatchObject({sweepFrom:1,floor:3,reward:{spiritStones:400}});
+ const committed=await db.getSave(userId);
+ expect(g.resourceUnits(committed.state.resources.spiritStone)).toBe(800);
+ expect(g.countUnlockedItem(committed.state,'secret_ice_soul')).toBe(2);
+ expect((await send(5,action,'f')).json().actionResults).toEqual(received.json().actionResults);
+ expect((await send(6,{...action,command:{...command,serial:6}},'a')).statusCode).toBe(409);
+ expect(await db.getSave(userId)).toEqual(committed);
+});

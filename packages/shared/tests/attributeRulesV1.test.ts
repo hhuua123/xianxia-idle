@@ -59,7 +59,7 @@ it('缺行、重行、错误字段、裸值超精度和非法节点均明确拒�
 it('39个发布装备的五档倍率与强化曲线一致；装备本体与强化在来源中各计一次', () => {
   expect(equipment.rows).toHaveLength(39);
   for (const row of equipment.rows) {
-    // V1 装备独立快照，按各品阶首个节点的攻血预算换算，其他属性原值保留。
+    // V1 装备独立快照，攻血沿用境界节点预算，商盟其余属性从练气标准套独立验算。
     const ratio = row.itemId === 'baiyushan_blade' ? 564.791713 / 491.897554 :
       row.itemId === 'jieyuan_blade' ? 228952.77011 / 22226.904425 :
       /_foundation_|^zixiaodi_blade/.test(row.itemId) ? 2352.124492 / 1200 :
@@ -69,6 +69,14 @@ it('39个发布装备的五档倍率与强化曲线一致；装备本体与强�
     for (const id of ['attack','health'] as const) {
       const value = expected[id];
       if (value) expected[id] = Math.round(value * ratio * 1e6) / 1e6;
+    }
+    const tier = ['foundation', 'jindan', 'yuanying'].findIndex(r => row.itemId.startsWith('commerce_' + r + '_'));
+    if (tier >= 0) {
+      const qi = equipment.rows.find(g => g.itemId === 'commerce_qi_' + row.slot)!.newBaseStats;
+      for (const id of COMBAT_STAT_IDS) {
+        if (id === 'health' || id === 'attack' || qi[id] === undefined) continue;
+        expected[id] = Math.round(qi[id] * (1.42 * 1.7 ** tier) * 1e6) / 1e6;
+      }
     }
     expect(getGearConfig(row.itemId)?.slot).toBe(row.slot);
     expect(getEquipmentStatContribution(row.itemId, 0).base).toEqual(expected);

@@ -1,3 +1,5 @@
+import { ScrollArea } from './phone/PhonePages';
+import { AudioControls } from './account/AudioControls';
 import { GameButton } from './game/GameButton';
 import { Practice } from './travel/Puzzle';
 import {AssetDownload} from './account/AssetDownload';
@@ -120,6 +122,8 @@ export function AuthModal() {
           const claimed = isReceiptClaimed(value);
           const first = battles.length;
           const r = value as Partial<Pick<ExploreDetail, 'battles' | 'domination' | 'chain' | 'setback' | 'reputationGained'>> & {
+            source?:string;
+            remainingMs?:number;
             report?: BattleResult;
             reputation?: number;
             reward?: MapReward;
@@ -141,7 +145,8 @@ export function AuthModal() {
             const guard = r.kind === 'commerce_golem' && r.golemId ? getCommerceGolem(r.golemId) : undefined;
             const floor = guard && COMMERCE_CONFIG.floors.find(f => f.guard.id === r.golemId);
             const trial = r.trial;
-            const scene: BattleSceneRef | undefined = floor ? {id:`commerce.${floor.id}`,kind:'commerce'}
+            const devoured=r.source==='spiritPool';
+            const scene: BattleSceneRef | undefined = devoured ? {id:'cloud_beast',kind:'commerce'} : floor ? {id:`commerce.${floor.id}`,kind:'commerce'}
               : trial?.type === 'arena' ? {id:`swordArena.${trial.sectId}`,kind:'trial'}
               : trial?.type === 'forbidden' ? {id:`forbidden.${trial.floor}`,kind:'trial'}
               : trial?.type === 'tower' ? {id:'tower',kind:'trial',subtitle:`第 ${trial.floor} 层`}
@@ -151,7 +156,7 @@ export function AuthModal() {
               summary:r.won?`击败${guard.name}，万宝主阁第 ${floor.level} 层已解锁。`:`未能击败${guard.name}，主阁进度不变。`,
               note:r.won?(floor.preview?'此层货架尚未开放。':'可前往万宝主阁查看新货。'):'可提升灵根、修炼功法后再来挑战。'
             }:undefined;
-            battles.push({ scene, outcome, settlementNote: r.reputation ? `声望 +${r.reputation}` : undefined, report: r.report, title: guard ? `${guard.name}战报` : undefined });
+            battles.push({ scene, outcome, settlementNote: devoured ? '重伤 '+Math.ceil((r.remainingMs??0)/60000)+' 分钟，无法渡劫或重返坊市。' : r.reputation ? `声望 +${r.reputation}` : undefined, report: r.report, title: devoured?'天地灵池 · 吞云兽':guard ? `${guard.name}战报` : undefined });
           }
           // 秘境战斗自带标题（守关 Boss、段末精英、执法弟子截杀等），沿用之。
           if (r.battles) battles.push(...r.battles.map(({ report, title, realmId, cityId, kind }, i) => ({ report,
@@ -192,101 +197,104 @@ export function AuthModal() {
     <>
       <SettingsButton onClick={() => setOpen(true)} />
       <ScrollModal scene closePosition="top-right" className="ct-dialog ct-settings" open={open} title="系统设置" onClose={() => { setOpen(false); setSwitching(false); setConfirmLogout(false); }}>
-        <div className="ct-account"><section className="settings-account" aria-label="当前账号">
-          <PlayerAvatar profile={profile} size="md" />
-          <div className="settings-account-text">
-            <strong>
-              {profile ? profile.displayName : '未定道号'}
-              {profile && <small>#{profile.playerNo}</small>}
-            </strong>
-            <span>
-              {profile && <SealBadge variant="jade">{PLAYER_GENDER_LABEL[profile.gender]}</SealBadge>}
-              账号 {status.username}
-            </span>
-          </div>
-        </section>
-        <div className="settings-account-actions">
-          <SealButton variant="ink" disabled={!!busy} aria-expanded={switching} onClick={() => { setSwitching((v) => !v); setConfirmLogout(false); }}>
-            切换账号
-          </SealButton>
-          <SealButton variant="cinnabar" disabled={!!busy} onClick={() => { setConfirmLogout(true); setSwitching(false); }}>
-            退出登录
-          </SealButton>
-        </div>
-        </div>
-        {switching && (
-          <div className="settings-switch-foot">
-            <AccountList
-              accounts={accounts}
-              current={status.username}
-              busy={busy && busy !== 'logout' ? busy : null}
-              onPick={(account) => void pick(account)}
-              onForget={(account) => accountMemory.forget(account.apiBaseUrl, account.username)}
-            />
-            <SealButton variant="ink" disabled={!!busy} onClick={() => void run('other', async () => { await signOut({ blankForm: true }); setOpen(false); })}>
-              登录其他账号
+        <ScrollArea label="系统设置">
+          <div className="ct-account"><section className="settings-account" aria-label="当前账号">
+            <PlayerAvatar profile={profile} size="md" />
+            <div className="settings-account-text">
+              <strong>
+                {profile ? profile.displayName : '未定道号'}
+                {profile && <small>#{profile.playerNo}</small>}
+              </strong>
+              <span>
+                {profile && <SealBadge variant="jade">{PLAYER_GENDER_LABEL[profile.gender]}</SealBadge>}
+                账号 {status.username}
+              </span>
+            </div>
+          </section>
+          <div className="settings-account-actions">
+            <SealButton variant="ink" disabled={!!busy} aria-expanded={switching} onClick={() => { setSwitching((v) => !v); setConfirmLogout(false); }}>
+              切换账号
+            </SealButton>
+            <SealButton variant="cinnabar" disabled={!!busy} onClick={() => { setConfirmLogout(true); setSwitching(false); }}>
+              退出登录
             </SealButton>
           </div>
-        )}
-        {confirmLogout && (
-          <div className="settings-switch-foot" role="group" aria-label="确认退出登录">
-            <p className="sect-intro">
-              {status.pending ? `还有 ${status.pending} 项操作未同步，退出前会先同步。` : '退出后回到登录页，进度已保存在云端。'}
-            </p>
-            <SealButton variant="cinnabar" disabled={!!busy} onClick={() => void logout()}>
-              {busy === 'logout' ? '正在同步' : '确认退出'}
-            </SealButton>
           </div>
-        )}
+          {switching && (
+            <div className="settings-switch-foot">
+              <AccountList
+                accounts={accounts}
+                current={status.username}
+                busy={busy && busy !== 'logout' ? busy : null}
+                onPick={(account) => void pick(account)}
+                onForget={(account) => accountMemory.forget(account.apiBaseUrl, account.username)}
+              />
+              <SealButton variant="ink" disabled={!!busy} onClick={() => void run('other', async () => { await signOut({ blankForm: true }); setOpen(false); })}>
+                登录其他账号
+              </SealButton>
+            </div>
+          )}
+          {confirmLogout && (
+            <div className="settings-switch-foot" role="group" aria-label="确认退出登录">
+              <p className="sect-intro">
+                {status.pending ? `还有 ${status.pending} 项操作未同步，退出前会先同步。` : '退出后回到登录页，进度已保存在云端。'}
+              </p>
+              <SealButton variant="cinnabar" disabled={!!busy} onClick={() => void logout()}>
+                {busy === 'logout' ? '正在同步' : '确认退出'}
+              </SealButton>
+            </div>
+          )}
 
-        <div className="sync-strip" aria-label="同步状态">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            aria-hidden="true"
-            className={status.busy ? 'animate-spin' : ''}
-          >
-            {status.busy ? (
-              <path d="M20 12a8 8 0 1 1-8-8m0-2v4" />
-            ) : (
-              <>
-                <circle cx="12" cy="12" r="9" />
-                {status.online && <path d="m7 12 3 3 7-7" />}
-              </>
-            )}
-          </svg>
-          <SealBadge variant={status.online ? 'jade' : 'ink'}>{status.online ? '云端' : '未连接'}</SealBadge>
-          <span role="status">
-            {status.message}
-            {status.pending ? ` · 待存 ${status.pending}` : ''}
-          </span>
-          <SealButton variant="ink" disabled={status.busy || !status.online} onClick={() => void syncClient.syncNow()}>
-            立即同步
-          </SealButton>
-        </div>
-        <GameButton skin="custom" className="ct-banner" aria-label="小游戏练习" onClick={()=>setPractice(true)}>
-          <strong>小游戏练习</strong><span>自选难度 · 无奖励</span><b aria-hidden="true">›</b>
-        </GameButton>
-        <div className="ct-pref">
-          <div className="ct-row"><span>昼夜主题</span>
-            <GameButton skin="custom" aria-label="切换昼夜主题" className="ct-theme" aria-pressed={dark} onClick={()=>useGameStore.getState().toggleTheme()}>
-              <span>白昼</span><span>夜色</span>
-            </GameButton>
+          <div className="sync-strip" aria-label="同步状态">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              aria-hidden="true"
+              className={status.busy ? 'animate-spin' : ''}
+            >
+              {status.busy ? (
+                <path d="M20 12a8 8 0 1 1-8-8m0-2v4" />
+              ) : (
+                <>
+                  <circle cx="12" cy="12" r="9" />
+                  {status.online && <path d="m7 12 3 3 7-7" />}
+                </>
+              )}
+            </svg>
+            <SealBadge variant={status.online ? 'jade' : 'ink'}>{status.online ? '云端' : '未连接'}</SealBadge>
+            <span role="status">
+              {status.message}
+              {status.pending ? ` · 待存 ${status.pending}` : ''}
+            </span>
+            <SealButton variant="ink" disabled={status.busy || !status.online} onClick={() => void syncClient.syncNow()}>
+              立即同步
+            </SealButton>
           </div>
-          <BattleMotionSetting />
-        </div>
-        {recent.length > 0 && <SealButton variant="ink" onClick={() => {
-          setOpen(false);
-          setReports(recent.map(({outcome,...battle})=>battle));
-        }}>查看最近战报</SealButton>}
-        <div className="ct-resources">
-          <UpdateControls disabled={!!busy} />
-          <AssetDownload />
-        </div>
+          <GameButton skin="custom" className="ct-banner" aria-label="小游戏练习" onClick={()=>setPractice(true)}>
+            <strong>小游戏练习</strong><span>自选难度 · 无奖励</span><b aria-hidden="true">›</b>
+          </GameButton>
+          <div className="ct-pref">
+            <div className="ct-row"><span>昼夜主题</span>
+              <GameButton skin="custom" aria-label="切换昼夜主题" className="ct-theme" aria-pressed={dark} onClick={()=>useGameStore.getState().toggleTheme()}>
+                <span>白昼</span><span>夜色</span>
+              </GameButton>
+            </div>
+            <AudioControls />
+            <BattleMotionSetting />
+          </div>
+          {recent.length > 0 && <SealButton variant="ink" onClick={() => {
+            setOpen(false);
+            setReports(recent.map(({outcome,...battle})=>battle));
+          }}>查看最近战报</SealButton>}
+          <div className="ct-resources">
+            <UpdateControls disabled={!!busy} />
+            <AssetDownload />
+          </div>
+        </ScrollArea>
       </ScrollModal>
       <ScrollModal scene closePosition="top-right" className="ct-dialog" open={open && practice} title="小游戏练习" onClose={()=>setPractice(false)}>
         <Practice />

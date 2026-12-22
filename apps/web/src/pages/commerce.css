@@ -274,12 +274,6 @@
   border-inline-start: 2px solid var(--accent-gold);
   background: color-mix(in srgb, var(--accent-gold) 8%, var(--bg-card));
 }
-.commerce-fair {
-  margin-top: 0.75rem;
-}
-.commerce-fair[data-active='true'] > .scroll-card {
-  box-shadow: inset 0 0 0 1px var(--accent-gold);
-}
 .commerce-workspace :is(.commerce-locations, .commerce-stairs) button:focus-visible {
   outline: 2px solid var(--accent-jade);
   outline-offset: -2px;
@@ -375,8 +369,8 @@
 .friends-destinations h3 { margin: 0; font-size: 1.1rem; }
 .friends-destinations span { color: var(--text-secondary); font-size: 0.85rem; }
 
-.fate-shelf nav:not(.phone-turns) {display:flex;gap:6px}
-.fate-shelf nav:not(.phone-turns) button {flex:1; min-width:0}
+.fate-shelf nav {display:flex;gap:6px}
+.fate-shelf nav button {flex:1; min-width:0}
 .fate-shelf>p,.fate-shelf .commerce-product small {color:var(--text-secondary);font-size:.83rem;margin:.45rem 0}
 .fate-shelf .commerce-product {gap: .65rem}
 .commerce-shelf.fate-shelf .commerce-product img {
@@ -388,3 +382,31 @@
 .fate-shelf li {min-width:0}
 .fate-shelf .commerce-price {justify-content: flex-end}
 @media(max-width:650px){.fate-shelf ul{grid-template-columns:1fr}}
+.daily-map-shop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  margin-block: 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px 3px;
+  background: color-mix(in srgb, var(--accent-jade) 5%, var(--bg-card));
+}
+.daily-map-shop > div { flex: 1 0 auto; }
+.daily-map-shop h3 { font: 600 16px/1.5 var(--font-scroll); }
+.daily-map-shop p { color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
+.daily-map-shop > .purchase-control { margin-inline-start: auto; }
+@media (max-width: 760px) {
+  .daily-map-shop { margin-block: 6px; padding: 6px 10px; gap: 4px 8px; }
+  .daily-map-shop > .purchase-control { width: 100%; justify-content: space-between; }
+}
+
+.commerce-core .commerce-people:has(> .phone-pages) { display: flex; flex-direction: column; min-height: 0; }
+.commerce-people > .phone-pages { flex: 1; }
+
+@media (min-width: 761px) and (max-width: 790px) {
+  .commerce-shell .commerce-workspace { grid-template-rows: 34px 120px 54px minmax(0,1fr); }
+  .commerce-shell .commerce-workspace[data-mode=pavilion] { grid-template-rows: 34px 116px minmax(0,1fr); }
+  .commerce-workspace .commerce-core { grid-template-rows: 155px minmax(0,1fr); }
+}

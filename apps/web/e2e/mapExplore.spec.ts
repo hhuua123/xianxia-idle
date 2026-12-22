@@ -149,7 +149,7 @@ for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     let p = ready();
     p.mapProgress.realms.qingshilin.exploration = 29;
-    p = addItem(p, 'map_token', 40).nextState;
+    p = addItem(p, 'map_token', 60).nextState;
     await seed(page, p);
     await openMap(page);
     await inspectAtlasNode(page, '青石林');
@@ -168,6 +168,8 @@ for (const width of [375, 1280]) {
     await button(page, '返回山河舆图').click();
     await expect(page.locator('.expedition-dialog')).toHaveCount(0);
     const stamina = (await saved(page)).stamina.current;
+    await expect(page.locator('.atlas-itinerary .atlas-bonus')).toBeVisible();
+    await expect(page.locator('.atlas-itinerary .atlas-bonus')).toContainText('第 10 次');
     await button(page, '扫荡 ×5').click();
     const loot = page.getByRole('dialog', { name: '历练所得' });
     await expect(loot).toContainText('扫荡 5 次 · 消耗地图扫荡令 5 枚 · 精力 5 点');
@@ -175,16 +177,16 @@ for (const width of [375, 1280]) {
     await loot.getByRole('button', { name: '收入行囊' }).click();
     await expect(loot).toBeHidden();
     await button(page, '扫荡 · 全部').click();
-    await expect(loot).toContainText('扫荡 25 次');
+    await expect(loot).toContainText('扫荡 45 次');
     // 同物合并：每个物品只出现一行，数量与存档一致。
     const names = await loot.locator('.sweep-loot-group li').allTextContents();
     expect(new Set(names.map((n) => n.replace(/×\d+$/, ''))).size).toBe(names.length);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await loot.getByRole('button', { name: '收入行囊' }).click();
     const swept = await saved(page);
-    expect(swept.stamina.current).toBe(stamina - 30);
+    expect(swept.stamina.current).toBe(stamina - 50);
     expect(countUnlockedItem(swept, 'map_token')).toBe(10);
-    expect(swept.mapProgress.dailySweepsByRealm?.qingshilin).toBe(30);
+    expect(swept.mapProgress.dailySweepsByRealm?.qingshilin).toBe(50);
     // 通关后只剩扫荡，不再显示开荒路口。
     await expect(page.getByRole('region', { name: '开荒' })).toHaveCount(0);
     if (width === 375) await page.getByRole('dialog',{name:'青石林 · 行程笺'}).getByRole('button',{name:'关闭'}).click();
@@ -383,11 +385,11 @@ for(const width of [375,1280])test('宗门节点拜师、本宗返回和客访�
   await expect(page.getByRole('heading', { name: '青云剑宗', exact: true })).toBeVisible();
 });
 
-test('当日剩余扫荡次数少于扫荡令时，扫荡全部只补到 30 次并保留余下扫荡令', async ({ page }) => {
+test('当日剩余扫荡次数少于扫荡令时，扫荡全部只补到 50 次并保留余下扫荡令', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   let state = ready();
   state.mapProgress.currentMapNodeId = 'qingshilin';
-  state.mapProgress.dailySweepsByRealm = { qingshilin: 28 };
+  state.mapProgress.dailySweepsByRealm = { qingshilin: 48 };
   state.mapProgress.visitedRealmIds = ['qingshilin'];
   state.mapProgress.realms.qingshilin = {
     exploration: 30,
@@ -398,22 +400,25 @@ test('当日剩余扫荡次数少于扫荡令时，扫荡全部只补到 30 次�
   await seed(page, state);
   await openMap(page);
   const marker = page.locator('[data-node-id="qingshilin"]');
-  await expect(marker).toContainText('扫荡 28/30');
+  await expect(marker).toContainText('历练 48/50');
   await inspectMapNode(page,'青石林');
-  await expect(page.locator('.atlas-itinerary')).toContainText('今日 28 / 30 次');
+  await expect(page.locator('.atlas-itinerary')).toContainText('今日 48 / 50 次');
+  await expect(page.locator('.atlas-itinerary .atlas-bonus')).toContainText('第 50 次');
   await expect(page.locator('.atlas-summary')).toContainText('1/11');
   await expect(page.locator('.atlas-itinerary')).toContainText('地图扫荡令 10 枚');
   await expect(button(page, '扫荡 ×5')).toBeDisabled();
   await button(page, '扫荡 · 全部').click();
   await page.getByRole('dialog', { name: '历练所得' }).getByRole('button', { name: '收入行囊' }).click();
-  await expect(marker).toContainText('扫荡 30/30');
+  await expect(marker).toContainText('历练 50/50');
   const after = await saved(page);
-  expect(after.mapProgress.dailySweepsByRealm?.qingshilin).toBe(30);
+  expect(after.mapProgress.dailySweepsByRealm?.qingshilin).toBe(50);
   expect(countUnlockedItem(after, 'map_token')).toBe(8);
+  for (const id of ['yaogu_1','yaodan_1'])
+    expect(countUnlockedItem(after,id)).toBeGreaterThan(countUnlockedItem(state,id));
   expect(after.stamina.current).toBe(state.stamina.current - 2);
   await openMap(page);
   await inspectMapNode(page,'青石林');
-  await expect(page.locator('.atlas-itinerary')).toContainText('今日 30 / 30 次');
+  await expect(page.locator('.atlas-itinerary')).toContainText('今日 50 / 50 次');
 });
 
 for (const width of [375, 1280])

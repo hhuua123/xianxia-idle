@@ -13,7 +13,7 @@ import type {
 } from '../src/services/storage';
 
 export function beforeGongfa(state: PlayerState): PlayerState {
-  const { skillSystemVersion, migrationStudyQiCredit, legacyCodexGrants, legacyBookAllowance, ...old } = state;
+  const { skillSystemVersion, migrationStudyQiCredit, legacyBookAllowance, ...old } = state;
   return { ...old, skills: createLegacySkillsState() };
 }
 export class MemoryStorage implements Storage {

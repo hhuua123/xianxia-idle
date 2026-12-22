@@ -1,0 +1,18 @@
+.soul-recipe {padding:8px 0; border-block:1px solid #93754350; font-size:14px}
+.soul-recipe .soul-open,.soul-tools,.soul-footer {display:flex; align-items:center; justify-content:space-between; gap:8px}
+.soul-recipe .soul-open {width:100%; color:#286750; font-weight:bold; min-height:38px; text-align:left}
+.soul-open strong,.soul-tools button,.soul-grid button {color:#764621; border:1px solid #b3925e; background:#fff4d997; border-radius:6px; padding:5px 8px}
+.soul-summary {line-height:1.65; font-size:14px; color:#365946}
+.soul-summary .ns-bonus {display:inline-block; margin-right:9px}
+.soul-editor {font-size:14px; line-height:1.45; color:#4a3625; padding:0 3px}
+.soul-editor p {margin:6px 0}
+.soul-tools {margin:10px 0}
+.soul-grid {display:grid; grid-template-columns:1.2fr repeat(4,1fr); gap:5px; align-items:center; text-align:center; padding:5px 0; border-bottom:1px solid #987d4855}
+.soul-grid small {display:block; color:#705b3c; font-size:12px; overflow-wrap:anywhere}
+.soul-grid button {display:flex; align-items:center; justify-content:center; padding:1px; min-height:40px}
+.soul-grid img {width:28px; height:32px}
+.soul-grid>* {min-width:0}
+.soul-grid input.game-input.game-input-framed {width:100%; min-width:0; height:34px; text-align:center; padding:1px; font-size:16px; box-sizing:border-box}
+.soul-grid .game-input:disabled {opacity:.48}
+.soul-hints {display:grid; grid-template-columns:1fr 1.35fr; font-size:13px; margin:8px 0; gap:3px}
+.soul-footer {border-top:1px solid #a3835059; padding-top:8px; font-size:15px; color:#235643}

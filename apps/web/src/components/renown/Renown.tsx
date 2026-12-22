@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { ScrollArea } from '../phone/PhonePages';
 import {
   RENOWN,
   RENOWN_RANKS,
@@ -39,20 +40,11 @@ export function Renown({ onClose }: { onClose: () => void }) {
   const [guide, showGuide] = useState(false),
     [note, tell] = useState(''),
     [busy, setBusy] = useState(false);
-  const list = useRef<HTMLOListElement>(null);
   const index = renownRank(p.reputation),
     rank = RENOWN_RANKS[index],
     next = RENOWN_RANKS[index + 1];
   const wearingArenaTitle = TRIAL_CONFIG.arena.stages.some((stage) => stage.title === p.equippedTitleId);
   const percent = next ? ((p.reputation - rank.at) / (next.at - rank.at)) * 100 : 100;
-  useLayoutEffect(() => {
-    const container = list.current,
-      current = container?.children[index];
-    if (container && current) {
-      const offset = current.getBoundingClientRect().top - container.getBoundingClientRect().top;
-      container.scrollTop += offset - (container.clientHeight - current.clientHeight) / 2;
-    }
-  }, [index, guide]);
   async function wear() {
     setBusy(true);
     try {
@@ -102,37 +94,39 @@ export function Renown({ onClose }: { onClose: () => void }) {
               如何扬名
             </GameButton>
           </nav>
-          {guide ? (
-            <div className="rn-list">
-              {ways.map(([name, count, why]) => (
-                <div className="rn-line" key={name}>
-                  <div>
-                    <b>{name}</b>
-                    <small>{why}</small>
+          <ScrollArea label={guide ? '如何扬名' : '名望待遇'} initialSelector='[aria-current="step"]'>
+            {guide ? (
+              <div className="rn-list">
+                {ways.map(([name, count, why]) => (
+                  <div className="rn-line" key={name}>
+                    <div>
+                      <b>{name}</b>
+                      <small>{why}</small>
+                    </div>
+                    <strong>+{count}</strong>
                   </div>
-                  <strong>+{count}</strong>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <ol className="rn-list" ref={list}>
-              {RENOWN_RANKS.map(({ title, at, benefit }, i) => (
-                <li
-                  className="rn-line"
-                  key={title}
-                  aria-current={i === index ? 'step' : undefined}
-                  data-locked={i > index}
-                >
-                  <img src={seal(i)} alt="" />
-                  <div>
-                    <b>{title}</b>
-                    <small>{benefit}</small>
-                  </div>
-                  <strong>{i === index ? '当前' : at.toLocaleString('zh-CN')}</strong>
-                </li>
-              ))}
-            </ol>
-          )}
+                ))}
+              </div>
+            ) : (
+              <ol className="rn-list">
+                {RENOWN_RANKS.map(({ title, at, benefit }, i) => (
+                  <li
+                    className="rn-line"
+                    key={title}
+                    aria-current={i === index ? 'step' : undefined}
+                    data-locked={i > index}
+                  >
+                    <img src={seal(i)} alt="" />
+                    <div>
+                      <b>{title}</b>
+                      <small>{benefit}</small>
+                    </div>
+                    <strong>{i === index ? '当前' : at.toLocaleString('zh-CN')}</strong>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </ScrollArea>
         </div>
         <footer className="rn-footer">
           <p role="status">

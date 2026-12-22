@@ -48,7 +48,7 @@ export function InventoryFilterDialog({ filters, apply, close, entries, category
 }) {
   const [draft, setDraft] = useState(filters);
   return (
-    <ScrollModal open title="筛选藏物" onClose={close} closeLabel="取消筛选" className="inventory-dialog" focusTitle>
+    <ScrollModal scrollBody open title="筛选藏物" onClose={close} closeLabel="取消筛选" className="inventory-dialog" focusTitle>
       <div className="inventory-filter-fields">
         {category === 'equipment' && (
           <label className="inventory-filter-slot">
@@ -123,7 +123,7 @@ export function InventorySaleDialog({ preview, condition, outdated, busy, retry,
   confirm: () => void;
 }) {
   return (
-    <ScrollModal open title="出售装备 · 请核对" onClose={close} closeLabel="返回调整" className="inventory-dialog" focusTitle
+    <ScrollModal scrollBody open title="出售装备 · 请核对" onClose={close} closeLabel="返回调整" className="inventory-dialog" focusTitle
       footer={<footer className="inventory-dialog-actions">
         <strong>共 {preview.detail.soldCount} 件 · <GameNumber value={resourceUnits(preview.detail.spiritStoneMicro)} suffix=" 灵石" /></strong>
         {retry && !outdated ? <SealButton variant="ink" onClick={retry}>重新同步</SealButton> :

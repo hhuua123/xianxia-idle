@@ -119,7 +119,6 @@ for (const width of [375, 1280]) test('炼神术购入、学习与常驻 ' + wid
       .click();
     if (width === 375) await btn('仙缘货架').click();
     await btn('秘法').click();
-    if (width === 375) await page.getByRole('navigation', {name:'秘法货架翻页'}).getByRole('button',{name:/下一页/}).click();
     await page.locator('.commerce-product img').last().evaluate((img) => (img as HTMLImageElement).decode());
     await page.screenshot({path:info.outputPath('shop.png')});
     await btn('680 仙缘购入').click();

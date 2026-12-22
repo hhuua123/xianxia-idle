@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import {
   getPetYard,
+  inventoryCapacity,
+  occupiedSlots,
   PET_PAVILION,
   PET_SPECIES,
   pavilionPetPurchases,
@@ -30,7 +32,7 @@ export function PavilionPets({ player }: { player: PlayerState }) {
       : h.busy
         ? '正在结算…'
         : h.message ||
-          (receipt ? (receipt.stopReason ? petReason(receipt.stopReason) : name + '已收入灵兽袋') : '');
+          (receipt ? (receipt.stopReason ? petReason(receipt.stopReason) : name + '已入纳戒，可在「灵兽」中认主或解灵') : '');
   return (
     <>
       <button className="pavilion-beasts" onClick={() => setOpen(true)} type="button">
@@ -46,7 +48,7 @@ export function PavilionPets({ player }: { player: PlayerState }) {
       <ScrollModal open={open} onClose={() => setOpen(false)} title="万宝主阁一层 · 绿品灵兽" focusTitle>
         <div className="pavilion-pen">
           <p>
-            灵兽袋 {yard.owned.length}/{yard.capacity}　 今日可购 {left}/{PET_PAVILION.limit} 只
+            纳戒 {occupiedSlots(player)}/{inventoryCapacity(player)} 格　 今日可购 {left}/{PET_PAVILION.limit} 只
           </p>
           <div className="pavilion-flock">
             {PET_SPECIES.map((id, i) => (
@@ -66,7 +68,7 @@ export function PavilionPets({ player }: { player: PlayerState }) {
             ))}
           </div>
           <p role="status">
-            {result || (!offer.count ? petReason(offer.stopReason) : '初生绿品 · 可重复选购')}
+            {result || (!offer.count ? petReason(offer.stopReason) : '购入纳戒，认主后进入灵兽苑')}
           </p>
           <GameButton
             skin="primary"

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   applyCultivationTime, attemptMidStageBreakthrough, attemptRealmBreakthrough,
   computeCombatStats, createInitialPlayerState, CULTIVATION_CURVE, CULTIVATION_CURVE_V12,
-  getBreakthroughStatus, getCultivationIndex, getLegacyRealmConfig, migrateCultivationRulesV2,
+  enableManualTribulation, getBreakthroughStatus, getCultivationIndex, getCultivationLayer, getCultivationPeriodCapPoints,
+  getCultivationProgress, getLegacyRealmConfig, getTimedCultivationPlan, getTribulationPlan, migrateCultivationRulesV2,
   migrateCultivationV3, settleCultivationCutover, settleCultivationRulesCutover, testSpiritRoots, validNumericState,
   type PlayerState,
 } from '..';
@@ -10,7 +11,7 @@ import {
 const T0 = 1_800_000_000_000;
 const T1 = T0 + 2000;
 const HOUR = 3_600_000;
-const points = (value: number) => (BigInt(value) * 57600n).toString();
+const points = (value: number | string) => (BigInt(value) * 57600n).toString();
 
 function historicalAt(index: number, balance = 0) {
   const { realmId, periodIndex, layer } = CULTIVATION_CURVE[index];
@@ -63,14 +64,50 @@ describe('V1.2 production engine', () => {
     expect(player.cultivationV3?.ledger.spentMicro).toBe(points(9000));
   });
 
-  it('uses 518400 real engine rounds incl. formal gates and keeps the old tail unchanged', () => {
+  it('raises only the costs from Jindan onward, retaining the original rates and migration anchors', () => {
+    for (const row of CULTIVATION_CURVE_V12) {
+      const step = getCultivationLayer(row, 2);
+      const multiplier = row.n < 60 ? 1n : 2n;
+      const expected = row.runtimeNextCostPoints === null ? null : String(BigInt(row.runtimeNextCostPoints) * multiplier);
+      expect(step.nextCostPoints).toBe(expected);
+      expect(step.basePerRoundPoints).toBe(row.basePerRoundPoints);
+      expect(step.migrationReferenceCostPoints).toBe(row.migrationReferenceCostPoints);
+      expect(getCultivationLayer(row, 1).nextCostPoints).toBe(CULTIVATION_CURVE[row.n].runtimeNextCostPoints);
+      if (row.layer === 10) {
+        expect(getCultivationPeriodCapPoints({realm: row, cultivationRulesVersion: 2}))
+          .toBe(String(BigInt(row.migrationReferenceCostPoints) * multiplier * 10n));
+      }
+    }
+  });
+
+  it.each([[60, 0], [69, 0], [109, 0], [110, 3], [158, 10]])(
+    'uses the new gate at index %i without reducing timed gains', (index, soulFeedPercent) => {
+      const player = enableManualTribulation(rules2(historicalAt(index)));
+      const row = CULTIVATION_CURVE_V12[index];
+      const original = BigInt(points(row.runtimeNextCostPoints!));
+      const perRound = BigInt(points(row.basePerRoundPoints)) / 2n;
+      const passive = perRound * BigInt(100 + soulFeedPercent) / 100n;
+      expect(applyCultivationTime(player, 5000).summary.cultivationGainedMicro).toBe(String(passive));
+      expect(getTimedCultivationPlan(player, 3600)).toMatchObject({gainMicro: String(perRound * 720n), reason: null});
+      for (const amount of [original, original * 2n - 1n, original * 2n]) {
+        player.realm.cultivationMicro = String(amount);
+        player.cultivationV3!.ledger.openingMicro = String(amount);
+        const ready = amount === original * 2n;
+        expect(getCultivationProgress(player)).toMatchObject({nextCostMicro: String(original * 2n), ready});
+        expect(getTribulationPlan(player)).toMatchObject({costMicro: String(original * 2n), ready});
+        expect(getBreakthroughStatus(player).ready).toBe(ready);
+      }
+    },
+  );
+
+  it('reaches Yuanying middle stage on the exact new round and keeps the original curve data', () => {
     let player = rules2(historicalAt(0));
     let seconds = 0;
     expect(CULTIVATION_CURVE_V12.slice(120)).toEqual(CULTIVATION_CURVE.slice(120));
-    for (const [duration, gate] of [[70875,29],[202640,59],[784390,109],[238095,120]]) {
-      const tick = applyCultivationTime(player, duration * 2000);
+    for (const [duration, gate] of [[141750,29],[405280,59],[3137560,109],[952380,120]]) {
+      const tick = applyCultivationTime(player, duration * 1000);
       player = tick.nextState;
-      seconds += duration * 2;
+      seconds += duration;
       expect(getCultivationIndex(player.realm)).toBe(gate);
       if (gate < 120) {
         expect(getBreakthroughStatus(player)).toMatchObject({ready:true,kind:'realm-tribulation'});
@@ -80,12 +117,12 @@ describe('V1.2 production engine', () => {
       }
       expect(player.realm.cultivationMicro).toBe('0');
     }
-    expect(seconds).toBe(720 * 3600);
-    expect(player.age).toBe(376);
-    expect(player.cultivationV3?.ledger.spentMicro).toBe(points(1170544158));
-    const tail = applyCultivationTime(player, 50_670_000);
+    expect(seconds).toBe(4_636_970);
+    expect(player.age).toBe(16 + seconds / 7200);
+    expect(player.cultivationV3?.ledger.spentMicro).toBe(points(2_322_078_639));
+    const tail = applyCultivationTime(player, 101_335_000);
     expect(getCultivationIndex(tail.nextState.realm)).toBe(121);
-    expect(tail.nextState.realm.cultivationMicro).toBe(points(5000));
+    expect(tail.nextState.realm.cultivationMicro).toBe(points(2500));
     const start = rules2(historicalAt(0));
     const before = applyCultivationTime(start, 2399999);
     expect(getCultivationIndex(before.nextState.realm)).toBe(0);

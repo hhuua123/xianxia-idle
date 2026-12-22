@@ -1,4 +1,3 @@
-import { usePhoneList } from '../phone/PhonePages';
 import {gardenMifaRate} from '@xianxia/shared';
 import { useState } from 'react';
 import {
@@ -167,13 +166,12 @@ export function MifaStudy({ player: p }: { player: PlayerState }) {
 }
 export function MifaShop({ player: p }: { player: PlayerState }) {
   const { send, busy, notice } = useCommand();
-  const list = usePhoneList(['sun', 'moon', 'lianshen'] as const, 2, '秘法货架');
   const [pending, set] = useState<{ id: 'sun' | 'moon' | 'lianshen'; tier: number; name: string } | null>(null);
   return (
     <>
       <p>持有 {p.immortalFate} 仙缘 · 购入后在纳戒学习</p>
       <ul>
-        {list.visible.map((id) => {
+        {(['sun', 'moon', 'lianshen'] as const).map((id) => {
           const passive = id === MIFA.lianshen.id;
           const b = passive ? MIFA.lianshen : MIFA.books.find(book => book.id === id)!;
           const current = passive ? p.mifa?.lianshenTier : p.mifa?.books.find(book => book.id === id)?.tier;
@@ -205,7 +203,6 @@ export function MifaShop({ player: p }: { player: PlayerState }) {
           );
         })}
       </ul>
-      {list.controls}
       <p role="status">{notice}</p>
       {pending && (
         <ConfirmDialog

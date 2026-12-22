@@ -52,7 +52,6 @@ for (const [width, realm, slots] of [
     await expect(detail.locator('img')).toHaveAttribute('src', '/assets/gongfa/manuals_v2/gf_common_origin.webp');
     await expect(detail).toContainText('第 1 层 → 第 2 层');
     // 升层改为详情里直接「升级」，费用写作「消耗 N 灵气」，不再二次确认。
-    if (!await detail.getByRole('button',{name:'升级',exact:true}).isVisible()) await detail.getByRole('button',{name:/下一页/}).click();
     await expect(detail).toContainText('消耗 80 灵气');
     await button('升级').click();
     await expect(detail).toContainText('2/3 层');
@@ -265,15 +264,9 @@ for (const width of [375, 1366]) {
     await expect(attack).toBeVisible();
     await expect(attack.getByRole('button', { name: /选择该槽|卸下|装配|替换/ })).toHaveCount(0);
     const upgrade = attack.getByRole('button', { name: '升级', exact: true });
-    const more = attack.getByRole('button',{name:/下一页/});
-    if(width===375){
-      await expect(upgrade.or(more).first()).toBeVisible();
-      while (!await upgrade.isVisible() && await more.isEnabled()) await more.click();
-    }
+    await upgrade.scrollIntoViewIfNeeded();
     await upgrade.click();
     await expect.poll(async () => (await saved()).skills.learned.gf_qingyun_attack_white.level).toBe(2);
-    const prev = attack.getByRole('button',{name:/上一页/});
-    while (await prev.isVisible() && await prev.isEnabled()) await prev.click();
     await expect(attack).toContainText('2/3 层');
     expect((await saved()).skills.learned.gf_qingyun_attack_white.level).toBe(2);
     await page.keyboard.press('Escape');
@@ -282,7 +275,6 @@ for (const width of [375, 1366]) {
     await page.getByRole('button', { name: /照隙天剑诀/ }).click();
     const resist = page.getByRole('dialog', { name: '照隙天剑诀' });
     const effectText = '伤害结算前目标已被破甲或物抗降低';
-    if(width===375 && !await resist.getByText(effectText,{exact:false}).count()) await resist.getByRole('button',{name:/下一页/}).click();
     await expect(resist).toContainText(effectText);
     await page.screenshot({ path: testInfo.outputPath('condition-resistance.png') });
     await page.keyboard.press('Escape');
@@ -403,7 +395,6 @@ for (const width of [375, 1280]) test('功法升级等待回执时书案不移�
   await page.locator('.gongfa-book-select').filter({hasText:'引元养真经'}).click();
   const detail = page.getByRole('dialog', { name: '引元养真经' });
   const upgrade = detail.getByRole('button',{name:'升级',exact:true});
-  if (width === 375 && !await upgrade.isVisible()) await detail.getByRole('button', {name:/下一页/}).click();
   await upgrade.scrollIntoViewIfNeeded();
   const box = () => page.locator('.gongfa-stage-background').boundingBox();
   const before = await box();

@@ -52,6 +52,7 @@ import {
   applyTimeTick,
   accumulateWholeSeconds,
   applyCultivationTime,
+  soulBoundary,
   type QiEscrowResource,
   withQiActionQuote,
   refineRawOre,
@@ -121,6 +122,7 @@ export type SectCommand =
   | { type: 'salary' }
   | { type: 'bounty'; bountyId: string }
   | { type: 'preach' }
+  | { type: 'deepRetreat'; day: number; floor: number }
   | { type: 'retreat'; tier?: 'foundation'|'jindan'|'yuanying' }
   | { type: 'buyWorkshopTool'; profession: 'alchemy' | 'forging'; itemId: string }
   | { type: 'buy'; sectId: SectId; itemId: string }
@@ -175,6 +177,8 @@ const ACTION_MESSAGES: Record<string, string> = {
   salary_already_claimed: '今日俸禄已领取',
   duty_requirements: '仅可执行当前境界差事，进阶差事还需对应灵根达标',
   bounty_realm_required: '仅可交付当前境界的悬赏',
+  deep_retreat_changed: '今日心障进度已变，请重新确认',
+  deep_retreat_unavailable: '金丹期起可在宗门挑战心障',
   retreat_already_claimed: '今日已闭关，明日零时重置',
   retreat_rules_required: '请使用新版修炼规则进行闭关',
   retreat_realm_required: '筑基起可选择对应境界的闭关',
@@ -519,6 +523,11 @@ export const useGameStore = create<GameStore>()(
         const current = get();
         if (!Number.isSafeInteger(nowMs) || nowMs < current.clockAtMs) return;
         const deltaMs = nowMs - current.clockAtMs;
+        // 寻访与归来使用云端私有种子。跨过访次时先取回执，避免短暂显示错误的礼物或加成。
+        if (deltaMs >= soulBoundary(current.player)) {
+          if (!syncClient.getSnapshot().busy) void syncClient.autoSync('restore');
+          return;
+        }
         const elapsed = accumulateWholeSeconds(current.pendingMs, deltaMs);
         const result = current.player.numericVersion === 3
           ? applyCultivationTime(current.player, deltaMs)
@@ -588,7 +597,7 @@ export const useGameStore = create<GameStore>()(
         }) ?? SIGNED_OUT).message;
       },
       isDark: false,
-      setActiveTab: (activeTab) => set({ activeTab, artifactSource: undefined, tabTrail: trailTo(get(), activeTab), gearJourney: null, rootJourney: null, gongfaFocusId: null, gongfaDestination: null }),
+      setActiveTab: (activeTab) => activeTab==='market' && get().player.spiritEyes?.remainingMs ? undefined : set({ activeTab, artifactSource: undefined, tabTrail: trailTo(get(), activeTab), gearJourney: null, rootJourney: null, gongfaFocusId: null, gongfaDestination: null }),
       setCultivateView: (cultivateView) => set({ cultivateView }),
       toggleTheme: () => set((s) => ({ isDark: !s.isDark })),
 

@@ -44,7 +44,7 @@
     }
   ],
   "limits": {
-    "maxEntries": 38,
+    "maxEntries": 48,
     "maxStack": 999999
   },
   "items": [
@@ -2187,7 +2187,7 @@
     {
       "id": "map_token",
       "name": "地图扫荡令",
-      "description": "已通关地图每轮扫荡消耗一枚令和一点精力，每日每图至多三十次。",
+      "description": "刻有川国山水图的令符，可重游已通关的秘境。",
       "category": "misc",
       "quality": "uncommon",
       "realmGrade": null,
@@ -2271,6 +2271,72 @@
       "sellPrice": 0,
       "stackable": true,
       "isSectCoreForbidden": false
+    },
+    {
+      "id": "pet_unbound_wolf",
+      "name": "青狼（未认主）",
+      "category": "misc",
+      "quality": "uncommon",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "啸月一脉的幼狼，毛色青苍，入夜时双瞳如星。"
+    },
+    {
+      "id": "pet_unbound_snake",
+      "name": "灵蛇（未认主）",
+      "category": "misc",
+      "quality": "uncommon",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "太阴一脉的幼蛇，盘息如玉，鳞上藏有一线寒光。"
+    },
+    {
+      "id": "pet_unbound_ape",
+      "name": "山猿（未认主）",
+      "category": "misc",
+      "quality": "uncommon",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "山林间初通灵性的幼猿，臂力过人，喜攀古藤。"
+    },
+    {
+      "id": "pet_unbound_tiger",
+      "name": "赤虎（未认主）",
+      "category": "misc",
+      "quality": "uncommon",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "赤纹如火的幼虎，行过草间，足下隐有热气。"
+    },
+    {
+      "id": "pet_unbound_turtle",
+      "name": "玄龟（未认主）",
+      "category": "misc",
+      "quality": "uncommon",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "背甲生有水纹的幼龟，性情沉静，常引清泉相随。"
+    },
+    {
+      "id": "pet_unbound_peng",
+      "name": "云鹏（未认主）",
+      "category": "misc",
+      "quality": "uncommon",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "双翼如云的幼鹏，振翅之时，身畔便有清风。"
     },
     {
       "id": "pet_blood_wolf_wisp",
@@ -2460,6 +2526,28 @@
       "description": "灵兽炼气期突破时所需丹药。"
     },
     {
+      "id": "disciple_marrow",
+      "name": "琢玉髓",
+      "description": "藏在古玉芯中的金色灵髓，温润筋骨，淬炼资质。",
+      "category": "material",
+      "quality": "rare",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": true
+    },
+    {
+      "id": "disciple_jade",
+      "name": "涤灵璧",
+      "description": "引五行清气入脉的碧玉环，能重塑灵根。",
+      "category": "material",
+      "quality": "rare",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": true
+    },
+    {
       "id": "disciple_recruit_blue",
       "name": "上品弟子招募卷",
       "category": "misc",
@@ -2468,7 +2556,7 @@
       "sellPrice": 0,
       "stackable": true,
       "isSectCoreForbidden": true,
-      "description": "上品弟子招募凭证。用于后续修真道徒招收弟子，当前暂不可使用。"
+      "description": "上品招募凭证，承载镇压异兽时凝成的一缕师缘。"
     },
     {
       "id": "disciple_recruit_purple",
@@ -2479,7 +2567,7 @@
       "sellPrice": 0,
       "stackable": true,
       "isSectCoreForbidden": true,
-      "description": "珍品弟子招募凭证。用于后续修真道徒招收弟子，当前暂不可使用。"
+      "description": "珍品招募凭证，承载镇压异兽时凝成的一缕师缘。"
     },
     {
       "id": "disciple_recruit_gold",
@@ -2490,7 +2578,7 @@
       "sellPrice": 0,
       "stackable": true,
       "isSectCoreForbidden": true,
-      "description": "灵品弟子招募凭证。用于后续修真道徒招收弟子，当前暂不可使用。"
+      "description": "灵品招募凭证，承载镇压异兽时凝成的一缕师缘。"
     },
     {
       "id": "disciple_recruit_cyan",
@@ -2501,7 +2589,7 @@
       "sellPrice": 0,
       "stackable": true,
       "isSectCoreForbidden": true,
-      "description": "地品弟子招募凭证。用于后续修真道徒招收弟子，当前暂不可使用。"
+      "description": "地品招募凭证，承载镇压异兽时凝成的一缕师缘。"
     },
     {
       "id": "secret_ice_soul",
@@ -2755,6 +2843,182 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "description": "地脉深处千年不熄的火髓，凝成一枚赤金晶魄。"
+    },
+    {
+      "id": "soul_sand_mo_1",
+      "name": "一阶铸魂砂·魔",
+      "category": "material",
+      "realmGrade": 1,
+      "quality": "common",
+      "sellPrice": 1,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "元婴起打造装备可用。每份提供1点魔系器灵值，按占比提升攻击、暴击。"
+    },
+    {
+      "id": "soul_sand_mo_2",
+      "name": "二阶铸魂砂·魔",
+      "category": "material",
+      "realmGrade": 2,
+      "quality": "uncommon",
+      "sellPrice": 1,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "元婴起打造装备可用。每份提供2点魔系器灵值，按占比提升攻击、暴击。"
+    },
+    {
+      "id": "soul_sand_mo_3",
+      "name": "三阶铸魂砂·魔",
+      "category": "material",
+      "realmGrade": 3,
+      "quality": "rare",
+      "sellPrice": 1,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "元婴起打造装备可用。每份提供4点魔系器灵值，按占比提升攻击、暴击。"
+    },
+    {
+      "id": "soul_sand_mo_4",
+      "name": "四阶铸魂砂·魔",
+      "category": "material",
+      "realmGrade": 4,
+      "quality": "epic",
+      "sellPrice": 1,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "元婴起打造装备可用。每份提供8点魔系器灵值，按占比提升攻击、暴击。"
+    },
+    {
+      "id": "soul_sand_yao_1",
+      "name": "一阶铸魂砂·妖",
+      "category": "material",
+      "realmGrade": 1,
+      "quality": "common",
+      "sellPrice": 1,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "元婴起打造装备可用。每份提供1点妖系器灵值，按占比提升速度、闪避。"
+    },
+    {
+      "id": "soul_sand_yao_2",
+      "name": "二阶铸魂砂·妖",
+      "category": "material",
+      "realmGrade": 2,
+      "quality": "uncommon",
+      "sellPrice": 1,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "元婴起打造装备可用。每份提供2点妖系器灵值，按占比提升速度、闪避。"
+    },
+    {
+      "id": "soul_sand_yao_3",
+      "name": "三阶铸魂砂·妖",
+      "category": "material",
+      "realmGrade": 3,
+      "quality": "rare",
+      "sellPrice": 1,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "元婴起打造装备可用。每份提供4点妖系器灵值，按占比提升速度、闪避。"
+    },
+    {
+      "id": "soul_sand_yao_4",
+      "name": "四阶铸魂砂·妖",
+      "category": "material",
+      "realmGrade": 4,
+      "quality": "epic",
+      "sellPrice": 1,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "元婴起打造装备可用。每份提供8点妖系器灵值，按占比提升速度、闪避。"
+    },
+    {
+      "id": "soul_sand_gui_1",
+      "name": "一阶铸魂砂·鬼",
+      "category": "material",
+      "realmGrade": 1,
+      "quality": "common",
+      "sellPrice": 1,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "元婴起打造装备可用。每份提供1点鬼系器灵值，按占比提升神识、回神。"
+    },
+    {
+      "id": "soul_sand_gui_2",
+      "name": "二阶铸魂砂·鬼",
+      "category": "material",
+      "realmGrade": 2,
+      "quality": "uncommon",
+      "sellPrice": 1,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "元婴起打造装备可用。每份提供2点鬼系器灵值，按占比提升神识、回神。"
+    },
+    {
+      "id": "soul_sand_gui_3",
+      "name": "三阶铸魂砂·鬼",
+      "category": "material",
+      "realmGrade": 3,
+      "quality": "rare",
+      "sellPrice": 1,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "元婴起打造装备可用。每份提供4点鬼系器灵值，按占比提升神识、回神。"
+    },
+    {
+      "id": "soul_sand_gui_4",
+      "name": "四阶铸魂砂·鬼",
+      "category": "material",
+      "realmGrade": 4,
+      "quality": "epic",
+      "sellPrice": 1,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "元婴起打造装备可用。每份提供8点鬼系器灵值，按占比提升神识、回神。"
+    },
+    {
+      "id": "soul_sand_shou_1",
+      "name": "一阶铸魂砂·兽",
+      "category": "material",
+      "realmGrade": 1,
+      "quality": "common",
+      "sellPrice": 1,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "元婴起打造装备可用。每份提供1点兽系器灵值，按占比提升气血、物抗、仙抗。"
+    },
+    {
+      "id": "soul_sand_shou_2",
+      "name": "二阶铸魂砂·兽",
+      "category": "material",
+      "realmGrade": 2,
+      "quality": "uncommon",
+      "sellPrice": 1,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "元婴起打造装备可用。每份提供2点兽系器灵值，按占比提升气血、物抗、仙抗。"
+    },
+    {
+      "id": "soul_sand_shou_3",
+      "name": "三阶铸魂砂·兽",
+      "category": "material",
+      "realmGrade": 3,
+      "quality": "rare",
+      "sellPrice": 1,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "元婴起打造装备可用。每份提供4点兽系器灵值，按占比提升气血、物抗、仙抗。"
+    },
+    {
+      "id": "soul_sand_shou_4",
+      "name": "四阶铸魂砂·兽",
+      "category": "material",
+      "realmGrade": 4,
+      "quality": "epic",
+      "sellPrice": 1,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "description": "元婴起打造装备可用。每份提供8点兽系器灵值，按占比提升气血、物抗、仙抗。"
     }
   ]
 }

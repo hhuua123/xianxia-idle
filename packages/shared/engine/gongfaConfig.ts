@@ -336,7 +336,39 @@ export function validateGongfaCatalog(input: unknown) {
   return deepFreeze(skills);
 }
 
-export const GONGFA = validateGongfaCatalog(catalog);
+// 名册沿用原战力基准。玩家的固定属性按当前境界曲线定标，招式和百分比共用原表。
+export const NPC_GONGFA = validateGongfaCatalog(catalog);
+
+function playerFlatStats(category: GongfaCategory, form: GongfaForm, index: number): StatBonuses {
+  const curve = GONGFA_RULES.playerFlatStats[form.tier];
+  const base = form.levels[index].flatStats;
+  if (category === 'attack') return { attack: curve.attack[index] };
+  if (category === 'origin') {
+    return Object.fromEntries(Object.keys(base).map(key => [key,
+      key === 'health' ? curve.originHealth[index] :
+      key === 'attack' ? curve.originAttack[index] : curve.originResist[index],
+    ]));
+  }
+  const total = curve.defense[index];
+  if (base.magicResist === undefined) return { physicalResist: total };
+  if (base.physicalResist === undefined) return { magicResist: total };
+  // 双抗沿用每门功法的偏向。只对一侧取整，另一侧取余，避免合计偏离本层预算。
+  const physicalResist = Math.round(total * base.physicalResist / (base.physicalResist + base.magicResist));
+  return { physicalResist, magicResist: total - physicalResist };
+}
+
+export const GONGFA = deepFreeze(NPC_GONGFA.map(skill => ({
+  ...skill,
+  forms: skill.forms.map(form => ({
+    ...form,
+    levels: form.levels.map((row, i) => {
+      const flatStats = playerFlatStats(skill.category, form, i);
+      if (!Object.values(flatStats).every(value => Number.isSafeInteger(value) && value > 0))
+        throw new Error(`[gongfa] invalid player stats: ${skill.id}/${form.tier}/${row.level}`);
+      return { ...row, flatStats };
+    }),
+  })),
+})));
 const byId = new Map(GONGFA.map((skill) => [skill.id, skill]));
 const byBook = new Map(GONGFA.map((skill) => [skill.manualItemId, skill]));
 export const getGongfa = (id: string) => byId.get(id);
@@ -379,7 +411,7 @@ export function matchesGongfaOffer(state: PlayerState, offerId: string, quote?: 
   const offer = getAlternateGongfa(state, offerId);
   return !!offer?.eligible && quote?.offerId === offerId && quote?.itemId === offer.itemId && quote?.sectId === offer.sectId;
 }
-if (GONGFA_ALTERNATE_SOURCES.length !== 5 || new Set(GONGFA_ALTERNATE_SOURCES.map((offer) => offer.offerId)).size !== 5)
+if (GONGFA_ALTERNATE_SOURCES.length !== 4 || new Set(GONGFA_ALTERNATE_SOURCES.map((offer) => offer.offerId)).size !== 4)
   throw new Error('[gongfa] alternate-source roster mismatch');
 for (const offer of GONGFA_ALTERNATE_SOURCES) {
   if (Object.keys(offer.skillBySect).length !== SECT_IDS.length || Object.keys(offer.bookBySect).length !== SECT_IDS.length)

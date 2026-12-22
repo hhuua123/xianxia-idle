@@ -6,7 +6,7 @@
 .pet-v3-restored .pet-layout>.pet-growth{display:block}
 .pet-v3-restored .pet-center{min-width:0}
 .pet-v3-restored .pet-tabs{z-index:2}
-.pet-v3-restored .pet-growth>section{padding:.8rem .9rem 1rem}
+.pet-v3-restored .pet-growth :is(.pv-cultivation,.pv-refine-panel){padding:.8rem .9rem 1rem}
 .pet-v3-restored .pet-growth h2{font:600 1.1rem var(--font-scroll);letter-spacing:.08em;margin:.2rem 0 .8rem}
 .pet-v3-restored .pet-growth h3{font:600 1rem var(--font-scroll)}
 .pet-v3-restored .pet-growth p,.pv-confirm p{line-height:1.75;font-size:.86rem}
@@ -317,4 +317,50 @@
   .pet-modal .pet-adopt-card .pet-btn { font-size: 12px; min-height: 38px; padding-inline: 5px; }
   .pet-modal .pv-sources :is(h3,h4) { margin: 4px 0; }
   .pet-modal .pv-sources .pv-action { padding: 6px 0; }
+}
+
+@media (min-width: 761px) and (max-height: 820px) {
+  .pet-v3-restored .pet-header { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  .pet-v3-restored .pet-views { grid-area: 1/2; }
+  .pet-v3-restored .pet-resources { grid-column: 1/-1; }
+  .pet-v3-restored .pv-realm-seal { width: 112px; height: 112px; margin: 14px auto; }
+  .pet-v3-restored .pv-realm-next { padding-block: 8px; }
+  .pet-v3-restored .pet-growth h2 { margin-block: 0 6px; }
+}
+@media (min-width: 761px) {
+  .pet-main .phone-sheet .pet-codex { padding-block: 8px; }
+  .pet-v3-restored .pet-growth .pv-refine-panel { padding-block: 6px; }
+}
+
+@media (min-width: 761px) and (max-width: 1180px) {
+  .pet-v3-restored .pet-main .pet-layout { display: grid; height: 100%; grid-template-columns: minmax(0,1fr) minmax(308px,37%); grid-template-rows: auto minmax(0,1fr); }
+  .pet-v3-restored .pet-layout .pet-center { display: grid; min-height: 0; gap: 6px; padding: 5px; }
+  .pet-v3-restored .pet-layout .pet-growth { margin: 0; min-height: 0; }
+  .pet-v3-restored .pet-roster-list { grid-auto-columns: minmax(0,1fr); }
+  .pet-v3-restored .pet-roster-list > li { min-width: 0; }
+  .pet-v3-restored .pet-hero { padding: 6px; margin: 0; }
+  .pet-v3-restored .pet-combat { padding: 6px; margin: 0; }
+  .pet-v3-restored .pet-layout .pet-growth .phone-sheet > section { padding-block: 4px; }
+  .pet-v3-restored .pv-realm-seal { width: 104px; height: 104px; margin-block: 10px; }
+}
+
+.pet-modal[data-scroll-dialog] .pv-sources { max-height: none; overflow: visible; }
+@media (min-width: 761px) and (max-width: 1180px) {
+  .pet-growth .pv-refine-panel .pv-stats :is(th,td) { padding: 0 3px; height: 25px; }
+  .pet-growth .pv-refine-panel .pv-stats td button { height: 24px; min-height: 24px; padding-block: 0; }
+  .pet-growth .pv-refine-panel .pv-refine-buttons .pet-btn { min-height: 38px; padding-block: 4px; }
+  .pet-growth .pv-refine-panel .pv-pity { margin: 2px 0; padding-block: 2px; }
+  .pet-growth .pv-refine-panel .pv-refine-controls { padding-block: 2px; }
+}
+@media (min-width: 761px) {
+  .pet-v3-restored .pet-layout > .pet-growth { display: flex; flex-direction: column; min-height: 0; }
+  .pet-layout .pet-growth .pet-tabs { flex: none; }
+}
+@media (min-width: 761px) and (max-width: 1180px) and (max-height: 820px) {
+  .pet-layout .pet-roster-item { padding: 3px; gap: 4px; grid-template-columns: 40px minmax(0,1fr) auto; }
+  .pet-layout .pet-roster-item .pet-portrait { width: 40px; height: 40px; }
+  .pet-layout .pet-roster-item .pet-roster-tags { gap: 2px; }
+  .pet-growth .pv-refine-panel .pv-wallet { padding-block: 1px; }
+  .pet-growth .pv-refine-help { margin: 0; }
+  .pet-growth .pv-refine-panel .pv-stats :is(th,td) { height: 24px; }
 }

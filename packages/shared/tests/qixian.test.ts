@@ -40,15 +40,15 @@ it('扫荡令、洗髓丹、四档强化石各自计数，不接受伪造数量'
   s.immortalFate=0;
   expect(buy(s,'bag').nextState).toBe(s);
 });
-it('芥子袋永久四次，满戒后仍可扩容，重载后上限58，满戒拒单不扣仙缘',()=>{
+it('芥子袋永久四次，满戒后仍可扩容，重载后上限68，满戒拒单不扣仙缘',()=>{
   const p=buyer();
-  const full=g.addItem(p,'gift_sword',38-p.inventory.length).nextState;
+  const full=g.addItem(p,'gift_sword',48-p.inventory.length).nextState;
   const expanded=buy(full,'bag',4).nextState;
   expect(expanded.immortalFate).toBe(p.immortalFate-392);
   const s=g.addItem(expanded,'gift_sword',20).nextState;
-  expect(s.inventory).toHaveLength(58);
+  expect(s.inventory).toHaveLength(68);
   const loaded=g.prepareCloudPlayerSave(JSON.parse(JSON.stringify(s))).state;
-  expect(g.inventoryCapacity(loaded)).toBe(58);
+  expect(g.inventoryCapacity(loaded)).toBe(68);
   expect(buy(loaded,'sha').nextState).toBe(loaded);
   expect(buy(g.applyDailyStaminaReset(loaded,101),'bag').ok).toBe(false);
 });

@@ -84,7 +84,6 @@ export * from './engine/xuanluConfig';
 export * from './engine/xuanluState';
 export * from './engine/xuanlu';
 export * from './engine/eventState';
-export * from './engine/cycle';
 export * from './engine/trial';
 export * from './types/sync';
 export * from './engine/replayAction';
@@ -122,6 +121,8 @@ export * from './engine/foundry';
 export * from './engine/foundryPuzzle';
 
 export * from './engine/forging';
+export * from './engine/soulSand';
+export * from './config/soulSand';
 export * from './engine/blueprint';
 export * from './engine/progressionSupplies';
 export * from './types/forging';
@@ -130,7 +131,12 @@ export * from './engine/petV3';
 
 export * from './engine/petV3Migration';
 
+export * from './config/disciples';
+export * from './types/disciples';
+export * from './engine/disciples';
 export * from './engine/sumeru';
+export * from './engine/spiritEyeRules';
+export * from './engine/spiritEyes';
 export * from './engine/systemConfig';
 export * from './engine/systemEffects';
 export * from './engine/system';
@@ -169,3 +175,7 @@ export type {Garden,GardenAction,Plot} from './types/garden';
 export * from './engine/garden';
 export * from './engine/gardenEffects';
 export * from './config/enhancement';
+export * from './types/soul';
+export * from './config/soul';
+export * from './engine/soul';
+export * from './engine/soulEffects';

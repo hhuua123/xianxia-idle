@@ -1,7 +1,7 @@
-import { GongfaEffects } from './GongfaEffects';
+import { GongfaEffects, gongfaDelta } from './GongfaEffects';
 import { GameButton } from '../game/GameButton';
 import { ActionStatus } from '../game/ActionStatus';
-import { PhonePages } from '../phone/PhonePages';
+import { ScrollArea, DesktopScrollArea } from '../phone/PhonePages';
 import { PhonePanel } from '../phone/PhonePanel';
 import { ActionNotice, useActionNotice } from '../game/ActionNotice';
 import { GongfaArtwork, GongfaName } from './GongfaArtwork';
@@ -15,7 +15,6 @@ import {
 } from '@xianxia/shared';
 import { settledLocalAction, useGameStore, type SkillCommand } from '../../stores/gameStore';
 import { syncClient } from '../../services/syncClient';
-import { AttributeNumber, formatAttribute } from '../game/AttributeNumber';
 import { ScrollModal, SealButton } from '../game';
 import { ManualTierBadge, RealmLabel } from '../game/RealmGrade';
 import { GongfaFormation } from './GongfaFormation';
@@ -180,7 +179,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
       <div className="gongfa-line gongfa-library-heading">
         <h2>已习功法</h2><span className="gongfa-note">共 {roster.length} 部</span>
       </div>
-      <PhonePages label={tracks.find(([id]) => id === track)![1]} key={track}><ul className="gongfa-books gongfa-learned-list">
+      <ScrollArea label={tracks.find(([id]) => id === track)![1]} key={track}><ul className="gongfa-books gongfa-learned-list">
         {roster.map((skill) => {
           const known = getLearnedGongfa(player, skill.id)!;
           const form = known.form;
@@ -203,20 +202,21 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
       {!roster.length && <div className="gongfa-empty">
         <p className="gongfa-note">可在本门藏书阁兑换秘籍，于纳戒参悟。</p>
         <GameButton skin="link" fit className="gongfa-link" type="button" onClick={() => useGameStore.getState().setActiveTab('bag')}>前往纳戒</GameButton>
-      </div>}</PhonePages>
+      </div>}</ScrollArea>
     </section>
     <PhonePanel title="修行总览" trigger="修行总览"><aside className="gongfa-surface gongfa-summary">
+      <DesktopScrollArea label="修行总览">
       <h2>修行总览</h2>
       <dl className="gongfa-effects">
         {netBonuses.map(({ id, name, percent }) => <div key={id}><dt>{name}</dt>
-          <dd><AttributeNumber value={panelStats[id] - baseline[id]} signed suffix={percent ? ' 个百分点' : ''} /></dd></div>)}
-        <div><dt>圆满收藏</dt><dd>{player.daoCodex.length} 部</dd></div>
+          <dd>{gongfaDelta(panelStats[id] - baseline[id])}{percent && ' 个百分点'}</dd></div>)}
       </dl>
 
       <SealButton className="gongfa-training-link" onClick={onTraining}>前往演武试招</SealButton>
+      </DesktopScrollArea>
     </aside></PhonePanel>
 
-    <ScrollModal open={detailOpen && !!current}
+    <ScrollModal scrollBody open={detailOpen && !!current}
       title={selected?.name ?? '功法精研'} focusTitle onClose={() => setDetailOpen(false)} className={`gongfa-manual-modal manual-title-${current?.form.tier ?? 'white'}`}>
       {current && selected && <>
         <div className="gongfa-manual-intro">
@@ -239,9 +239,9 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
         <p className="gongfa-note gf-intro">{selected.intro}</p>
         <GongfaSource skill={selected} player={player} />
         {upgradeDelta && upgradeDelta.length > 0 && <p className="gongfa-note">装配后人物增量 · {upgradeDelta.map(({ id, name }) =>
-          `${name} +${formatAttribute(upgradedStats![id] - panelStats[id])}`).join(' · ')}</p>}
+          `${name} ${gongfaDelta(upgradedStats![id] - panelStats[id])}`).join(' · ')}</p>}
         {plannedStats && equipDelta && equipDelta.length > 0 && <p className="gongfa-note">装配预览 · {equipDelta.map(({ id, name, percent }) =>
-          <span key={id}>{name} <AttributeNumber value={plannedStats[id] - panelStats[id]} signed suffix={percent ? ' 个百分点' : ''} />　</span>)}</p>}
+          <span key={id}>{name} {gongfaDelta(plannedStats[id] - panelStats[id])}{percent && ' 个百分点'}　</span>)}</p>}
         {progress && payment && <p className="gongfa-upgrade-cost">
           消耗 <strong>{gongfaNumber(payment.qiSpent)}</strong> 灵气
           {canEvolve && <> · <strong>{gongfaNumber(canEvolve.contribution)}</strong> 贡献</>}
@@ -273,7 +273,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
         {pendingReview}
       </>}
     </ScrollModal>
-    <ScrollModal open={slot !== null} title={track === 'origin' ? '主修心法' : `配置第 ${(slot ?? 0) + 1} 槽`}
+    <ScrollModal scrollBody open={slot !== null} title={track === 'origin' ? '主修心法' : `配置第 ${(slot ?? 0) + 1} 槽`}
       focusTitle onClose={() => setSlot(null)}>
       <div className="gongfa-dialog">
         {slot !== null && roster.filter(skill => canEquipGongfa(player, skill.id, track)).map(skill => {

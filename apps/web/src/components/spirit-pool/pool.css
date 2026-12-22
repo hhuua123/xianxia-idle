@@ -1,0 +1,59 @@
+.sp-pool {
+  min-height:0; min-width:0; display:grid; grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);
+  grid-template-rows:minmax(0,1fr); overflow:hidden; border:1px solid #ac8a49; border-radius:8px;
+  background:var(--bg-card);
+}
+.sp-landscape { position:relative; isolation:isolate; overflow:hidden; color:#fff0ca; padding:clamp(16px,2vw,34px); text-shadow:0 2px 5px #122f2b; }
+.sp-landscape img,.sp-landscape::before { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 37%; z-index:-2; }
+.sp-landscape::before { content:""; z-index:-1; background:linear-gradient(115deg,#082f33a1,transparent 44%); }
+.sp-landscape p {
+  position:absolute; inset:auto 0 0; margin:0; padding:2.2rem 5% .9rem;
+  color:#fff7df; background:linear-gradient(transparent,#102f32ca 50%,#0d272bea);
+  font:500 clamp(.88rem,1.25vw,1.06rem)/1.6 var(--font-realm); text-wrap:pretty;
+}
+.sp-landscape span { letter-spacing:.22em; font-size:.8rem; }
+.sp-landscape h2 { font:700 clamp(24px,3vw,44px) var(--font-realm); letter-spacing:.12em; }
+.sp-ritual { display:flex; flex-direction:column; overflow:auto; padding:clamp(12px,2vw,28px); gap:clamp(7px,1.4vh,16px); text-align:center; background:radial-gradient(ellipse at top,#be9a4a20,transparent); }
+.sp-ritual>* { flex:none; }
+.sp-ritual header { display:flex; align-items:center; justify-content:center; gap:.6em; margin-top:auto; font:600 1.25rem var(--font-realm); }
+.sp-ritual b,.sp-detail strong { color:var(--accent-jade); }
+.sp-ritual p { line-height:1.8; text-align:left; font-family:var(--font-realm); }
+.sp-ritual small,.sp-footnote { opacity:.8; font-size:.85rem; }
+.sp-ritual .sp-provoke { color:var(--accent-cinnabar,#ae5935); align-self:center; margin-bottom:auto; }
+dialog.sp-modal { width:min(94vw,610px); }
+.sp-footer { text-align:center; flex:none; padding-top:.65rem; }
+.sp-footer .seal-button { min-width:55%; }
+.sp-confirm,.sp-detail,.sp-game { line-height:1.65; padding:.65rem .25rem; }
+.sp-game,.sp-footnote { text-align:center; }
+.sp-game .sp-shapes[data-count="3"] { align-content:center; }
+.sp-game h3,.sp-confirm h3,.sp-detail h3 { font:700 1.18rem/1.5 var(--font-realm); }
+.sp-game p { font-size:.88rem; }
+.sp-rounds { display:flex; gap:.4rem; margin-bottom:.75rem; }
+.sp-rounds span { flex:1; padding:.25rem 0; border-bottom:2px solid var(--border-subtle); white-space:nowrap; font-size:.9rem; }
+.sp-rounds span[data-active=true] { color:var(--accent-jade); border-color:currentColor; font-weight:700; }
+.sp-shapes { --art-h:clamp(54px,9vh,85px); --trace-h:54px; --gap:.6rem;
+  min-height:calc(2 * (var(--art-h) + var(--trace-h) + 14px) + var(--gap)); display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); margin:.85rem 0; }
+.sp-shapes[data-count="4"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.sp-shapes button { display:flex; align-items:center; flex-direction:column; min-width:0; border:1px solid #b99e65; background:#f8ecd0; color:#fff7d8; border-radius:7px; overflow:hidden; padding:0; }
+.sp-shapes button[aria-pressed=true] { box-shadow:0 0 0 3px var(--accent-jade); background:#c9f2df; }
+.sp-shapes button span { width:100%; background:linear-gradient(90deg,#163937c9,transparent 64%),url('/assets/spirit-pool/beast.webp') 50% 31%/cover; text-align:left; padding:5px; height:var(--art-h); text-shadow:0 1px 4px #000; font-size:.9rem; }
+.sp-shapes button svg { width:100%; height:var(--trace-h); max-width:132px; margin:6px auto; }
+.sp-detail { display:grid; grid-template-columns:76px 1fr; gap:1rem; align-items:center; }
+.sp-detail+.sp-detail { border-top:1px solid var(--border-subtle); }
+.sp-iris { width:100%; }
+.sp-detail small { font:500 .85rem var(--font-body); }
+.sp-detail p { font-size:.9rem; margin:.25rem 0; }
+.sp-detail strong { font-size:.95rem; }
+@media (max-width:760px) {
+  .commerce-workspace .sp-pool { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(155px,1fr) auto; overflow:auto; }
+  .sp-landscape p { padding:1.75rem .85rem .55rem; font-size:.85rem; }
+  .sp-ritual { gap:5px; padding:8px 14px; overflow:visible; }
+  .sp-ritual header { font-size:1rem; }
+  .sp-ritual p { line-height:1.4; font-size:.88rem; }
+  .sp-ritual small { font-size:.78rem; }
+  .sp-detail { grid-template-columns:52px 1fr; gap:.55rem; }
+  .sp-shapes { --art-h:60px; --trace-h:42px; --gap:7px; }
+  .sp-shapes button span { font-size:.78rem; }
+  .sp-game h3 { font-size:1rem; }
+  .sp-game p,.sp-rounds span { font-size:.8rem; }
+}

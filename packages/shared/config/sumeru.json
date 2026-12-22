@@ -12,9 +12,9 @@
       "realmId": "jindan",
       "description": "玄蛟翻涌，渡口灵脉震荡。",
       "durationMs": 45000,
-      "hp": 2700000,
+      "hp": 2920000,
       "roarIntervalMs": 5800,
-      "roarDamage": 3924,
+      "roarDamage": 4200,
       "cursorSpeed": 56,
       "goodWidth": 29,
       "perfectWidth": 12,
@@ -27,9 +27,9 @@
       "realmId": "yuanying",
       "description": "雷犼噬空，须弥封印将裂。",
       "durationMs": 45000,
-      "hp": 24800000,
+      "hp": 29200000,
       "roarIntervalMs": 5000,
-      "roarDamage": 29796,
+      "roarDamage": 34800,
       "cursorSpeed": 68,
       "goodWidth": 27,
       "perfectWidth": 11,
@@ -71,7 +71,7 @@
     "petSpeedCap": 90,
     "petSpeedMs": 5,
     "ownerSpiritWeight": 0.6,
-    "ownerSwordMultiplier": 1.8,
+    "ownerSwordMultiplier": 1.95,
     "petSwordWeight": 0.18
   },
   "strike": {
@@ -101,6 +101,10 @@
       "perfectWidth": 8
     },
     "missRoarFraction": 0.45
+  },
+  "v4": {
+    "jiao": { "hp": 2700000, "roarDamage": 3924 },
+    "hou": { "hp": 24800000, "roarDamage": 29796 }
   },
   "preV2": {
     "jiao": { "hp": 750000, "roarDamage": 920 },

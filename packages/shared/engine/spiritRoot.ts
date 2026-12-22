@@ -1,5 +1,6 @@
 import { PROGRESSION } from './progressionSupplies';
 import estateArray from '../config/estateArray.json';
+import {soulBonus,soulCapacity,soulCapacityNeeded,soulDiscount} from './soulEffects';
 import { QI_V2, jointArrayUpgradeCost, jointBalance, qiV2Array, qiV2MinArray } from './qiV2Config';
 import { releaseHistoricalQi } from './qiV2';
 import { getQiArrayLevel, getQiRealmCaps, minimumQiArrayLevel, QI_ECONOMY } from './qiConfig';
@@ -533,6 +534,7 @@ export interface SpiritRootUpgradePlan {
   readonly baseCost: number;
   /** 实际报价是否享受折扣 */
   readonly discountApplied: boolean;
+  readonly relicDiscount?: number;
   /** 折扣率（文案用，由配置派生） */
   readonly discountRate: number;
   /** 折扣生效的品阶名称（文案用，如「下品」） */
@@ -585,22 +587,23 @@ export function getSpiritRootUpgradePlan(
     const minimumStage = Math.min(...Object.values(state.spiritRoots.stages));
     const resonance = QI_ECONOMY.resonance.discountTiers.filter(row => row.allFiveAtLeast <= minimumStage).at(-1)?.discountBp ?? 0;
     const discountBp = Math.max(affinity, resonance);
-    const qiCost = !target ? 0 : v2 ? Math.ceil(baseCost * (10_000-discountBp)/10_000)
+    const relicDiscount=soulBonus(state,element)+soulBonus(state,'roots');
+    const qiCost = !target ? 0 : v2 ? soulDiscount(Math.ceil(baseCost * (10_000-discountBp)/10_000),relicDiscount)
       : Math.max(1,Math.floor((baseCost*(10_000-discountBp)+5_000)/10_000));
     const tested = v2?.rootTested ?? (state.spiritRoots.fateRemark !== '' || state.spiritRoots.affinity.length > 0 ||
       Object.values(state.spiritRoots.stages).some(value => value > 0));
     const insufficientReason = !target ? 'max_stage' : !tested ? 'untested' :
       target.stage > maxStage ? 'realm_cap' :
-      qiCost > getSpiritArrayLevel(state.spiritArrayLevel,state.qiEconomyRulesVersion).poolCapacity ? 'insufficient_capacity' :
+      qiCost > soulCapacity(state,getSpiritArrayLevel(state.spiritArrayLevel,state.qiEconomyRulesVersion).poolCapacity) ? 'insufficient_capacity' :
       state.spiritQi < qiCost ? 'insufficient_qi' : null;
     return {
       element, stage, maxStage, atMaxStage, nextStage: target?.stage ?? null,
       nextGradeId: target && String(Math.ceil(target.stage / 10)), nextGradeName: target?.grade ?? null,
-      baseCost, qiCost, discountApplied: discountBp > 0, discountRate: discountBp / 10_000, discountGradeName: '废品',
+      baseCost, qiCost, relicDiscount, discountApplied: discountBp > 0, discountRate: discountBp / 10_000, discountGradeName: '废品',
       discountSource: discountBp === 0 ? null : affinity >= resonance ? 'affinity' : 'resonance',
       upgradeable: insufficientReason === null, insufficientReason, displayGradeName: current.grade,
       gradePips: 10, gradePipsFilled: current.step, bonusBp: current.bonusBp, nextBonusBp: target?.bonusBp,
-      inherited: inheritedRoot(state, element), requiredArrayLevel: v2 ? qiV2MinArray(qiCost) : minimumQiArrayLevel(qiCost),
+      inherited: inheritedRoot(state, element), requiredArrayLevel: v2 ? qiV2MinArray(soulCapacityNeeded(state,qiCost)) : minimumQiArrayLevel(qiCost),
     };
   }
   const stage = state.spiritRoots.stages[element] ?? 0;
@@ -713,9 +716,10 @@ export type UpgradeSpiritArrayReason = 'max_level' | 'realm_cap' | 'world_cap' |
 export function getSpiritArrayUpgradePlan(state: PlayerState) {
   const level = state.spiritArrayLevel;
   const rules = state.qiEconomyRulesVersion;
-  const current = getSpiritArrayLevel(level, rules);
+  const withCapacity=(n:number)=>{const row=getSpiritArrayLevel(n,rules);return {...row,poolCapacity:soulCapacity(state,row.poolCapacity)}};
+  const current = withCapacity(level);
   const cost = state.qiV2?.balanceVersion === 2 ? estateArray[level-1] ?? null : jointBalance(state) ? jointArrayUpgradeCost(level) : current.upgradeCost;
-  const next = cost ? getSpiritArrayLevel(level + 1, rules) : null;
+  const next = cost ? withCapacity(level + 1) : null;
   const materials = cost ? materialCostPlan(state, cost) : [];
   const spiritStoneCost=cost?.spiritStone ?? 0;
   const spiritStoneShortage=Math.max(0,spiritStoneCost*RESOURCE_MICROS_PER_UNIT-state.resources.spiritStone);
@@ -767,7 +771,7 @@ export function upgradeSpiritArray(state: PlayerState): UpgradeSpiritArrayResult
       toLevel: next.spiritArrayLevel,
       cost: { ...cost },
       qiPerSecondAfter: nextConfig.qiPerSecond,
-      poolCapacityAfter: nextConfig.poolCapacity,
+      poolCapacityAfter: soulCapacity(next,nextConfig.poolCapacity),
     },
   };
 }

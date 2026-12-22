@@ -457,3 +457,10 @@
  body:has(.battle-modal[open]) .action-notice-stack { top:9%; transform:translateX(-50%); gap:2px; }
  body:has(.battle-modal[open]) .action-notice-stack .is-action-notice { font-size:12px; padding:2px 7px; }
 }
+
+/* 窄屏为全序入口留位，队列头像保留完整姓名的无障碍标签。 */
+@media (max-width: 400px) {
+  .xl-turnbar .xl-nextline { gap: 3px; }
+  .xl-nextline .xl-q { flex: 0 1 auto; min-width: 0; }
+  .xl-nextline .xl-q span:last-child { max-width: 100%; }
+}

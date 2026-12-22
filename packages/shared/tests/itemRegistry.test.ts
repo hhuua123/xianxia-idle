@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import {
-  ITEM_REGISTRY,
+  ITEM_REGISTRY, SOUL_BOOK, soulRelic,
   validateItemRegistry,
   ITEMS,
   FATE_GOODS,
@@ -21,6 +21,8 @@ it('每个实体只登记一次，祈仙阶售卖已有物品时复用同一个�
   puppetRules.resources.forEach((_, i) =>
     puppetRules.ages.forEach((_, tier) => ids.push(refinedItem(i, tier).id)),
   );
+  for (const volume of SOUL_BOOK.volumes)
+    for (const item of volume.items) ids.push(soulRelic(item.no).id);
   expect(ids.sort()).toEqual(ITEM_REGISTRY.map((i) => i.id).sort());
   expect(itemRegistration('map_token')).toMatchObject({
     no: 'W0201',

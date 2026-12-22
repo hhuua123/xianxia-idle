@@ -55,3 +55,8 @@
     padding:4px 2px max(16px, env(safe-area-inset-bottom));
   }
   .library-page-top{flex-wrap:wrap;gap:10px;padding-bottom:10px;}.library-page-top h1{font-size:22px;}.library-page-top h1 small{display:none;}.library-page-top>span{width:100%;font-size:12px;text-align:right;}.library-elder{gap:10px;}.library-elder>img{width:44px;height:44px;}.library-elder>div{display:block;flex:1;}.library-elder strong{font-size:18px;display:block;}.library-elder p{display:none;}.library-elder .seal-button{padding:8px 10px;}.library-layout{display:block;}.library-detail{display:none;}.library-catalogue-heading h2{font-size:23px;}.library-filters{gap:14px;}.library-cards{overflow:visible;gap:10px;}.library-book-card{flex-direction:column;align-items:center;text-align:center;min-height:164px;padding:10px 6px;}.library-book-card>img{width:72px;height:82px;}.library-book-card strong{font-size:16px;}.library-book-card small{font-size:11px;}.library-mobile-detail .library-book-main{height:150px;}}
+
+@media (min-width: 761px) {
+  .library-catalogue > .phone-pages { flex: 1; }
+  .library-catalogue .phone-sheet :is(.library-cards, .market-goods-grid) { overflow: visible; }
+}

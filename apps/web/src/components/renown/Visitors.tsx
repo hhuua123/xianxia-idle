@@ -1,6 +1,7 @@
+import { useDiscipleAction } from '../disciples/useDiscipleAction';
 import { useState } from 'react';
 import {
-  getEstate,
+  playerAvatarPath, DISCIPLE_RULES, getEstate,
   getItemConfig,
   guestLimit,
   waitingGuests,
@@ -63,6 +64,8 @@ export function GuestEntry({ p }: { p: PlayerState }) {
   );
 }
 function GuestRoom({ p, close }: { p: PlayerState; close: () => void }) {
+  const [otherGuests,showOthers]=useState(false);
+  const desk=useDiscipleAction(p), pupil=p.disciples?.units.find(u=>u.id===p.disciples?.visitor);
   const book = todayGuests(p);
   const [id, select] = useState<GuestId>(),
     [note, tell] = useState(''),
@@ -116,6 +119,13 @@ function GuestRoom({ p, close }: { p: PlayerState; close: () => void }) {
       className="renown-dialog rn-visits"
       onClose={close}
     >
+      {pupil&&!otherGuests&&<div className="dt-visit">
+        <img alt="" src={playerAvatarPath(pupil.avatar)}/>
+        <div><b>{pupil.title||pupil.name} · 叩见师尊</b><p>“弟子得了块灵玉，连同 {DISCIPLE_RULES.visitStones} 灵石，一并奉上。”</p></div>
+        <SealButton disabled={desk.busy||busy} onClick={async()=>{if(await desk.send({type:'visit',id:pupil.id}))tell(useGameStore.getState().player.disciples?.notice??'')}}>收下</SealButton>
+      </div>}
+      {pupil&&guestLimit(p)>0&&<SealButton variant="ink" onClick={()=>showOthers(!otherGuests)}>{otherGuests?'道徒拜帖':'其他来客'}</SealButton>}
+      {(!pupil||otherGuests)&&<>
       <div className="rn-banner rn-guest">
         {guest && entry ? (
           <>
@@ -125,7 +135,7 @@ function GuestRoom({ p, close }: { p: PlayerState; close: () => void }) {
               </small>
               <h3>{guest.name}</h3>
               <p>
-                今日拜帖 {book?.entries.length} 封　待回 {waitingGuests(p)} 封
+                今日拜帖 {(book?.entries.length??0)+(pupil?1:0)} 封　待回 {waitingGuests(p)} 封
               </p>
             </div>
             <img src={'/assets/npc/npc_' + guest.face + '.webp'} alt={guest.name} />
@@ -254,7 +264,8 @@ function GuestRoom({ p, close }: { p: PlayerState; close: () => void }) {
           )}
         </div>
       )}
-      <div role="status">{busy ? '正在回帖…' : note}</div>
+      </>}
+      <div role="status">{busy ? '正在回帖…' : desk.note||note}</div>
       <BattleReportModal
         report={report}
         title="洞府问剑"

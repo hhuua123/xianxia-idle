@@ -13,7 +13,7 @@ async function seed(page:Page,width:number){
  expect(g.validPlayerSaveState(p)).toBe(true);
  await page.setViewportSize({width,height:900});await enterWithPlayer(page, p);await page.evaluate(()=>document.fonts.ready);
 }
-async function bounds(page:Page,selector:string){return page.locator(selector).evaluate(el=>{const b=el.getBoundingClientRect();return{x:b.x,width:b.width};});}
+async function bounds(page:Page,selector:string){return page.locator(selector).evaluate(el=>{const b=el.getBoundingClientRect();return{x:b.x,y:b.y,width:b.width,height:b.height};});}
 async function contained(page:Page,label:string){
  const metrics=await page.locator('.lobby-subview').evaluate(el=>{const b=el.getBoundingClientRect();return{x:b.x,right:b.right,width:innerWidth,overflow:el.scrollWidth-el.clientWidth};});
  expect.soft(metrics.x,`${label}: left`).toBeGreaterThanOrEqual(0);expect.soft(metrics.right,`${label}: right`).toBeLessThanOrEqual(metrics.width+1);expect.soft(metrics.overflow,`${label}: shell overflow`).toBeLessThanOrEqual(1);
@@ -51,7 +51,7 @@ for(const width of [375,1280,1600]){
   for(const name of ['功法','洞府','地图','坊市','纳戒','内视','灵根','灵兽','图鉴']){
    await navigateTo(page,name);await contained(page,name);const frame=await bounds(page,'.lobby-subview');
    const panels:Record<string,string[]>={功法:['.gongfa-content'],洞府:['.cave-main'],地图:['.atlas-content'],坊市:['.commerce-work'],纳戒:['.inventory-ledger'],内视:['.ns-main'],灵根:['.re-main','.re-roots'],灵兽:['.pet-main','.pet-center','.pv-growth'],图鉴:['.bestiary-workspace','.bestiary-collection']};
-   const initial=new Map<string,{x:number;width:number}>();
+   const initial=new Map<string,{x:number;y:number;width:number;height:number}>();
    for(const selector of panels[name])if(await page.locator(selector).count())initial.set(selector,await bounds(page,selector));
    // Visit nested navigation before its parent so switching views cannot hide unvisited tabs.
    const groups=page.locator('.lobby-subview nav:has(button[aria-pressed],button[aria-selected]), .bestiary-filter-group, .re-scene');
@@ -81,7 +81,7 @@ for(const width of [375,1280,1600])test(`sect catalogues and workshops ${width}`
   await page.getByRole('navigation',{name:'宗门建筑'}).getByRole('button',{name:building,exact:true}).click();
   await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:action,exact:true}).click();
   await contained(page,building);const frame=await bounds(page,'.sect-library-page');
-  const tabs=page.locator('.sect-library-page nav:not(.phone-turns) button');const count=await tabs.count();
+  const tabs=page.locator('.sect-library-page nav button');const count=await tabs.count();
   for(let i=0;i<count;i++){if(await tabs.nth(i).isDisabled())continue;await tabs.nth(i).click();await contained(page,building);expect.soft(await bounds(page,'.sect-library-page'),building).toEqual(frame);}
   await page.screenshot({path:`/tmp/layout-${building}-${width}.png`});
   await page.getByRole('button',{name:'返回宗门',exact:true}).click();
@@ -89,8 +89,9 @@ for(const width of [375,1280,1600])test(`sect catalogues and workshops ${width}`
  for(const building of ['炼丹房','炼器房']){
   await page.getByRole('navigation',{name:'宗门建筑'}).getByRole('button',{name:building,exact:true}).click();await page.getByRole('button',{name:building==='炼丹房'?'开炉炼丹':`进入${building}`,exact:true}).click();
   const frame=await bounds(page,'.alch-layout');
-  const tabs=page.locator('.alch-page nav:not(.phone-turns) button:visible');
-  const labels=await tabs.allTextContents();
+  // 操作按钮会打开另一界面，先检查当前页签，再切换配方类型。
+  const tabs=page.locator('.alch-page nav button[aria-pressed]:visible');
+  const labels=(await tabs.allTextContents()).reverse();
   for(const label of labels){const button=tabs.filter({hasText:label}).first();await button.click();expect.soft(await bounds(page,'.alch-layout'),`${building}/${label}`).toEqual(frame);}
   expect.soft(await page.locator('.alch-page').evaluate(el=>el.scrollWidth-el.clientWidth),building).toBeLessThanOrEqual(1);
   await contained(page,building);await page.screenshot({path:`/tmp/layout-${building}-${width}.png`});await page.getByRole('button',{name:building==='炼丹房'?'返回丹堂':'返回宗门',exact:true}).click();

@@ -43,7 +43,11 @@ test('真实HTTP购丹缺回执→后台自动核对原请求，只扣费发货�
 test('旧开发存档取消炼丹资格，物品和已服丹记录保留',async({page})=>{
  let p=g.createInitialPlayerState();p.realm.realmId='foundation';p.lifespan.base=g.getRealmConfig('foundation').baseLifespan;p=g.joinSect(p,'qingyun').nextState;p.sect.rank=2;p.alchemy={...g.freshAlchemy(),rank:3,apprenticed:true,used:{alchemy_foundation_health:2}};delete p.alchemy.rulesVersion;p=g.addItem(p,'alchemy_foundation_pet',7).nextState;
  p.mapProgress.lessons=[...g.GUIDE_MODULES];
- await enterWithPlayer(page, p);await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'开炉炼丹',exact:true}).click();await expect(page.getByRole('button',{name:'尚未拜师',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'引火开炉',exact:true})).toBeDisabled();
+ await enterWithPlayer(page, p);await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();
+ // 无丹师资格的存档只开放拜师指引，不应进入开炉页。
+ await expect(page.getByRole('button',{name:/^请教/})).toBeVisible();
+ await expect(page.getByRole('button',{name:'开炉炼丹',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'引火开炉',exact:true})).toHaveCount(0);
  const saved=await storePlayer(page);expect(saved.alchemy).toMatchObject({rulesVersion:2,rank:0,apprenticed:false,learnedRecipes:[],used:{alchemy_foundation_health:2}});expect(g.countUnlockedItem(saved,'alchemy_foundation_pet')).toBe(7);
 });
 

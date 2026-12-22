@@ -77,7 +77,7 @@ describe('本命法宝 · 独立事件与固定战斗种子', () => {
     ).toString();
     p.cultivationV3!.ledger.openingMicro = p.realm.cultivationMicro;
     p.resources.spiritStone = g.unitsToMicros(10000);
-    for (const id of g.ART.raw) p = g.addItem(p, id, 6).nextState;
+    for (const id of g.ART.raw) p = g.addItem(p, id, 55).nextState;
     const crafted = g.executeArtifact(p, 1, { type: 'craft', form: 0, prefix: 0, middle: 0 }, seed, 1);
     expect(crafted.ok).toBe(true);
     const unawakened = g.executeArtifact(crafted.nextState, 2, { type: 'equip', id: 1 }, seed, 1).nextState;
@@ -91,7 +91,7 @@ describe('本命法宝 · 独立事件与固定战斗种子', () => {
       trained = g.executeArtifact(
         trained,
         i + 1,
-        { type: 'strength', id: 1, raw: g.selectArtifactMaterials(trained, i <= 5 ? 1 : 2) },
+        { type: 'strength', id: 1, raw: g.artifactStrengthMaterials(trained.artifacts.list[0]) },
         seed,
         1,
       ).nextState;

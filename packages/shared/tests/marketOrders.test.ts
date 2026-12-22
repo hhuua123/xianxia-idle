@@ -37,7 +37,6 @@ describe('坊市整单结算', () => {
       expect(g.buyCommerceItem(p, 'gate', good.itemId, n).nextState).toBe(p);
       expect(g.buySectShopItem(p, 'qingyun', 'commerce_qi_helm', n).nextState).toBe(p);
       expect(g.buyCityItem(p, 'plain_helm', undefined, n).nextState).toBe(p);
-      expect(g.buyTianchuanFairItem(p, 'refined_herb', undefined, n).nextState).toBe(p);
     }
   });
   it('商盟杂货与宗门按实际单价结算', () => {
@@ -66,16 +65,5 @@ describe('坊市整单结算', () => {
     expect(r.nextState.sect.contribution).toBe(0);
     expect(r.nextState.resources.spiritStone).toBe(p.resources.spiritStone);
     expect(g.countUnlockedItem(r.nextState, itemId)).toBe(3);
-  });
-  it('易宝会以份计限购，按整份入袋', () => {
-    const p = buyer();
-    p.age = 33;
-    const item = g.CYCLE_CONFIG.fairItems.find((x) => x.itemId === 'refined_herb')!;
-    const r = g.buyTianchuanFairItem(p, item.itemId, undefined, 3);
-    expect(r.ok).toBe(true);
-    expect(r.nextState.fairPurchases.counts[item.itemId]).toBe(3);
-    expect(g.countUnlockedItem(r.nextState, item.itemId)).toBe(3 * item.quantity);
-    expect(p.resources.spiritStone - r.nextState.resources.spiritStone).toBe(g.unitsToMicros(item.price * 3));
-    expect(g.buyTianchuanFairItem(r.nextState, item.itemId, undefined, 3).nextState).toBe(r.nextState);
   });
 });

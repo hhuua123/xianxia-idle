@@ -87,6 +87,40 @@ for (const width of [375, 1280]) {
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       }
     });
+    test('蜃天幻瞳的关注估价、一口价和实际扣款一致', async ({page}, info) => {
+      const p=player();
+      p.realm.realmId='jindan';
+      p.lifespan.base=g.getRealmConfig('jindan').baseLifespan;
+      p.spiritEyes=g.spiritPoolState(p);
+      p.spiritEyes.levels.auction=4;
+      await enterWithPlayer(page,p);
+      await navigateTo(page,'坊市');
+      const click=(name:string)=>page.getByRole('button',{name,exact:true}).click({timeout:6000});
+      await click('拍卖会');
+      await click('查看今日拍单');
+      const row=page.locator('.auc-lot').first();
+      await expect(row).toBeVisible();
+      const before=await settledPlayer(page);
+      const l=before.estate!.auction!.lots[0];
+      const buy=Math.floor(l.step*15*.8), label=buy.toLocaleString('zh-CN');
+      await expect(row).toContainText('一口价'+label);
+      await row.getByRole('button',{name:/^关注/}).click();
+      await expect(page.locator('.auc')).toContainText('关注估价 '+label);
+      await click('入席 · 第 1 件');
+      await expect(page.locator('.auc-bar .auc-mirage')).toContainText('蜃天幻瞳 −20%');
+      await expect(page.locator('.auc-pay')).toContainText('举牌 '+Math.floor(l.step*12*.8).toLocaleString('zh-CN'));
+      await expect(page.locator('.auc-pay s')).toHaveText((l.step*15).toLocaleString('zh-CN'));
+      await expect(page.locator('.auc-pay bdi')).toHaveText(label);
+      await expect(page.locator('.auc-gold')).toBeInViewport({ratio:1});
+      await page.screenshot({path:info.outputPath('mirage.png')});
+      await click('一口价拍得 '+label);
+      await click('确认拍得');
+      await expect(page.locator('.auc-pay h3')).toContainText('落槌成交 · '+label);
+      const after=await settledPlayer(page);
+      expect(after.estate!.auction!.lots[0].paid).toBe(buy);
+      expect(before.resources.spiritStone-after.resources.spiritStone).toBe(g.unitsToMicros(buy));
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    });
     test('让拍一次只结算一件，直接展示下一件，最后返回拍单', async ({ page }, info) => {
       const p = player();
       await enterWithPlayer(page, p);

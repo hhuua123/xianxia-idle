@@ -12,9 +12,7 @@ const {
   addItem,
   getRealmConfig,
   unitsToMicros,
-  CYCLE_CONFIG,
   TRIAL_CONFIG,
-  getWorldCycleStatus,
 } = shared;
 const main = (p: Page) =>
   p.getByRole('navigation', { name: '主导航' }).filter({ visible: true });
@@ -75,7 +73,7 @@ async function capture(p: Page, width: number, name: string) {
   }
 }
 for (const width of [375, 1280]) {
-  test(`易宝限购刷新、天象提示与调试轮换 ${width}px`, async ({ page }) => {
+  test(`天象轮换与大门令符 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await seed(page);
     await page.goto('/');
@@ -83,29 +81,13 @@ for (const width of [375, 1280]) {
     if (width >= 1024) {
       await button(page, '查看天地天象').click();
       await expect(page.getByRole('dialog', { name: '天地有时' })).toContainText(
-        '天川易宝会',
+        '丹火吉日',
       );
       await button(page, '关闭').click();
     } else await expect(page.getByRole('button', { name: '查看天地天象', exact: true }).filter({ visible: true })).toHaveCount(0);
-    const openFair = async () => {
-      await nav(page, '坊市');
-      if (width === 375) {
-        const pager = page.getByRole('navigation', {name:'商盟事务翻页'});
-        await pager.getByRole('button', {name:/下一页/}).click();
-      }
-    };
-    await openFair();
-    const good = CYCLE_CONFIG.fairItems[0],
-      name = shared.getItemConfig(shared.getGongfaSource(good.itemId)!.bookBySect.qingyun)!.name;
-    await button(page, `易宝购入${name}`).click();
-    await expect(button(page, `易宝购入${name}`)).toBeDisabled();
-    const before = await saved(page);
-    await page.reload();
-    await openFair();
-    expect((await saved(page)).fairPurchases).toEqual(before.fairPurchases);
-    await expect(button(page, `易宝购入${name}`)).toBeDisabled();
-    await capture(page, width, 'fair');
-    // TODO(cloud-only): 原「快速跳至下一天象周期」后的易宝会断言依赖已删除的本地调试器，需服务端测试时钟后再恢复。
+    await nav(page, '坊市');
+    await expect(button(page,'购买地图扫荡令')).toBeVisible();
+    await expect(page.getByText(/易宝会|候会囤货/)).toHaveCount(0);
   });
   // 新版：禁地与问鼎改为独立试炼页（选层后「挑战守关」）；问鼎俸禄已取消；
 

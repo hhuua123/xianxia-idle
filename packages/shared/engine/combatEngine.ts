@@ -144,6 +144,7 @@ export function createDummyCombatUnit(dummy: Pick<TrainingDummy, 'name' | 'stats
   };
 }
 export interface CombatOptions {
+  cloudDevour?: boolean;
   mifaGuard?:'pine'|'lotus';
   recordCastDetails?: boolean;
   /** Projection, tower and inner demon encounters remain PvE. */
@@ -545,9 +546,18 @@ export function runTeamBattle(
   sanitize();
   for (const [pet, owner] of petOwner) bonds.set(owner, new PetBondEffects(owner, pet));
   log(player.id, '入阵', '神识凝定，演武开始。', 'start');
-  for (const u of units) gongfa?.start(u);
-  artifacts?.opening();
   let rounds = 0;
+  if (options.cloudDevour) {
+    // 真灵先手，整队同时倒下，跳过护盾、免死、反伤和离场触发。
+    ctx.turn = rounds = 1;
+    turnOrders.push([enemy.id]);
+    for (const u of allies) u.health = u.shield = 0;
+    for (const u of allies) log(enemy.id, '吞天噬界', '云海倒卷，' + u.name + ' 气血归零。',
+      'damage', undefined, 'primary', undefined, u.id);
+  } else {
+    for (const u of units) gongfa?.start(u);
+    artifacts?.opening();
+  }
   while (living(allies).length && living(enemies).length && rounds < (options.mifaGuard?MIFA.guard.rounds:rule.maxRounds)) {
     ctx.turn = ++rounds;
     monsters?.roundStart(ctx.turn);

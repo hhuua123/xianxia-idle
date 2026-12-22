@@ -35,7 +35,6 @@ function make(r,s,l,sect='qingyun',tier='normal'){
     const n=Math.ceil(x.forms[0].maxLevel*(rich?1:low?.25:.6));
     p.skills.learned[x.id]={level:n,manualTier:x.manualTier};
     p.sect.manuals[x.id]={sectId:sect,level:n,cultivationMicro:0};
-    if(n===x.forms[0].maxLevel)p.daoCodex.push(x.id+':'+x.manualTier);
   }
   const cap=g.getSkillCapacity(p);
   const pick=(c,n)=>skills.filter(x=>x.category===c).slice(-n).reverse().map(x=>x.id);

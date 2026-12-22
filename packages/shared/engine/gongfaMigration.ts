@@ -1,7 +1,6 @@
 import migration from '../config/gongfa/legacy-migration.json';
 import type { PlayerState, SectId } from '../types/player';
 import { SECT_IDS } from '../types/player';
-import { CRAFTING_CONFIG } from './craftingConfig';
 import { deepFreeze } from './configValidate';
 import {
   GONGFA_RULES, SKILL_SYSTEM_VERSION, getGongfa, getGongfaLevel, meetsGongfaRealm,
@@ -80,18 +79,15 @@ export function hasLegacyGongfaEntitlement(state: PlayerState, skillId: string) 
 const integer = (n: unknown): n is number =>
   typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
 const record = (value: unknown) => !!value && typeof value === 'object' && !Array.isArray(value);
-const receipt = (migration: NonNullable<PlayerState['gongfaMigration']>, id: string) =>
-  `${migration.id}:${migration.sourceSnapshotHash}:${id}`;
 
 export function validGongfaMigrationState(state: PlayerState) {
   const packet = state.gongfaMigration;
-  const grants = state.legacyCodexGrants;
   const allowance = state.legacyBookAllowance;
-  if (!integer(state.migrationStudyQiCredit) || !grants || !record(grants) || !allowance || !record(allowance))
+  if (!integer(state.migrationStudyQiCredit) || !allowance || !record(allowance))
     return false;
   const oldBooks = state.inventory.filter((item) => isLegacyGongfaBook(item.itemId));
   if (packet === undefined)
-    return state.migrationStudyQiCredit === 0 && !Object.keys(grants).length &&
+    return state.migrationStudyQiCredit === 0 &&
       !Object.keys(allowance).length && !oldBooks.length;
   if (!record(packet) || packet.id !== GONGFA_MIGRATION_ID || typeof packet.sourceSnapshotHash !== 'string' ||
       !/^(?:[a-f0-9]{64}|local:[a-f0-9]{8})$/.test(packet.sourceSnapshotHash) ||
@@ -109,15 +105,6 @@ export function validGongfaMigrationState(state: PlayerState) {
     return Object.hasOwn(packet.investments, id) && row && !row.directTargetSkillId &&
       (bound === null ? state.sect.currentSectId === null : SECT_IDS.includes(bound));
   })) return false;
-  const bonus = CRAFTING_CONFIG.codexBonusPerSkill;
-  if (!Object.entries(grants).every(([id, grant]) => {
-    const cfg = getLegacySkillConfig(id);
-    return cfg && packet.investments[id] === migration.legacyInvestmentByLevel[8] &&
-      grant && grant.legacySectId === (cfg.sectId ?? null) &&
-      (!cfg.sectId || cfg.sectId === state.sect.currentSectId) &&
-      grant.health === bonus.health && grant.attack === bonus.attack && grant.spirit === bonus.spirit &&
-      grant.sourceReceipt === receipt(packet, id);
-  })) return false;
   return oldBooks.length === Object.keys(allowance).length && oldBooks.every((item) => {
     const entry = allowance[item.instanceId];
     return entry?.itemId === item.itemId && entry.quantity === item.quantity;
@@ -130,7 +117,7 @@ export function validLegacyGongfaSnapshot(state: PlayerState) {
   try {
     return state.skillSystemVersion === undefined && state.gongfaMigration === undefined &&
       state.migrationStudyQiCredit === undefined && state.legacyBookAllowance === undefined &&
-      state.legacyCodexGrants === undefined && validSectState(state.sect) &&
+      validSectState(state.sect) &&
       validLegacyLoadoutState(state) && integer(state.spiritQi) &&
       state.spiritQi <= getSpiritArrayLevel(state.spiritArrayLevel).poolCapacity &&
       validSavedResources(state.resources) &&
@@ -154,17 +141,17 @@ export function migrateLegacyGongfa(state: PlayerState, sourceSnapshotHash: stri
     legacyOriginLevel: state.skills.originSkillId ? state.skills.learned[state.skills.originSkillId].level : 0,
     legacyOriginSkillId: state.skills.originSkillId,
   };
+  Reflect.deleteProperty(next, 'daoCodex');
+  Reflect.deleteProperty(next, 'legacyCodexGrants');
   next.skillSystemVersion = SKILL_SYSTEM_VERSION;
   next.migrationStudyQiCredit = 0;
   next.gongfaMigration = packet;
-  next.legacyCodexGrants = {};
   next.legacyBookAllowance = Object.fromEntries(
     state.inventory.filter((item) => isLegacyGongfaBook(item.itemId))
       .map(({ itemId, instanceId, quantity }) => [instanceId, { itemId, quantity }]),
   );
   next.skills = { learned: {}, originSkillId: null, activeSkillIds: [], passiveSkillIds: [] };
   next.sect.manuals = {};
-  next.daoCodex = [];
   const mappings = new Map<string, string>();
   for (const [id, { level }] of Object.entries(state.skills.learned)) {
     const row = legacyBySkill.get(id)!;
@@ -176,14 +163,6 @@ export function migrateLegacyGongfa(state: PlayerState, sourceSnapshotHash: stri
       mappings.set(id, target);
       grantGongfa(next, target, true);
     } else packet.pendingBySkill[id] = null;
-    if (state.daoCodex.includes(id)) {
-      const bonus = CRAFTING_CONFIG.codexBonusPerSkill;
-      next.legacyCodexGrants[id] = {
-        legacySectId: getLegacySkillConfig(id)!.sectId ?? null,
-        health: bonus.health!, attack: bonus.attack!, spirit: bonus.spirit!,
-        sourceReceipt: receipt(packet, id),
-      };
-    }
   }
   for (const id of GONGFA_STARTERS.alwaysEnsureLearnedLevel1) grantGongfa(next, id);
   if (sect)

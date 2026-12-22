@@ -15,7 +15,9 @@ export function collect(dist, origin) {
     readFileSync(join(dist, name), 'utf8')).join('\n');
   const localScripts = process.env.VITE_LOCAL_SCRIPTS === '1';
   const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]);
-  const remoteRefs = refs.filter(url => !(localScripts && /^\/assets\/[\w-]+\.js$/.test(url)));
+  // PWA 清单和安装图标始终由入口站点提供，音乐 Worker 跟随游戏脚本发布。
+  const remoteRefs = refs.filter(url => url !== '/manifest.webmanifest' && url !== '/game-512.png' &&
+    !(localScripts && /^\/assets\/[\w-]+\.js$/.test(url)));
   if (!remoteRefs.length || !remoteRefs.every(url => url.startsWith(origin + '/assets/')))
     throw Error('入口引用与目标域名不一致，请先构建游戏 Web');
   const files = new Map();
@@ -28,7 +30,8 @@ export function collect(dist, origin) {
       if (!Object.hasOwn(types, ext)) continue;
       if (localScripts && ext === 'js') continue;
       const chunk = ext === 'js' || ext === 'css';
-      if (chunk && (!root || !/^(game|client|materials|\w+Preview)-[\w-]{8}\.(js|css)$/.test(entry.name)))
+      if (chunk && (!root || !/^(game|client|materials|\w+Preview)-[\w-]{8}\.(js|css)$/.test(entry.name) &&
+        !/^musicWorker-[\w-]{8}\.js$/.test(entry.name)))
         throw Error('未识别构建文件 ' + file);
       const bytes = readFileSync(file);
       const digest = sha(bytes);

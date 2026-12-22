@@ -20,11 +20,11 @@ import {
 } from '../index';
 
 /**
- * E2 数值基线。参考玩家：秘境推荐境界的本期第 10 层，穿齐同品六件入门装备，其余为初始状态。
+ * E2 数值基线。参考玩家：秘境推荐境界的本期第 10 层，练气和筑基穿齐同品六件入门装备，金丹起换当境商盟六件 +6，其余为初始状态。
  * 这是指定配装夹具的战斗步数测量；不代表刚解锁角色、真实资源路线或所有玩家的下限。
  */
 const GRADE = { qi: 1, foundation: 2, jindan: 3, yuanying: 4 } as const;
-function reference(cfg: SecretRealmConfig) {
+function reference(cfg: SecretRealmConfig, trained = true) {
   const s = createInitialPlayerState();
   s.realm.realmId = cfg.requiredRealm;
   s.realm.periodIndex = cfg.requiredPeriod;
@@ -35,9 +35,10 @@ function reference(cfg: SecretRealmConfig) {
     if (r.order < cfg.order) s.mapProgress.realms[r.id] = { exploration: 30, bossDefeated: true, claimedMilestones: [] };
   let p = applyDailyStaminaReset(s, 100);
   const grade = GRADE[cfg.requiredRealm as keyof typeof GRADE];
-  for (const slot of ['weapon', 'armor', 'helm', 'ring', 'boots', 'necklace']) {
-    p = addItem(p, `starter_${grade}_${slot}`).nextState;
+  for (const slot of ['weapon', 'armor', 'helm', 'ring', 'boots', 'necklace'] as const) {
+    p = addItem(p, trained && grade >= 3 ? `commerce_${cfg.requiredRealm}_${slot}` : `starter_${grade}_${slot}`).nextState;
     p = equipGear(p, p.inventory.at(-1)!.instanceId).nextState;
+    if (trained && grade >= 3) p.equipmentSlots[slot]!.enhanceLevel = 6;
   }
   return p;
 }
@@ -54,6 +55,14 @@ function dropValue(cfg: SecretRealmConfig, rule: Pick<ExpeditionPathRule, 'rolls
 }
 
 describe('E2 路口收益', () => {
+  it('金丹到元婴的基础灵石、首领和伏击奖励随地图递增', () => {
+    const maps = SECRET_REALMS.filter(r => ['jindan','yuanying'].includes(r.requiredRealm));
+    expect(maps.map(r => [r.drops.spiritStoneMin, r.drops.spiritStoneMax,
+      r.bossReward.spiritStones, r.ambushBonus.spiritStones])).toEqual([
+      [180,300,2100,490], [225,375,2600,600], [270,450,3150,720],
+      [315,525,3800,840], [375,625,4600,1000],
+    ]);
+  });
   const neutral = { rolls: 1, stoneBp: 10000, gearBp: 10000, itemBp: {} };
   it.each(SECRET_REALMS)('$name：妖兽巢≈原战斗掉落，灵草坡约九成（较弱敌人），险地两倍', (cfg) => {
     const base = dropValue(cfg, neutral), P = MAP_CONFIG.expedition.paths;
@@ -66,18 +75,27 @@ describe('E2 路口收益', () => {
 });
 
 describe('E2 段末关卡与整段开荒', () => {
-  it.each(SECRET_REALMS)('$name：参考玩家满状态下精英与守关胜率均不低于九成', (cfg) => {
-    const p = reference(cfg);
-    for (const exploration of [9, 19, 29]) {
-      let wins = 0;
-      for (let k = 0; k < 20; k++) {
-        const s = structuredClone(p) as PlayerState;
-        s.mapProgress.realms[cfg.id].exploration = exploration;
-        const r = exploreSecretRealm(s, cfg.id, { keyLow: k + 1, keyHigh: 9 });
-        if (r.detail!.battles[0].report.winner === 'player') wins++;
-      }
-      expect(wins, `${cfg.name} 第 ${exploration + 1} 步`).toBeGreaterThanOrEqual(18);
+  function winsAt(cfg: SecretRealmConfig, exploration: number, trained: boolean) {
+    const p = reference(cfg, trained);
+    let wins = 0;
+    for (let k = 0; k < 20; k++) {
+      const s = structuredClone(p) as PlayerState;
+      s.mapProgress.realms[cfg.id].exploration = exploration;
+      const r = exploreSecretRealm(s, cfg.id, { keyLow: k + 1, keyHigh: 9 });
+      if (r.detail!.battles[0].report.winner === 'player') wins++;
     }
+    return wins;
+  }
+  it.each(SECRET_REALMS)('$name：参考玩家满状态下精英与守关胜率均不低于九成', (cfg) => {
+    for (const exploration of [9, 19, 29]) {
+      expect(winsAt(cfg, exploration, true), `${cfg.name} 第 ${exploration + 1} 步`).toBeGreaterThanOrEqual(18);
+    }
+  });
+  it('金丹地图仅穿未强化入门装不能稳定击败所有守关首领', () => {
+    const maps = SECRET_REALMS.filter(cfg => cfg.requiredRealm === 'jindan');
+    const wins = maps.map(cfg => winsAt(cfg, 29, false));
+    expect(wins.length).toBe(3);
+    expect(Math.max(...wins)).toBeLessThan(18);
   });
 
   /** 战斗步数压力夹具（每步补精力/清日限/伤势），不作为真实逐日经济或自然耗时证据。

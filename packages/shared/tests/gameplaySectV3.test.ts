@@ -74,7 +74,8 @@ describe('炼器制作与晋级',()=>{
    const core=recipe.materials.find(m=>m.itemId.startsWith('yaodan_'))!,bone=recipe.materials.find(m=>m.itemId.startsWith('yaogu_'))!;
    expect(core.itemId).toBe(`yaodan_${recipe.rank+1}`);expect(core.quantity).toBe(recipe.rank*(['armor','ring'].includes(recipe.slot)?2:1));
    p=g.addItem(p,bone.itemId,bone.quantity).nextState;
-   const intent:g.ForgingIntent={type:'craft',recipeId:recipe.id};
+   if(recipe.rank===3)p=g.addItem(p,'soul_sand_mo_4',30).nextState;
+   const intent:g.ForgingIntent={type:'craft',recipeId:recipe.id,...(recipe.rank===3&&{sand:g.sandPlan(p).counts})};
    const missing=forge(p,intent);expect(missing.reason).toBe('forging_material_missing');expect(missing.nextState).toBe(p);
    p=g.addItem(p,core.itemId,core.quantity).nextState;p.inventory.at(-1)!.locked=true;
    const locked=forge(p,intent);expect(locked.reason).toBe('forging_material_missing');expect(locked.nextState).toBe(p);

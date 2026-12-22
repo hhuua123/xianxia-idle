@@ -44,7 +44,7 @@ async function swipe(area: Locator, down = false) {
 for (const [building, action, cards] of [
   ['宗门坊市','购买物资','.market-goods-grid'],
   ['藏书阁','学习功法','.library-cards'],
-]) test(building+'触屏翻页可见最后一项，无须上滑',async({page})=>{
+]) test(building+'触屏滑动目录可见最后一项，外框固定',async({page})=>{
   await seed(page);
   await navigateTo(page,'宗门');
   for (const name of [building,'与其交流',action]) await page.getByRole('button',{name,exact:true}).click();
@@ -52,15 +52,18 @@ for (const [building, action, cards] of [
   const root = page.locator('.sect-library-page');
   await expect(list).toBeVisible();
   const last = list.locator(':scope > *').last();
-  const turns = page.getByRole('navigation', { name: '目录翻页' });
-  const next = turns.getByRole('button', { name: /下一页/ });
-  for (let i=0; i<15 && !(await last.isVisible()); i++) {
-    await expect(next).toBeEnabled();
-    await next.tap();
-  }
+  const sheet = list.locator('..');
+  const frame = await root.boundingBox();
+  const overflow = await sheet.evaluate(el => el.scrollHeight - el.clientHeight);
+  if (building === '宗门坊市') expect(overflow).toBeGreaterThan(0);
+  await swipe(sheet);
+  if (overflow > 0) await expect.poll(() => sheet.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+  else await expectFixed(sheet);
+  await last.scrollIntoViewIfNeeded();
+  expect(await root.boundingBox()).toEqual(frame);
   await expect(last).toBeInViewport({ratio:1});
   await expectFixed(root);
-  await expectFixed(list.locator('..'));
+  await expectFixed(sheet.locator('..'));
 });
 
 test('青石林行程笺同屏操作，触摸不带动地图',async({page})=>{
@@ -74,7 +77,7 @@ test('青石林行程笺同屏操作，触摸不带动地图',async({page})=>{
   await swipe(card);
   await swipe(card,true);
   await expectFixed(root);
-  await expectFixed(card.locator('..'));
+  await expectFixed(card.locator('../..'));
   await page.getByRole('dialog', { name: /青石林/ }).getByRole('button', {name:'关闭'}).tap();
   await expect(page.getByLabel('选择地图地点')).toBeInViewport({ratio:1});
 });

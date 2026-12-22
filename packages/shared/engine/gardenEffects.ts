@@ -1,3 +1,4 @@
+import {soulBonus} from './soulEffects';
 import type { PlayerState } from '../types/player';
 import { baths, blends, trees, treeLevel, GARDEN, HOUR, type Tree, type Bath } from '../config/garden';
 import type { CombatStatId } from '../types/combat';
@@ -20,7 +21,7 @@ export function gardenMifaRate(p: PlayerState) {
   const g = p.estate?.garden;
   return (
     100 +
-    treeBonus(p, 'wisdom') +
+    soulBonus(p,'mifa') + treeBonus(p, 'wisdom') +
     (g?.tea ? blends.tea.bonus : g?.incense?.id === 'thought' ? blends.thought.bonus : 0)
   );
 }
@@ -44,8 +45,21 @@ export function gardenWorkshopMs(p: PlayerState, ms: number) {
   g.craftCarry = total % 4;
   return ms + Math.floor(total / 4);
 }
-export function gardenWorkshopRemaining(p: PlayerState, work: number) {
+export function gardenWorkshopRemaining(p: PlayerState, work: number,kind:"forge"|"dan"="forge") {
+  const rate=soulBonus(p,kind);
   const g = p.estate?.garden;
+  if(rate){
+    const active=g?.incense?.id==='craft'?g.incense.left+(g.auto?(g.stock.craft??0)*blends.craft.hours*HOUR:0):0;
+    const carry=p.estate?.soul?.carry[kind==='dan'?0:1]??0;
+    let lo=0,hi=work;
+    while(lo<hi){
+      const ms=Math.floor((lo+hi)/2);
+      const extra=active?Math.floor((Math.min(active,ms)+(g?.craftCarry??0))/4):0;
+      if(ms+extra+Math.floor((ms*rate+carry)/100)>=work)hi=ms;
+      else lo=ms+1;
+    }
+    return lo;
+  }
   if (g?.incense?.id !== 'craft') return work;
   const active = g.incense.left + (g.auto ? (g.stock.craft ?? 0) * blends.craft.hours * HOUR : 0);
   return Math.max(

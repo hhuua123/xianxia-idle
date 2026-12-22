@@ -107,7 +107,7 @@ for (const width of [375, 1280]) {
     expect((await saved(page)).equipmentSlots).toEqual(before.equipmentSlots);
     expect((await saved(page)).artifacts).toEqual(before.artifacts);
   });
-  test(`未迁入旧档：旧伙伴喂丹与出战、满重道藏、锁定装备保留 ${width}px`, async ({ page }) => {
+  test(`未迁入旧档：旧伙伴喂丹与出战、功法满重、锁定装备保留 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await seed(page, true);
     await page.goto('/');
@@ -123,20 +123,16 @@ for (const width of [375, 1280]) {
     await btn(page, `出战${beast.name}`).click();
     await expect.poll(async () => (await saved(page)).companions.activeIds).toEqual(['white_beast']);
 
-    // 功法满重点亮道藏：引元养真经 2 → 3 重（白阶满重）。
+    // 功法升至满重：引元养真经 2 → 3 重（白阶满重）。
     await navigateTo(page, '功法');
     await page.getByRole('button', { name: /引元养真经/ }).first().click();
     const skill=page.getByRole('dialog',{name:'引元养真经'});
     const upgrade=skill.getByRole('button',{name:'升级',exact:true});
-    if(width===375 && !await upgrade.isVisible())await skill.getByRole('button',{name:/下一页/}).click();
     await upgrade.click();
-    await expect.poll(async () => (await saved(page)).daoCodex).toContain('gf_common_origin:white');
+    await expect.poll(async () => (await saved(page)).skills.learned.gf_common_origin.level).toBe(3);
     await page.keyboard.press('Escape');
     await navigateTo(page, '内视');
-    await page.getByRole('navigation', { name: '内视分页' }).getByRole('button', { name: '道藏' }).click();
-    await expect(page.getByText('已点亮 1 部', { exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    await page.screenshot({ path: `/private/tmp/xianxia-t31-codex-${width}.png`, fullPage: true });
     // 演武木人桩只推演玩家本人（不带助战单位），旧「助战战报」断言移除。
 
     await navigateTo(page, '纳戒');
@@ -150,6 +146,6 @@ for (const width of [375, 1280]) {
     await page.reload();
     await nav(page, '内视');
     expect((await saved(page)).companions).toEqual(before.companions);
-    expect((await saved(page)).daoCodex).toEqual(before.daoCodex);
+    expect((await saved(page)).skills).toEqual(before.skills);
   });
 }

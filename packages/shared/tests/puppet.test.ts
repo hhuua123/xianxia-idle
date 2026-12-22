@@ -454,3 +454,19 @@ it('全灵根按低阶优先，分段和整段推进相同，派遣与单灵根�
   expect(q.spiritQi).toBe(r.spiritQi);
   for(const {id} of g.SPIRIT_ELEMENTS)expect(q.spiritRoots.stages[id]).toBeGreaterThan(p.spiritRoots.stages[id]);
 });
+
+it('大比沿用报名时的灵兽与出战傀儡，擂台折算不修改本体，驻守者不出战',()=>{
+  const p=fixture(true);
+  p.pets!.activePetId=p.pets!.owned[0].petId;
+  const ready=assign(p,{kind:'battle'});
+  const original=g.createPlayerTeam(ready)[1];
+  const entered=g.enterSectTournament(ready,'sect','foundation',seed);
+  expect(entered.ok).toBe(true);
+  expect(g.validPlayerSaveState(entered.nextState)).toBe(true);
+  const record=entered.nextState.sect.tournaments!.sect!;
+  expect(record.playerUnit.activePet).toBeDefined();
+  expect(record.playerPuppets![0].health).toBe(Math.round(original.health*g.TOURNAMENT_PUPPET_BP/10000));
+  expect(g.createPlayerTeam(entered.nextState)[1]).toEqual(original);
+  const stationed=assign(ready,{kind:'refine'});
+  expect(g.enterSectTournament(stationed,'sect','foundation',seed).nextState.sect.tournaments!.sect!.playerPuppets).toBeUndefined();
+});

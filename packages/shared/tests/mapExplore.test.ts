@@ -19,6 +19,7 @@ import {
   migrateMapProgress,
   resolveSecretEncounter,
   claimMilestoneChest,
+  FORGING, mapSandItems, getSweepBonus, PROGRESSION, countUnlockedItem, autoRunSecretRealm,
   sweepSecretRealm,
   moveMudRoom,
   getDailyWanderer,
@@ -300,6 +301,64 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
     expect(getExpeditionPaths(failed.nextState, 'qingshilin')).toHaveLength(3);
     expect(sweepSecretRealm(s, 'qingshilin', 1, seed).reason).toBe('sweep_not_unlocked');
   });
+  it.each(SECRET_REALMS)('$name 每十次按副本品阶加发，五十次固定材料覆盖同阶全部单件配方', cfg => {
+    const p = addItem(ready(), 'map_token', 44).nextState;
+    p.realm.periodIndex = 3;
+    p.mapProgress.currentMapNodeId = cfg.id;
+    for (const r of Object.values(p.mapProgress.realms)) {
+      r.exploration = MAP_CONFIG.explorationMax;
+      r.bossDefeated = true;
+    }
+    const bonus = getSweepBonus(cfg);
+    expect(bonus).toHaveLength(2);
+    const total = PROGRESSION.mapSweepDailyLimit;
+    const batches = total / PROGRESSION.sweepBonusInterval;
+    expect(batches).toBe(5);
+    const recipes = FORGING.recipes.filter(r => r.realmId === cfg.requiredRealm);
+    expect(recipes).toHaveLength(cfg.requiredRealm === 'qi' ? 0 : 6);
+    for (const recipe of recipes) {
+      const materials = recipe.materials.filter(m => !m.itemId.startsWith('forge_'));
+      expect(materials).toHaveLength(2);
+      for (const m of materials) {
+        const amount = bonus.find(item => item.itemId === m.itemId)!.quantity;
+        expect(amount * batches).toBeGreaterThanOrEqual(m.quantity);
+      }
+    }
+    deepFreeze(p);
+    const batch = sweepSecretRealm(p, cfg.id, total, seed, true);
+    expect(batch.ok, batch.reason).toBe(true);
+    expect(countUnlockedItem(batch.nextState, 'map_token')).toBe(0);
+    const sand=mapSandItems(cfg.id,cfg.requiredRealm).reduce((n,{itemId})=>n+countUnlockedItem(batch.nextState,itemId),0);
+    expect(sand).toBeGreaterThanOrEqual(4*total);
+    expect(sand).toBeLessThanOrEqual(8*total);
+    for (const m of bonus)
+      expect(countUnlockedItem(batch.nextState, m.itemId)).toBeGreaterThanOrEqual(m.quantity * batches);
+    let split = p;
+    for (const n of [9, 1, 17, 23]) split = sweepSecretRealm(split, cfg.id, n, seed, true).nextState;
+    expect(split).toEqual(batch.nextState);
+  });
+
+  it('同种子只在整十次额外发放，自动历练与扫荡共用计数，跨日重置', () => {
+    const p = ready();
+    p.mapProgress.realms.qingshilin = { exploration: 30, bossDefeated: true, claimedMilestones: [] };
+    const near = clonePlayerState(p);
+    near.mapProgress.dailySweepsByRealm = { qingshilin: 9 };
+    const bonus = getSweepBonus(SECRET_REALMS[0]);
+    for (const run of [
+      (s: PlayerState) => sweepSecretRealm(s, 'qingshilin', 1, seed),
+      (s: PlayerState) => autoRunSecretRealm(s, 'qingshilin', seed),
+    ]) {
+      const normal = run(p), tenth = run(near);
+      expect(tenth.ok).toBe(true);
+      expect(tenth.detail?.reward.spiritStones).toBe(normal.detail?.reward.spiritStones);
+      for (const m of bonus) {
+        const before = countUnlockedItem(normal.nextState, m.itemId);
+        expect(countUnlockedItem(tenth.nextState, m.itemId)).toBe(before + m.quantity);
+        expect(countUnlockedItem(run(applyDailyStaminaReset(near,101)).nextState, m.itemId)).toBe(before);
+      }
+    }
+  });
+
   it('扫荡聚合与相同种子逐次扫荡状态一致，每轮消耗一点精力，不足或次数异常时整批拒绝', () => {
     const s = ready();
     s.mapProgress.realms.qingshilin = {
@@ -329,7 +388,7 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
       expect(sweepSecretRealm(s, 'qingshilin', n, seed).nextState).toBe(s);
   });
   it('背包满/灵石溢出时不消耗精力、进度、nonce、奇遇或宝箱资格', () => {
-    const s = addItem(ready(), 'gift_sword', 37).nextState;
+    const s = addItem(ready(), 'gift_sword', 47).nextState;
     s.mapProgress.realms.qingshilin.exploration = 10;
     expect(claimMilestoneChest(s, 'qingshilin', 10).nextState).toBe(s);
     const probe = ready();
@@ -430,7 +489,7 @@ describe('叛门截杀与商盟', () => {
     expect(getDailyWanderer(next)?.id).not.toBe(w.id);
     next.mapProgress.currentRoomId = getDailyWanderer(next)!.roomId;
     expect(claimWandererGift(next).ok).toBe(true);
-    const full = addItem(s, 'gift_sword', 38-s.inventory.length).nextState;
+    const full = addItem(s, 'gift_sword', 48-s.inventory.length).nextState;
     expect(buyWandererTrade(full).nextState).toBe(full);
   });
 });
@@ -567,13 +626,13 @@ describe('秘境每日次数', () => {
       bossDefeated: true,
       claimedMilestones: [10],
     };
-    state.mapProgress.dailySweepsByRealm={qingshilin:28};
+    state.mapProgress.dailySweepsByRealm={qingshilin:48};
     state.mapProgress.visitedRealmIds = ['qingshilin'];
     state.stamina.reserve = state.stamina.reserveMax;
     deepFreeze(state);
 
     const explored = sweepSecretRealm(state, 'qingshilin', 1, seed);
-    expect(explored.nextState.mapProgress.dailySweepsByRealm).toEqual({ qingshilin: 29 });
+    expect(explored.nextState.mapProgress.dailySweepsByRealm).toEqual({ qingshilin: 49 });
     const before = explored.nextState;
     expect(sweepSecretRealm(before, 'qingshilin', 2, seed)).toMatchObject({
       ok: false,
@@ -581,7 +640,7 @@ describe('秘境每日次数', () => {
       nextState: before,
     });
     const swept = sweepSecretRealm(before, 'qingshilin', 1, seed).nextState;
-    expect(swept.mapProgress.dailySweepsByRealm).toEqual({ qingshilin: 30 });
+    expect(swept.mapProgress.dailySweepsByRealm).toEqual({ qingshilin: 50 });
     expect(swept.stamina.current).toBe(158);
     expect(explore(swept, 'qingshilin', seed)).toMatchObject({
       ok: false,

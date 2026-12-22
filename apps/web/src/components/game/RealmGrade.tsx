@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { sumeruTicket, getItemConfig, GONGFA_RULES, REALMS, getRealmGrade, getRealmGradeById, type RealmGrade, type ManualTier } from '@xianxia/shared';
+import { unboundPetSpecies, sumeruTicket, getItemConfig, GONGFA_RULES, REALMS, getRealmGrade, getRealmGradeById, type RealmGrade, type ManualTier } from '@xianxia/shared';
 
 export function ManualTierBadge({ tier }: { tier: ManualTier }) {
   const rule = GONGFA_RULES.tiers[tier];
@@ -53,6 +53,7 @@ export function ItemName({ itemId, children }: { itemId: string; children?: Reac
 }
 
 export function ItemGrade({ itemId }: { itemId: string }) {
+  if (unboundPetSpecies(itemId)) return <span className="grade-badge" style={{color:'var(--accent-jade)',borderColor:'currentColor'}}>绿品</span>;
   const ticket=sumeruTicket(itemId);
   if(ticket)return <span className="grade-badge" style={{color:ticket.color,borderColor:ticket.color}}>{ticket.grade}</span>;
   const item = getItemConfig(itemId);

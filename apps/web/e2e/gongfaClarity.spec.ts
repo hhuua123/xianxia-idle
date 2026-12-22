@@ -32,6 +32,8 @@ for (const width of [375, 1280]) {
         );
       }),
     ).toBe(true);
+    await page.getByRole('button', {name:'打坐人物 · 进入内视'}).click();
+    await expect(page.getByRole('navigation', {name:'内视分页'})).toBeVisible();
     await navigateTo(page, '功法');
     const click = (name: string) =>
       page.getByRole('button', { name, exact: true }).click({ timeout: 5500 });
@@ -56,6 +58,7 @@ for (const width of [375, 1280]) {
         .click();
       const dialog = page.getByRole('dialog', { name: g.getGongfa(skill)!.name, exact: true });
       await expect(dialog.locator('.gf-summary')).toBeVisible();
+      await expect(dialog.locator('.gf-summary dd').first()).not.toHaveText(/\d\.\d/);
       await expect(dialog.locator('.gf-summary li').first()).toBeInViewport();
       await expect(
         dialog.getByRole('button', { name: /选择该槽|设为主修|装配|卸下|替换第/ }),

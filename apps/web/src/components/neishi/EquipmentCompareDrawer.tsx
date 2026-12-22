@@ -1,9 +1,8 @@
 import { GameButton } from '../game/GameButton';
-import { usePhoneList } from '../phone/PhonePages';
 import { ActionNotice, useActionNotice } from '../game/ActionNotice';
 import { AttributeNumber } from '../game/AttributeNumber';
-import { AttributeBonuses } from '../game/EquipmentAttributes';
-import { useState, type KeyboardEvent } from 'react';
+import { AttributeBonuses, SoulRatio } from '../game/EquipmentAttributes';
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { getEquipmentStatContribution, getGearConfig, getItemConfig, SKILL_CONFIG, unequipGear, type EquipmentSlot, type PlayerState } from '@xianxia/shared';
 import { previewInventoryEquip, qualityName, slotName } from '../../lib/inventoryPresentation';
 import { settledLocalAction, useGameStore } from '../../stores/gameStore';
@@ -25,12 +24,17 @@ export function EquipmentCompareDrawer({ player, slot, initialId, close, onEnhan
 }) {
   const visitBag = useGameStore((s) => s.visitGearBag);
   const skill = useGameStore((s) => s.skillAction);
+  const candidates = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const list = candidates.current;
+    const selected = list?.querySelector<HTMLElement>('[aria-pressed=true]');
+    if (list && selected) list.scrollTop = selected.getBoundingClientRect().top - list.getBoundingClientRect().top;
+  }, [initialId]);
   const [id, setId] = useState(initialId ?? null);
   const [signature, setSignature] = useState(() => quote(player, initialId ?? null, slot)?.signature ?? '');
   const [notice, setNotice] = useActionNotice(initialId && !quote(player, initialId, slot) ? '原选装备已不在纳戒，请重新选择。' : '');
   const equipped = player.equipmentSlots[slot];
   const options = player.inventory.filter((item) => getGearConfig(item.itemId)?.slot === slot);
-  const candidates = usePhoneList(options, 2, '候选装备', options.findIndex(entry => entry.instanceId === initialId));
   const current = quote(player, id, slot);
   const stale = !!id && current?.signature !== signature;
   const unequip = equipped && unequipGear(player, slot);
@@ -69,8 +73,8 @@ export function EquipmentCompareDrawer({ player, slot, initialId, close, onEnhan
         <header><h3>候选装备 · {options.length}</h3>
           <GameButton skin="link" fit className="ns-link" type="button" aria-label="前往纳戒查看本部位 ›" onClick={() => visitBag(slot,id)}>纳戒 ›</GameButton>
         </header>
-        <div className="ns-candidate-scroll" onKeyDown={arrow}>
-          {candidates.visible.map((entry) => {
+        <div ref={candidates} className="ns-candidate-scroll" onKeyDown={arrow}>
+          {options.map((entry) => {
             return <GameButton skin="custom" type="button" key={entry.instanceId} data-candidate={entry.instanceId}
               aria-label={`比较${getItemConfig(entry.itemId)!.name} #${entry.instanceId}`} aria-pressed={id === entry.instanceId}
               onClick={() => select(entry.instanceId)}>
@@ -80,7 +84,6 @@ export function EquipmentCompareDrawer({ player, slot, initialId, close, onEnhan
           })}
           {!options.length && <p>纳戒中暂无同部位装备。</p>}
         </div>
-        {candidates.controls}
       </section>
       <section className="ns-compare-result">
         <div className="ns-compare-scroll">
@@ -89,7 +92,8 @@ export function EquipmentCompareDrawer({ player, slot, initialId, close, onEnhan
               <small>{i ? '候选' : '已穿戴'}</small>
               {item ? <>
                 <GearName entry={item} />
-                <AttributeBonuses bonuses={getEquipmentStatContribution(item.itemId,item.enhanceLevel,item.forgedRolls).total}/>
+                {item.soulMix&&<SoulRatio mix={item.soulMix}/>}
+                <AttributeBonuses bonuses={getEquipmentStatContribution(item.itemId,item.enhanceLevel,item.forgedRolls, item.soulMix).total}/>
               </> : <p>{i ? '请选择装备' : '尚未穿戴'}</p>}
             </div>)}
           </div>

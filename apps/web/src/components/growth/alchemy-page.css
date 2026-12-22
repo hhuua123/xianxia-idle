@@ -149,3 +149,15 @@
   .alch-prescription:has(.alch-dew) .alch-craft-controls>p b {font-size:14px}
   .alch-prescription:has(.alch-dew) .alch-batch-label {font-size:13px}
 }
+
+@media (min-width: 761px) {
+  .alch-folio .phone-sheet .alch-recipe-list { height: auto; max-height: none; overflow: visible; gap: 5px; }
+  .alch-folio .alch-recipe-list .workshop-recipe-row > button:first-child { min-height: 54px; padding-block: 3px; }
+  .alch-folio .workshop-recipe-row button img { width: 42px; height: 42px; }
+  .alch-folio .workshop-recipe-row small { margin-top: 1px; }
+  .forge-page .phone-sheet .forge-folio-scroll { overflow: visible; }
+  .forge-page .forge-folio-scroll .alch-materials > div { min-height: 50px; }
+  .forge-page .forge-folio-scroll .alch-materials img { width: 34px; height: 34px; }
+  .forge-page .forge-folio-scroll .alch-craft-controls { padding-top: 5px; }
+  .forge-page .forge-folio-scroll .forge-refine { margin-top: 6px; }
+}

@@ -9,13 +9,17 @@
  *   因此玩家对局战报无需存档，回放时用 {@link replayTournamentPlayerBattle} 重算即可。
  *
  * 权威种子的随机序号按用途分段（`用途 × 2^16 + 序号`），互不重叠：
- *   1 参赛名单抽取 · 2 签位洗牌 · 3 NPC 对局判定 · 4/5 玩家对局战斗种子低/高半
+ *   1 参赛名单抽取 · 2 签位洗牌 · 3 NPC 对局判定 · 4/5 玩家对局战斗种子低/高半 · 6–8 随从组合、物种和傀儡
  */
 import { z } from 'zod';
 import tournamentFile from '../config/sectTournament.json';
 import { COMBAT_STAT_IDS, type BattleResult, type CombatUnit } from '../types/combat';
 import { SECT_IDS, type RealmId, type SectId } from '../types/player';
-import { runBattle } from './combatEngine';
+import { runTeamBattle } from './combatEngine';
+import { TOURNAMENT_SUPPORT as support } from '../config/tournamentSupport';
+import { puppetRules } from '../config/puppet';
+import { PET_SPECIES } from '../types/pet';
+import { petForm } from './petConfig';
 import { deepFreeze, expectNonNegativeInt, expectPositiveInt, expectRecord, expectString, isRecord, makeFail, type Fail } from './configValidate';
 import { createRosterNpcCombatUnit, getCombatPower, getRosterNpcCombatProfile } from './npcCombat';
 import { getRosterNpc, getSectTrackPool, type RosterRealmId } from './npcRoster';
@@ -28,7 +32,8 @@ export type TournamentTrack = (typeof TOURNAMENT_TRACKS)[number] & RosterRealmId
 export const TOURNAMENT_PLAYER = 'player';
 export const TOURNAMENT_RECORD_VERSION = 1;
 // 旧名册的战报仅展示已结算的成绩，避免按新对手重放出不同胜负。
-export const TOURNAMENT_COMBAT_VERSION = 2;
+export const TOURNAMENT_COMBAT_VERSION = 4;
+export const TOURNAMENT_PUPPET_BP = support.playerPuppetBp;
 
 export interface TournamentRewardBand {
   readonly id: string;
@@ -168,6 +173,7 @@ export interface TournamentRecord {
   readonly entrants: readonly string[];
   /** 开赛快照，用于回放玩家对局 */
   readonly playerUnit: CombatUnit;
+  readonly playerPuppets?: readonly CombatUnit[];
   /** 开赛战力（玩家按快照计算），与 entrants 同序 */
   readonly powers: readonly number[];
   /**
@@ -230,7 +236,7 @@ export function getTournamentMatches(record: Pick<TournamentRecord, 'entrants' |
 
 // ---------- 随机 ----------
 
-const LANE = { entrants: 1, draw: 2, judge: 3, battleLow: 4, battleHigh: 5 } as const;
+const LANE = { entrants: 1, draw: 2, judge: 3, battleLow: 4, battleHigh: 5, support: 6, species: 7, seat: 8 } as const;
 type Seed = readonly [number, number];
 const roll = (seed: Seed, lane: number, index: number) => keyedUniform(seed[0], seed[1], lane * 2 ** 16 + index);
 
@@ -305,10 +311,18 @@ export function getQuickJudgeWinRate(powerA: number, powerB: number, cfg = SECT_
   return 1 / (1 + (powerB / powerA) ** cfg.judgeExponent);
 }
 
-/** 战斗结果是否判玩家胜：胜负已分按胜方；回合用尽按剩余气血比例，持平判负（挑战者须击败对手）。 */
+/** 战斗结果是否判玩家胜：胜负已分按胜方；回合用尽按全队剩余气血比例，持平判负（挑战者须击败对手）。 */
 function playerWon(result: BattleResult): boolean {
   if (result.winnerSide) return result.winnerSide === 'ally';
   const last = result.logs.at(-1);
+  if (last?.units && result.roster) {
+    const remaining = (side:'ally'|'enemy') => {
+      const ids = new Set(result.roster!.filter(unit=>unit.side===side).map(unit=>unit.id));
+      const team = last.units!.filter(unit=>ids.has(unit.id));
+      return team.reduce((sum,unit)=>sum+unit.health,0) / team.reduce((sum,unit)=>sum+unit.maxHealth,0);
+    };
+    return remaining('ally')>remaining('enemy');
+  }
   if (!last?.player || !last.enemy) return false;
   return last.player.health / last.player.maxHealth > last.enemy.health / last.enemy.maxHealth;
 }
@@ -323,27 +337,86 @@ function tournamentStats(stats: CombatUnit['stats'], {scope, track}: Pick<Tourna
   return {...stats, health: stats.health * factor, attack: stats.attack * factor};
 }
 
+type TournamentBattle = Pick<TournamentRecord, 'seed' | 'entrants' | 'playerUnit' | 'playerPuppets' | 'scope' | 'track'>;
+
+// 每局每个签位单独抽取，结算、看台、战报复用，同一弟子下轮可以换阵。
+export function tournamentSupport(record: Pick<TournamentRecord,'seed'|'track'|'scope'>, index:number, slot:number) {
+  const key = index * 256 + slot;
+  const pick = roll(record.seed,LANE.support,key) * 10000;
+  const singleKind = support.singleKindBp[record.scope];
+  const both = pick >= 2*singleKind;
+  const tier = support.tiers[record.track];
+  const species = PET_SPECIES[Math.floor(roll(record.seed,LANE.species,key)*PET_SPECIES.length)];
+  const seat = puppetRules.seats[Math.floor(roll(record.seed,LANE.seat,key)*puppetRules.seats.length)];
+  const pet = both || pick < singleKind ? {speciesId:species, name:petForm(species,tier).formName} : null;
+  const puppet = both || !pet ? {name:'营造傀儡·'+seat.name, portrait:'/assets/puppet/grade-'+tier+'.svg'} : null;
+  return {pet, puppet, tier, share:both?support.double:support.single};
+}
+
+function scaled(stats:CombatUnit['stats'],bp:number) {
+  return {...stats, health:Math.max(1,Math.round(stats.health*bp/10000)), attack:stats.attack*bp/10000};
+}
+
+function opponentTeam(record:TournamentBattle, index:number, slot:number, cfg:SectTournamentConfig) {
+  const leader=createRosterNpcCombatUnit(record.entrants[slot], OPPONENT_UNIT_ID);
+  if(!leader) throw new Error('[tournament] 对手不在名册中');
+  const base=tournamentStats(leader.stats,record,cfg);
+  const {pet,puppet,tier,share}=tournamentSupport(record,index,slot);
+  leader.stats=scaled(base,share.leader);
+  leader.health=leader.stats.health;
+  if(pet){
+    leader.petSystemVersion=2;
+    leader.activePet={...pet,petId:slot+1,bloodStage:tier,stats:scaled(base,share.each)};
+  }
+  const team=[leader];
+  if(puppet){
+    const stats=scaled(base,share.each);
+    team.push({...puppet,id:'enemy-artisan',kind:'puppet',stats,health:stats.health,spirit:stats.spirit,
+      skills:[],shield:0,buffs:[],skillCursor:0});
+  }
+  return team;
+}
+
+// 名册战力仍用于同轮排名。快速判定用本场主将和随从的合计攻血，不重复计算抗性、速度。
+export function tournamentMatchPower(record: TournamentBattle, index:number, slot:number, cfg=SECT_TOURNAMENT_CONFIG) {
+  if (record.entrants[slot]===TOURNAMENT_PLAYER) {
+    const stats={...record.playerUnit.stats};
+    for (const ally of [record.playerUnit.activePet,...(record.playerPuppets??[])]) {
+      if (ally) {stats.health+=ally.stats.health; stats.attack+=ally.stats.attack;}
+    }
+    return getCombatPower(stats);
+  }
+  return npcMatchPower(record,index,slot,cfg);
+}
+function npcMatchPower(record:Pick<TournamentBattle,'entrants'|'scope'|'track'|'seed'>,index:number,slot:number,cfg=SECT_TOURNAMENT_CONFIG){
+  const {share,pet,puppet}=tournamentSupport(record,index,slot);
+  const base=tournamentStats(getRosterNpcCombatProfile(record.entrants[slot])!.stats,record,cfg);
+  const leader=scaled(base,share.leader), helper=scaled(base,share.each);
+  const count=pet&&puppet?2:1;
+  return getCombatPower({...leader,health:leader.health+helper.health*count,attack:leader.attack+helper.attack*count});
+}
+
 /** 重算玩家某场对局的完整战报（结算与回放同一入口，结果逐帧一致）。 */
 export function replayTournamentPlayerBattle(
-  record: Pick<TournamentRecord, 'seed' | 'entrants' | 'playerUnit' | 'scope' | 'track'>,
+  record: TournamentBattle,
   match: Pick<TournamentMatch, 'index' | 'slots'>,
   cfg = SECT_TOURNAMENT_CONFIG,
 ): BattleResult {
   const opponentSlot = record.entrants[match.slots[0]] === TOURNAMENT_PLAYER ? match.slots[1] : match.slots[0];
   if (record.entrants[match.slots[0]] !== TOURNAMENT_PLAYER && record.entrants[match.slots[1]] !== TOURNAMENT_PLAYER)
     throw new Error('[tournament] 该场不是玩家对局');
-  const opponent = createRosterNpcCombatUnit(record.entrants[opponentSlot], OPPONENT_UNIT_ID);
-  if (!opponent) throw new Error('[tournament] 对手不在名册中');
-  opponent.stats = tournamentStats(opponent.stats, record, cfg);
-  opponent.health = opponent.stats.health;
   const player: CombatUnit = { ...record.playerUnit, id: PLAYER_UNIT_ID };
-  return runBattle(player, opponent, getTournamentBattleSeed(record.seed, match.index));
+  return runTeamBattle({
+    allies:[player,...(record.playerPuppets??[])],
+    enemies:opponentTeam(record,match.index,opponentSlot,cfg),
+  },getTournamentBattleSeed(record.seed,match.index));
 }
 
 // ---------- 整场结算 ----------
 
 export interface TournamentRunInput extends TournamentEntryInput {
   readonly playerUnit: CombatUnit;
+  readonly playerPuppets?: readonly CombatUnit[];
 }
 
 /** 纯函数：报名即整场结算，返回可直接写入存档的记录。 */
@@ -351,10 +424,15 @@ export function runSectTournament(input: TournamentRunInput, cfg = SECT_TOURNAME
   if (!isValidRngKeyPart(input.seed[0]) || !isValidRngKeyPart(input.seed[1])) throw new Error('[tournament] invalid seed');
   if (!Number.isInteger(input.dayKey) || input.dayKey < 0) throw new Error('[tournament] invalid dayKey');
   const entrants = shuffle(selectTournamentEntrants(input, cfg), input.seed, LANE.draw);
+  // 报名时保存擂台实际属性，回放和读档不再重复折算。
+  const playerPuppets = input.playerPuppets?.map(unit => {
+    const stats=scaled(unit.stats,TOURNAMENT_PUPPET_BP);
+    return {...unit,stats,health:stats.health};
+  });
   const playerPower = getCombatPower(input.playerUnit.stats);
   const powers = entrants.map((id) => (id === TOURNAMENT_PLAYER ? playerPower : getCombatPower(tournamentStats(getRosterNpcCombatProfile(id)!.stats, input, cfg))));
   const size = entrants.length;
-  const base = { scope: input.scope, track: input.track, seed: input.seed, entrants, playerUnit: input.playerUnit };
+  const base = { scope: input.scope, track: input.track, seed: input.seed, entrants, playerUnit: input.playerUnit, playerPuppets };
 
   const decide = (index: number, a: number, b: number): number => {
     if (entrants[a] === TOURNAMENT_PLAYER || entrants[b] === TOURNAMENT_PLAYER) {
@@ -362,26 +440,10 @@ export function runSectTournament(input: TournamentRunInput, cfg = SECT_TOURNAME
       const playerSlot = entrants[a] === TOURNAMENT_PLAYER ? a : b;
       return won ? playerSlot : playerSlot === a ? b : a;
     }
-    return roll(input.seed, LANE.judge, index) < getQuickJudgeWinRate(powers[a], powers[b], cfg) ? a : b;
+    return roll(input.seed, LANE.judge, index) < getQuickJudgeWinRate(tournamentMatchPower(base,index,a,cfg), tournamentMatchPower(base,index,b,cfg), cfg) ? a : b;
   };
 
-  const winners: number[] = [];
-  let alive = entrants.map((_, slot) => slot);
-  const semifinalLosers: number[] = [];
-  while (alive.length > 1) {
-    const next: number[] = [];
-    for (let m = 0; m < alive.length / 2; m++) {
-      const [a, b] = [alive[2 * m], alive[2 * m + 1]];
-      const winner = decide(winners.length, a, b);
-      winners.push(winner);
-      if (alive.length === 4) semifinalLosers.push(winner === a ? b : a);
-      next.push(winner);
-    }
-    alive = next;
-  }
-  winners.push(decide(size - 1, semifinalLosers[0], semifinalLosers[1]));
-
-  const ranking = rankTournament({ entrants, winners, powers });
+  const { winners,ranking } = resolveBracket(entrants,powers,decide);
   const playerRank = ranking.indexOf(entrants.indexOf(TOURNAMENT_PLAYER)) + 1;
   return deepFreeze({
     version: TOURNAMENT_RECORD_VERSION,
@@ -393,6 +455,7 @@ export function runSectTournament(input: TournamentRunInput, cfg = SECT_TOURNAME
     seed: [input.seed[0], input.seed[1]] as const,
     entrants,
     playerUnit: structuredCloneUnit(input.playerUnit),
+    ...(playerPuppets?.length ? {playerPuppets:playerPuppets.map(structuredCloneUnit)} : {}),
     powers,
     winners,
     ranking,
@@ -447,19 +510,19 @@ export interface TournamentUpset {
 
 /** 某一轮的爆冷（只看 NPC 之间、低战力者胜且差距达到阈值），按差距从大到小，最多 N 条。 */
 export function getTournamentUpsets(
-  record: Pick<TournamentRecord, 'entrants' | 'winners' | 'powers'>,
+  record: TournamentRecord,
   round: number,
   cfg = SECT_TOURNAMENT_CONFIG,
 ): TournamentUpset[] {
   return getTournamentMatches(record)
     .filter((m) => m.round === round &&
       record.entrants[m.winner] !== TOURNAMENT_PLAYER && record.entrants[m.loser] !== TOURNAMENT_PLAYER)
-    .map((match) => ({
-      match,
-      gapBp: record.powers[match.winner] > 0
-        ? Math.round((record.powers[match.loser] / record.powers[match.winner] - 1) * 10000)
-        : 0,
-    }))
+    .map((match) => {
+      const power = (slot:number) => record.combatVersion===TOURNAMENT_COMBAT_VERSION
+        ? tournamentMatchPower(record,match.index,slot,cfg) : record.powers[slot];
+      const winner = power(match.winner);
+      return {match, gapBp:winner>0 ? Math.round((power(match.loser)/winner-1)*10000) : 0};
+    })
     .filter((u) => u.gapBp >= cfg.upsetGapBp && u.gapBp > 0)
     .sort((a, b) => b.gapBp - a.gapBp || a.match.index - b.match.index)
     .slice(0, cfg.upsetLimitPerRound);
@@ -494,6 +557,10 @@ export function parseTournamentRecord(raw: unknown, cfg = SECT_TOURNAMENT_CONFIG
   if (!entrants.every((id) => id === TOURNAMENT_PLAYER ||
     (typeof id === 'string' && getRosterNpc(id)?.realm.realmId === track))) return undefined;
   if (!isCombatUnitSnapshot(playerUnit)) return undefined;
+  const {playerPuppets}=raw;
+  if(playerPuppets!==undefined && (!Array.isArray(playerPuppets)||playerPuppets.length>puppetRules.seats.length||
+    !playerPuppets.every(u=>isCombatUnitSnapshot(u)&&u.kind==='puppet'&&!u.activePet&&!u.petBond&&/^artisan(-[2-4])?$/.test(u.id))||
+    new Set(playerPuppets.map(u=>u.id)).size!==playerPuppets.length)) return undefined;
   if (!Array.isArray(powers) || powers.length !== size || !powers.every((p) => typeof p === 'number' && Number.isFinite(p) && p >= 0)) return undefined;
   if (!Array.isArray(winners) || winners.length !== size || !winners.every((w) => isIntIn(w, 0, size - 1))) return undefined;
   if (!Array.isArray(ranking) || ranking.length !== size) return undefined;
@@ -518,6 +585,7 @@ export function parseTournamentRecord(raw: unknown, cfg = SECT_TOURNAMENT_CONFIG
     seed: [seed[0], seed[1]] as const,
     entrants: [...shape.entrants],
     playerUnit: structuredCloneUnit(playerUnit),
+    ...(playerPuppets?.length ? {playerPuppets:playerPuppets.map(structuredCloneUnit)} : {}),
     powers: [...shape.powers],
     winners: [...shape.winners],
     ranking: [...expected],
@@ -546,4 +614,74 @@ export function dropInvalidSectTournaments<T extends { sect: { tournaments?: unk
     }))
     : {};
   return { ...state, sect: { ...state.sect, tournaments: kept } };
+}
+
+function resolveBracket(
+  entrants: readonly string[],
+  powers: readonly number[],
+  decide: (i: number, a: number, b: number) => number,
+) {
+  const size = entrants.length;
+  const winners: number[] = [];
+  let alive = entrants.map((_, slot) => slot);
+  const semifinalLosers: number[] = [];
+  while (alive.length > 1) {
+    const next: number[] = [];
+    for (let m = 0; m < alive.length / 2; m++) {
+      const [a, b] = [alive[2 * m], alive[2 * m + 1]];
+      const winner = decide(winners.length, a, b);
+      winners.push(winner);
+      if (alive.length === 4) semifinalLosers.push(winner === a ? b : a);
+      next.push(winner);
+    }
+    alive = next;
+  }
+  winners.push(decide(size - 1, semifinalLosers[0], semifinalLosers[1]));
+
+  const ranking = rankTournament({ entrants, winners, powers });
+  return { winners, ranking };
+}
+
+/** 同组共用签表，跳过播放，沿用门内、川国 NPC 随从与季军赛规则。 */
+export function discipleBracket(
+  scope: TournamentScope,
+  track: 'qi' | 'foundation',
+  sectId: SectId,
+  seed: Seed,
+  team: readonly number[],
+  home: readonly string[],
+) {
+  const size = getTournamentSize(scope, track)!;
+  const pool = (scope === 'sect' ? [sectId] : SECT_IDS.filter((id) => id !== sectId)).flatMap((id) =>
+    getSectTrackPool(id, track).map((n) => n.id),
+  );
+  const seats =
+    scope === 'sect' ? [] : home.slice(0, SECT_TOURNAMENT_CONFIG.scopes.chuanguo.homeSeats! - team.length);
+  const entrants = shuffle(
+    [
+      ...team.map((_, i) => '@' + i),
+      ...seats,
+      ...sample(pool, size - team.length - seats.length, seed, LANE.entrants),
+    ],
+    seed,
+    LANE.draw,
+  );
+  const record = { scope, track, seed, entrants };
+  const powers = entrants.map((id) =>
+    id.startsWith('@')
+      ? team[Number(id.slice(1))]
+      : getCombatPower(tournamentStats(getRosterNpcCombatProfile(id)!.stats, record, SECT_TOURNAMENT_CONFIG)),
+  );
+  const power = (i: number, s: number) =>
+    entrants[s].startsWith('@') ? powers[s] : npcMatchPower(record, i, s);
+  const { ranking } = resolveBracket(entrants, powers, (i, a, b) =>
+    roll(seed, LANE.judge, i) < getQuickJudgeWinRate(power(i, a), power(i, b)) ? a : b,
+  );
+  const order = ranking.map((s) => entrants[s]);
+  return {
+    ranks: team.map((_, i) => order.indexOf('@' + i) + 1),
+    home: order
+      .filter((id) => !id.startsWith('@'))
+      .slice(0, SECT_TOURNAMENT_CONFIG.scopes.chuanguo.homeSeats),
+  };
 }

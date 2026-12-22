@@ -4,57 +4,6 @@
   "mainAcquisition": "catalog skills[].acquisition unchanged",
   "alternateSources": [
     {
-      "offerId": "fair_star_chart_inheritance",
-      "file": "packages/shared/config/cycles.json",
-      "pointer": "/fairItems/0",
-      "legacyItemId": "manual_star_chart",
-      "targetRole": "currentSect.origin.blue",
-      "skillBySect": {
-        "qingyun": "gf_qingyun_origin_blue",
-        "badao": "gf_badao_origin_blue",
-        "yuling": "gf_yuling_origin_blue",
-        "zhenyue": "gf_zhenyue_origin_blue",
-        "xingluo": "gf_xingluo_origin_blue",
-        "yingyue": "gf_yingyue_origin_blue"
-      },
-      "bookBySect": {
-        "qingyun": "book_gf_qingyun_origin_blue",
-        "badao": "book_gf_badao_origin_blue",
-        "yuling": "book_gf_yuling_origin_blue",
-        "zhenyue": "book_gf_zhenyue_origin_blue",
-        "xingluo": "book_gf_xingluo_origin_blue",
-        "yingyue": "book_gf_yingyue_origin_blue"
-      },
-      "originalEconomicEntry": {
-        "itemId": "manual_star_chart",
-        "price": 360,
-        "limit": 1,
-        "quantity": 1
-      },
-      "realmGate": "jindan",
-      "binding": "resolve only from authoritative currentSectId; client may not choose sect",
-      "noSect": "no purchasable offer; display 拜入宗门后可见传承",
-      "preserve": [
-        "price",
-        "quantity",
-        "limit",
-        "cycle schedule",
-        "original source eligibility",
-        "existing claim/purchase counters",
-        "other rewards"
-      ],
-      "requestAndReceipt": [
-        "offerId",
-        "actual resolved itemId",
-        "skillSystemVersion",
-        "authoritative currentSectId",
-        "source cycle/claim identifier"
-      ],
-      "serverValidation": "re-resolve currentSectId and actual itemId at commit; verify own sect + catalog realmGate + original source conditions + original remaining limit; reject stale/mismatched offer without mutation",
-      "migrationStudyCredit": 0,
-      "acquisitionRole": "alternateSources appended to own_sect_library main route"
-    },
-    {
       "offerId": "city_focus_inheritance",
       "file": "packages/shared/config/map.json",
       "pointer": "/cityShop/3",

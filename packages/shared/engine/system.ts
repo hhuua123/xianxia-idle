@@ -1,3 +1,4 @@
+import {soulCapacity} from './soulEffects';
 /**
  * 系统（随身天机）玩法：子系统开启与升级、每日领取、抽奖、回收、日常任务与任务商店。
  * 纯函数：随机只来自调用方提供的私有种子，日序号只读存档内的 stamina.lastResetDayKey。
@@ -96,7 +97,7 @@ export function getSubsystemOverflowCeiling(state: PlayerState, id: string): num
   const sub = getSubsystem(id);
   if (sub?.kind === 'cave' && sub.warehouse && state.qiV2)
     return Math.floor(caveV2Capacity(state, sub.warehouse) / RESOURCE_MICROS_PER_UNIT) * SYSTEM_CONFIG.overflowCapacityMultiplier;
-  if (sub?.kind === 'qi' && state.qiV2) return qiV2Array(state.spiritArrayLevel).capacity * SYSTEM_CONFIG.overflowCapacityMultiplier;
+  if (sub?.kind === 'qi' && state.qiV2) return soulCapacity(state,qiV2Array(state.spiritArrayLevel).capacity) * SYSTEM_CONFIG.overflowCapacityMultiplier;
   return null;
 }
 

@@ -5,7 +5,6 @@ import { useGameStore } from '../../stores/gameStore';
 import { gongfaNumber } from './GongfaRequirements';
 
 const sourceNames: Record<string, string> = {
-  fair_star_chart_inheritance: '天川集市',
   wanderer_clear_mind_inheritance: '散修游商',
   wanderer_armor_break_inheritance: '散修游商',
   forbidden_floor5_star_chart_inheritance: '宗门禁地第五层',

@@ -503,3 +503,8 @@
   .cave-workshop-layout .growth-materials > li { padding: 4px 0; }
   .cave-workshop-layout .growth-row-buttons .seal-button { min-height: 44px; }
 }
+
+@media (min-width: 761px) and (max-width: 780px) {
+  .cave-main .cave-layout { display: grid; grid-template-columns: minmax(0,1fr) 310px; height: 100%; }
+  .cave-main .cave-estate-art { max-height: 100%; }
+}

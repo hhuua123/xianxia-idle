@@ -1,0 +1,16 @@
+{
+  "offering": [1,2,3,4,5,6],
+  "rounds": [3,4,6],
+  "injuryStepMs": 300000,
+  "injuryPenalty": 90,
+  "beast": {
+    "id":"cloud_beast","name":"吞云兽","portrait":"/assets/spirit-pool/beast.webp",
+    "stats":{"health":99999999,"attack":9999999,"spirit":999999,"qiRecovery":0,"physicalResist":99999,"magicResist":99999,"crit":0,"accuracy":99999,"critResist":0,"evade":0,"speed":99999}
+  },
+  "eyes": {
+    "tower":{"name":"破妄天瞳","values":[2,3,4,5,6,7],"verse":"金光贯穿妖雾，杀机尚未发动，阵眼已无所遁形。"},
+    "heart":{"name":"斩心劫瞳","values":[5,10,15,20,25,30,35,40,45,50],"verse":"一念照破心障，循执念的裂隙，斩去镜中身的气焰。"},
+    "beast":{"name":"镇荒兽瞳","values":[1,2,3,4,5,6,7,8,9,10],"verse":"瞳中藏有吞云兽的一缕威压，目光所及，万兽伏首。"},
+    "auction":{"name":"蜃天幻瞳","values":[5,10,15,20],"verse":"一缕蜃气遮去宝光，纵是识货的老手，也会看轻眼前的珍宝。"}
+  }
+}

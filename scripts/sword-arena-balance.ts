@@ -21,7 +21,6 @@ function build(id: typeof realms[number], sectId:g.SectId, period=2, layer=5, ge
     const level=s.forms[0].maxLevel;
     p.skills.learned[s.id]={level,manualTier:s.manualTier};
     p.sect.manuals[s.id]={sectId,level,cultivationMicro:0};
-    p.daoCodex.push(s.id+':'+s.manualTier);
   }
   const ids=(c:string,n:number)=>skills.filter(s=>s.category===c).slice(-n).reverse().map(s=>s.id);
   p.skills.originSkillId=ids('origin',1)[0];p.skills.activeSkillIds=ids('attack',slots.attack);p.skills.passiveSkillIds=ids('defense',slots.defense);

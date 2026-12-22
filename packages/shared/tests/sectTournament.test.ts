@@ -4,6 +4,7 @@ import {
   SECT_IDS,
   SECT_TOURNAMENT_CONFIG,
   TOURNAMENT_PLAYER,
+  tournamentSupport, tournamentMatchPower, puppetCombatUnit,
   createRosterNpcCombatUnit,
   getQuickJudgeWinRate,
   getCombatPower,
@@ -178,7 +179,7 @@ describe('整场结算', () => {
     const legacy = {...home, combatVersion:undefined};
     expect(parseTournamentRecord(legacy)?.qualifiesChuanguo).toBe(true);
     expect(parseTournamentRecord(legacy)?.combatVersion).toBeUndefined();
-    expect(parseTournamentRecord(home)?.combatVersion).toBe(2);
+    expect(parseTournamentRecord(home)?.combatVersion).toBe(4);
   });
 
   it('川国大比与金丹场也能完整结算', () => {
@@ -228,7 +229,7 @@ describe('快速判定', () => {
         const list = getTournamentUpsets(record, r);
         expect(list.length).toBeLessThanOrEqual(3);
         for (const u of list) {
-          expect(record.powers[u.match.loser]).toBeGreaterThanOrEqual(record.powers[u.match.winner] * 1.15 - 1);
+          expect(tournamentMatchPower(record,u.match.index,u.match.loser)).toBeGreaterThanOrEqual(tournamentMatchPower(record,u.match.index,u.match.winner) * 1.15 - 1);
           expect(record.entrants[u.match.winner]).not.toBe(TOURNAMENT_PLAYER);
         }
       }
@@ -280,5 +281,38 @@ describe('存档校验', () => {
     expect(tamper((r) => { r.seed = [1.5, 2]; })).toBeUndefined();
     expect(tamper((r) => { r.version = 2; })).toBeUndefined();
     expect(tamper((r) => { delete r.playerUnit.stats.attack; })).toBeUndefined();
+  });
+});
+
+describe('随从按对局抽取',()=>{
+  it.each(['sect','chuanguo'] as const)('%s 对战、战报和展示使用同一阵容，重读不重抽',scope=>{
+    const modes=new Set<string>(), pets=new Set<string>();
+    for(let seed=0;seed<24;seed++){
+      const track=scope==='sect'?'foundation':'jindan';
+      const playerUnit=playerOf(track);
+      const record=run([seed,414],{scope,track,playerUnit,playerPuppets:[puppetCombatUnit(1)]});
+      const copy=parseTournamentRecord(JSON.parse(JSON.stringify(record)))!;
+      const slot=record.entrants.indexOf(TOURNAMENT_PLAYER);
+      const match=getTournamentMatches(record).find(m=>m.slots.includes(slot))!;
+      const foe=match.slots.find(i=>i!==slot)!;
+      const group=tournamentSupport(record,match.index,foe);
+      const report=replayTournamentPlayerBattle(record,match);
+      expect(replayTournamentPlayerBattle(copy,match)).toEqual(report);
+      const enemies=report.roster!.filter(x=>x.side==='enemy');
+      expect(report.roster!.some(x=>x.side==='ally'&&x.kind==='puppet')).toBe(true);
+      expect(enemies.find(x=>x.kind==='pet')?.name).toBe(group.pet?.name);
+      expect(enemies.find(x=>x.kind==='puppet')?.name).toBe(group.puppet?.name);
+      modes.add(enemies.slice(1).map(x=>x.kind).join('+'));
+      if(group.pet)pets.add(group.pet.speciesId);
+      expect(tournamentMatchPower(record,match.index,foe)).toBeGreaterThan(record.powers[foe]);
+    }
+    expect(modes).toEqual(new Set(['pet','puppet','pet+puppet']));
+    expect(pets.size).toBeGreaterThan(1);
+  });
+  it('同一签位下轮可以换阵，取决于种子和场次',()=>{
+    const r=run([123,456]);
+    const rolls=(seed:typeof r.seed)=>Array.from({length:10},(_,i)=>tournamentSupport({...r,seed},i,3));
+    expect(new Set(rolls(r.seed).map(x=>JSON.stringify(x))).size).toBeGreaterThan(1);
+    expect(rolls(r.seed)).not.toEqual(rolls([123,457]));
   });
 });

@@ -46,7 +46,7 @@ function sandbox() {
   p.spiritArrayLevel = 60;
   p.spiritQi = qiV2Array(60).capacity;
   p.forging = { ...freshForging(), apprenticed: true, rank: 2, manualRanks: [1, 2] };
-  for (const id of [...ART.raw, ...ART.fuel]) p = addItem(p, id, 180).nextState;
+  for (const id of [...ART.raw, ...ART.fuel]) p = addItem(p, id, 300).nextState;
   const starter = executePetAction(
     p,
     createPetAction(p, { type: 'starter', speciesId: 'wolf' }),

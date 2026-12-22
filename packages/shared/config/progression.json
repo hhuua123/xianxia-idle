@@ -1,7 +1,14 @@
 {
   "version": 1,
   "affinityDiscountBp": 1200,
-  "mapSweepDailyLimit": 30,
+  "mapSweepDailyLimit": 50,
+  "sweepBonusInterval": 10,
+  "sweepBonuses": [
+    { "realmId": "qi", "bone": 1, "core": 1 },
+    { "realmId": "foundation", "bone": 2, "core": 1 },
+    { "realmId": "jindan", "bone": 4, "core": 1 },
+    { "realmId": "yuanying", "bone": 5, "core": 2 }
+  ],
   "forgedMinBp": 8000,
   "forgedMaxBp": 12000,
   "refineIncreaseBp": 200,
@@ -19,12 +26,9 @@
     {
       "itemId": "map_token",
       "vendor": "market",
-      "price": 10,
+      "price": 1,
       "limits": {
-        "qi": 30,
-        "foundation": 60,
-        "jindan": 120,
-        "yuanying": 180
+        "qi": 50
       }
     },
     {
@@ -97,5 +101,9 @@
         "yuanying": 3
       }
     }
-  ]
+  ],
+  "streetToken": {
+    "price": 10,
+    "limit": 100
+  }
 }

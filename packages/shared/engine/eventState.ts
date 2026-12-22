@@ -1,13 +1,8 @@
 import type { PlayerState } from '../types/player';
 import { REALMS } from './config';
 import { SECT_IDS } from '../types/player';
-import { CYCLE_CONFIG, FAIR_ITEM_CATALOGUE, getWorldCycleStatus } from './cycleConfig';
-import { getGongfaSource } from './gongfaConfig';
 import { TRIAL_CONFIG } from './trialConfig';
 import {validXuanluState} from './xuanluState';
-export function createInitialFairPurchases() {
-  return { cycleId: -1, counts: {} as Record<string, number> };
-}
 export function createInitialTrials() {
   return {
     sectForbiddenFloor: 0,
@@ -22,23 +17,9 @@ export function createInitialTrials() {
 }
 export function validEventState(p: PlayerState) {
   try {
-    const f = p.fairPurchases,
-      t = p.trials,
+    const t = p.trials,
       int = (n: number, min = 0) => Number.isSafeInteger(n) && n >= min;
     return (
-      !!f &&
-      int(f.cycleId, -1) &&
-      f.cycleId <= getWorldCycleStatus(p.age).cycleId &&
-      (f.cycleId === -1 ||
-        CYCLE_CONFIG.order[f.cycleId % CYCLE_CONFIG.order.length].id === 'tianchuan_fair') &&
-      !!f.counts &&
-      typeof f.counts === 'object' &&
-      !Array.isArray(f.counts) &&
-      Object.entries(f.counts).every(([id, n]) => {
-        const def = FAIR_ITEM_CATALOGUE.find((g) => (getGongfaSource(g.itemId)?.legacyItemId ?? g.itemId) === id);
-        return !!def && int(n) && n <= def.limit;
-      }) &&
-      (f.cycleId !== -1 || !Object.keys(f.counts).length) &&
       !!t &&
       validXuanluState(p) &&
       int(t.sectForbiddenFloor) &&

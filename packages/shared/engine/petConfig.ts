@@ -12,6 +12,9 @@ export const PET_PAVILION = {
   limit: PET_CONFIG.rewards.dailyShopLimits.petsTotal,
 } as const;
 export const PET_PRICE_VERSION = PET_CONFIG.stonePricing.version;
+export const unboundPetItem = (species: PetSpecies) => `pet_unbound_${species}`;
+export const unboundPetSpecies = (itemId: string) =>
+  PET_SPECIES.find(species => unboundPetItem(species) === itemId);
 
 export const petRealmIndex = (realm: RealmProgress['realmId']) =>
   PET_REALMS.findIndex((id) => id === realm);

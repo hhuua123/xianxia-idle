@@ -1,10 +1,14 @@
+import { eyeValue } from './spiritEyeRules';
 import { artifactCultivationBp } from './artifactLife';
 import type { PlayerState } from '../types/player';
 import { SECT_PROGRESSION } from './sectProgressionConfig';
 import { getCultivationLayer, getCultivationPeriodCapPoints } from './cultivationCurve';
 import { getBaseV3RateMicro, cultivationCostMicro, advanceCultivationLayersV3, getLegacyCultivationWeight } from './cultivationV3';
 import { parseCultivationAmount } from './cultivationMoney';
-import { clonePlayerState } from './state';
+import { clonePlayerState, createInitialEquipmentSlots } from './state';
+import { createPlayerCombatUnit } from './stats';
+import { runBattle } from './combatEngine';
+import type { BattleSeed } from '../types/combat';
 import { removeItem } from './inventory';
 import { rejectAction, succeedAction } from './action';
 import { TIME, REALMS } from './config';
@@ -12,8 +16,11 @@ import { validNumericState, CULTIVATION_WORK_SCALE, wholeCultivationMicro } from
 import { CULTIVATION_MICROS_PER_POINT } from './precision';
 import { grantCultivation } from './cultivation';
 
+export const HEART_BARRIERS = SECT_PROGRESSION.retreat.heartBarriers;
+
 export function getTimedCultivationPlan(p: PlayerState, seconds: number, token = true) {
-  if (!validNumericState(p) || !Number.isSafeInteger(seconds) || seconds <= 0 || seconds > 9000)
+  const barrier = !token && HEART_BARRIERS.some(row => row.seconds === seconds);
+  if (!validNumericState(p) || !Number.isSafeInteger(seconds) || seconds <= 0 || (seconds > 9000 && !barrier))
     return {seconds, gainMicro: '0', reason: 'retreat_rules_required' as string | null};
   if (!SECT_PROGRESSION.realms.some((r) => r === p.realm.realmId))
     return {seconds, gainMicro: '0', reason: 'retreat_realm_required'};
@@ -98,4 +105,55 @@ export function useRetreatToken(p: PlayerState, instanceId: number, quantity = 1
   removed.nextState.sect.retreatTokens = {day:p.sect.dayIndex, used:SECT_PROGRESSION.retreat.dailyTokenLimit-left+quantity};
   return succeedAction(removed.nextState, {quantity, seconds:seconds*quantity, gainMicro:String(gain),
     ...(bonus && {bonusMicro:String(bonus)}), layersAdvanced, reason:null, itemId:entry.itemId, patterned:false, multiplier:1});
+}
+
+export function getDeepRetreatPlan(p: PlayerState) {
+  const day = p.sect.dayIndex;
+  const last = p.sect.deepRetreat?.day === day ? p.sect.deepRetreat : undefined;
+  const cleared = last?.gains.length ?? 0;
+  const failed = !!last && last.report.winner !== 'player';
+  const reduction = eyeValue(p,'heart');
+  const stages = HEART_BARRIERS.map(row=>({...row,strength:row.strength*(100-reduction)/100}));
+  const stage = failed ? undefined : stages[cleared];
+  const eligible = !!p.sect.currentSectId && (p.realm.realmId === 'jindan' || p.realm.realmId === 'yuanying');
+  const reward = eligible && stage ? getTimedCultivationPlan(p, stage.seconds, false) : undefined;
+  return {
+    day, last, cleared, failed, eligible, stages, reduction, floor: cleared + 1, stage, gainMicro: reward?.gainMicro,
+    reason: !eligible ? 'deep_retreat_unavailable' : !stage ? 'deep_retreat_changed' : reward?.reason,
+  };
+}
+
+// 与渡劫心魔一致，仅气血、攻击按强度缩放。先卸下装备和助战，再从同一个快照复制功法和法宝。
+export function heartBarrierDuel(p: PlayerState, strength: number) {
+  const solo = clonePlayerState(p);
+  solo.equipmentSlots = createInitialEquipmentSlots();
+  solo.companions.activeIds = [];
+  if (solo.pets) solo.pets.activePetId = null;
+  const player = createPlayerCombatUnit(solo);
+  const enemy = structuredClone(player);
+  enemy.id = 'heart_barrier';
+  enemy.name = '心障';
+  enemy.health = enemy.stats.health = player.stats.health * (strength / 100);
+  enemy.stats.attack = player.stats.attack * (strength / 100);
+  return { player, enemy };
+}
+
+export function challengeHeartBarrier(p: PlayerState, day: number, floor: number, seed: BattleSeed) {
+  const plan = getDeepRetreatPlan(p);
+  if (day !== plan.day || floor !== plan.floor || !plan.stage) return rejectAction(p, 'deep_retreat_changed');
+  if (plan.reason) return rejectAction(p, plan.reason);
+  const { player, enemy } = heartBarrierDuel(p, plan.stage.strength);
+  const report = runBattle(player, enemy, seed);
+  const gains = [...(plan.last?.gains ?? [])];
+  let next: PlayerState;
+  if (report.winner === player.id) {
+    const reward = grantTimedCultivation(p, plan.stage.seconds, false);
+    if (!reward.ok) return reward;
+    next = reward.nextState;
+    gains.push(reward.detail.gainMicro);
+  } else {
+    next = clonePlayerState(p);
+  }
+  next.sect.deepRetreat = { day, floor, gains, report };
+  return succeedAction(next, next.sect.deepRetreat);
 }

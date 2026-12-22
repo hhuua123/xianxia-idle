@@ -1,4 +1,5 @@
 import type { PlayerState } from '../types/player';
+import {soulWork,soulTimeRemaining} from './soulEffects';
 import type { Garden, GardenAction, Plot } from '../types/garden';
 import { puppetUnits } from '../types/puppet';
 import {
@@ -318,23 +319,29 @@ export function advanceGarden(p: PlayerState, ms: number, elapsedMs: number) {
   if (g.active) {
     const t = g.trees[g.active];
     t.age = Math.min(treeMax, t.age + ms);
-    t.fruitMs = Math.min(trees[g.active].hours * HOUR, t.fruitMs + ms);
+    t.fruitMs = Math.min(trees[g.active].hours * HOUR, t.fruitMs + soulWork(p,ms,"fruit"));
   }
   const keeper = gardenKeeper(p);
   // Resolve simultaneous harvests in plot order. Each application is charged once.
   let remaining = ms;
   while (remaining > 0) {
     let step = remaining;
-    for (const t of g.plots)
-      if (t?.crop && t.repeat && keeper) step = Math.min(step, cropTime(t.crop) - t.elapsed);
-    for (const t of g.plots)
+    for (const [slot,t] of g.plots.entries()) {
+      if (t?.crop && t.repeat && keeper) {
+        const work = cropTime(t.crop) - t.elapsed;
+        step = Math.min(step, slot<12?soulTimeRemaining(p,work,'plot'):work);
+      }
+    }
+    const plotStep = soulWork(p,step,'plot');
+    for (const [slot,t] of g.plots.entries()) {
       if (t?.crop) {
-        t.elapsed = Math.min(cropTime(t.crop), t.elapsed + step);
+        t.elapsed = Math.min(cropTime(t.crop), t.elapsed + (slot<12?plotStep:step));
         if (keeper && t.repeat && t.elapsed === cropTime(t.crop)) {
           if (!harvest(g, t, true)) t.repeat = false;
           else if (t.fertilize) applyFeed(p, t);
         }
       }
+    }
     remaining -= step;
   }
 }

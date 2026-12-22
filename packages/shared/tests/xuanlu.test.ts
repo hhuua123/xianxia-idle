@@ -21,7 +21,7 @@ function developed(realm:'foundation'|'jindan',period:number,enhance=0){
  let p=player(realm,10);p.realm.periodIndex=period;p=g.joinSect(p,'qingyun').nextState;
  for(const slot of g.EQUIPMENT_SLOT_IDS){p=g.addItem(p,`commerce_${realm}_${slot}`).nextState;p=g.equipGear(p,p.inventory.at(-1)!.instanceId).nextState;p.equipmentSlots[slot]!.enhanceLevel=enhance;}
  const tier=realm==='jindan'?'blue':'green',attack=`gf_qingyun_attack_${tier}${tier==='blue'?'_a':''}`;
- for(const id of [`gf_qingyun_origin_${tier}`,attack,`gf_qingyun_defense_${tier}`]){g.grantGongfa(p,id);p.skills.learned[id].level=9;p.sect.manuals[id].level=9;p.daoCodex.push(`${id}:${tier}`);}
+ for(const id of [`gf_qingyun_origin_${tier}`,attack,`gf_qingyun_defense_${tier}`]){g.grantGongfa(p,id);p.skills.learned[id].level=9;p.sect.manuals[id].level=9;}
  p=g.equipOriginSkill(p,`gf_qingyun_origin_${tier}`).nextState;p=g.setActiveSkillOrder(p,[attack]).nextState;return g.togglePassiveSkill(p,`gf_qingyun_defense_${tier}`).nextState;
 }
 describe('玄炉配置、准入和旧档',()=>{
@@ -108,7 +108,7 @@ describe('玄炉每日一轮扫荡',()=>{
  });
  it('满包导致奖励入账失败时，令牌、当日资格、actionId一起回滚',()=>{
   const p=clear(player(),2);p.inventory=p.inventory.filter(i=>!g.XUANLU.coreItemIds.includes(i.itemId)&&!['yaogu_2','yaodan_2'].includes(i.itemId));
-  const full=g.addItem(p,'gift_sword',38-p.inventory.length).nextState;deepFreeze(full);
+  const full=g.addItem(p,'gift_sword',48-p.inventory.length).nextState;deepFreeze(full);
   let failed=false;for(let k=1;k<=30;k++){const r=g.sweepXuanlu(full,2,100,3,{keyLow:k,keyHigh:88});if(!r.ok){expect(r.reason).toBe('inventory_full');expect(r.nextState).toBe(full);failed=true;break;}}
   expect(failed).toBe(true);
  });

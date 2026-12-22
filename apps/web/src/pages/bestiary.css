@@ -26,3 +26,20 @@
 /* 独立图鉴子页拥有自己的滚动容器，长图录与底部分页始终可达。 */
 .lobby-subview.bestiary-shell{position:fixed;inset:12px;width:auto;max-width:1800px;margin:0 auto;display:block;overflow:auto;overscroll-behavior:contain;border:0;outline:0;box-shadow:none;background:var(--bg-canvas);}
 @media(max-width:899px){.lobby-subview.bestiary-shell{inset:0;}.bestiary-page{border:0;}}
+
+/* 图录留出独立的翻页栏，筛选到最后一页时详情与页码不移动。 */
+@media (min-width: 761px) {
+  .bestiary-shell .bestiary-page { height: 100%; min-height: 0; display: flex; flex-direction: column; padding: 12px 20px; }
+  .bestiary-page .bestiary-workspace { flex: 1; min-height: 0; align-items: stretch; grid-template-rows: minmax(0,1fr); margin-top: 8px; }
+  .bestiary-page .bestiary-collection { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+  .bestiary-window { --grid-pitch: 160px; --grid-columns: 4; min-height: 0; flex: 1; }
+  .bestiary-window .bestiary-grid { grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr)); gap: 8px; grid-auto-rows: calc(var(--grid-pitch) - 8px); }
+  .bestiary-window .bestiary-card { min-height: 0; padding: 6px; align-items: center; }
+  .bestiary-window .bestiary-card :is(img,.bestiary-seal) { width: 86px; height: 86px; margin: 0 auto; }
+  .bestiary-window .bestiary-card h3 { font-size: 16px; }
+  .bestiary-window .bestiary-card p { font-size: 13px; margin: 0; }
+  .bestiary-page .bestiary-pagination { margin: 4px 0 0; }
+  .bestiary-page .bestiary-inspector { position: static; max-height: none; min-height: 0; }
+}
+@media (min-width: 1480px) { .bestiary-window { --grid-columns: 5; } }
+@media (min-width: 900px) and (max-width: 1100px) { .bestiary-window { --grid-columns: 3; } }

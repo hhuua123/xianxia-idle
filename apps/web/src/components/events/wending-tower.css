@@ -17,7 +17,11 @@
 .wending-entry{font-size:13px;color:var(--text-secondary);margin:0 0 24px}.wending-guardian{display:flex;align-items:center;gap:12px}.wending-guardian img{width:112px;height:136px;object-fit:contain}.wending-guardian h2{font:500 14px var(--font-ui);margin:0 0 12px}.wending-guardian h3{font:600 20px var(--font-scroll);margin:0 0 12px}.wending-guardian p{font-size:13px;line-height:1.8}
 .wending-lore{font:14px/1.8 var(--font-ui);margin:18px 0 24px}.wending-rewards{padding:16px 0;margin-bottom:20px;border-block:1px solid var(--border-subtle)}
 .wending-rewards h3,.wending-sweep h3{font:600 18px var(--font-scroll);margin:0 0 12px}.wending-rewards p,.wending-sweep p{font-size:14px;line-height:1.7;margin:8px 0}
-.wending-desk>.seal-button{width:100%;min-height:44px;font:600 16px/1.4 var(--font-ui);padding:8px 18px;border-radius:4px}.wending-sweep>.seal-button{min-height:44px;font:500 14px/1.4 var(--font-ui);padding:8px 14px;border-radius:4px}.wending-note,.wending-sweep>small{font-size:12px;line-height:1.8;color:var(--text-secondary);display:block;margin-top:12px}
+.wending-challenge{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+.wending-stop{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;font-size:14px;color:var(--text-primary);cursor:pointer;background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:4px}
+.wending-stop input{width:17px;height:17px;accent-color:#396952;cursor:inherit}
+.wending-stop:has(input:disabled){cursor:default;color:var(--text-secondary)}
+.wending-challenge>.seal-button{width:100%;min-height:44px;font:600 16px/1.4 var(--font-ui);padding:8px;border-radius:4px}.wending-sweep>.seal-button{min-height:44px;font:500 14px/1.4 var(--font-ui);padding:8px 14px;border-radius:4px}.wending-note,.wending-sweep>small{font-size:12px;line-height:1.8;color:var(--text-secondary);display:block;margin-top:12px}
 .wending-sweep{margin-top:28px;padding-top:22px;border-top:1px solid var(--border-subtle)}.wending-token{display:flex;align-items:center;gap:12px}.wending-token img{width:32px;height:42px;object-fit:contain}.wending-token strong{font-variant-numeric:tabular-nums;font-size:18px;margin-left:8px}.wending-token small{display:block;font-size:12px;color:var(--text-secondary)}
 .wending-tower button:focus-visible{outline:2px solid var(--accent-jade);outline-offset:3px}
 .dark .wending-ascent{background:#182b25}.dark .wending-landscape{filter:brightness(.62) saturate(.7)}

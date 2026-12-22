@@ -124,7 +124,7 @@ describe('本命法宝 · 生活活动', () => {
     expect(max).toBe(14);
     const itemId = g.getAlchemyPlan(p, recipeId)!.recipe.itemId;
     let full = g.addItem(p, itemId, 999986).nextState;
-    full = g.addItem(full, 'gift_sword', 38 - full.inventory.length).nextState;
+    full = g.addItem(full, 'gift_sword', 48 - full.inventory.length).nextState;
     expect(g.getAlchemyPlan(full, recipeId)!.reason).toBe('inventory_full');
     full.artifacts.equipped = null;
     expect(g.getAlchemyPlan(full, recipeId)!.reason).toBeNull();

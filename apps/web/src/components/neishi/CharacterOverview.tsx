@@ -1,3 +1,4 @@
+import { SoulEntry } from '../soul/Soul';
 import { GameButton } from '../game/GameButton';
 import { PhonePanel } from '../phone/PhonePanel';
 import { AttributeNumber } from '../game/AttributeNumber';
@@ -87,6 +88,7 @@ export function CharacterOverview({player, onEnhance, onSlot, onStat, onSkills, 
         </div>
       </section>
       <div className="ns-character">
+        <SoulEntry p={player}/>
         <div className="ns-character-array" aria-hidden="true" />
         <div className="ns-ground" aria-hidden="true" />
         <img data-ns-anchor="character" src={illustration} alt={`${playerName}立绘`} />

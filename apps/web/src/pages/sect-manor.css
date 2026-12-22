@@ -745,8 +745,30 @@
 
 .sect-mentor-guide { display:grid; justify-items:start; gap:12px; line-height:1.8; }
 @media(max-width:700px) {
-  .sect-manor-people:has(ul > li:only-child) { display:none; }
   .sect-manor-buildings { scroll-snap-type:x proximity; }
   .sect-manor-buildings button { scroll-snap-align:center; }
   .sect-mentor-guide { font-size:15px; padding-block:10px; }
+}
+
+/* 事务页仅切换正文，同门、人物和事务栏占用固定行。 */
+.sect-manor .sect-manor-service { display: flex; flex-direction: column; }
+.sect-manor-service > :is(.sect-manor-npc,.sect-manor-tasks) { flex: none; }
+.sect-manor .sect-manor-task-content { flex: 1; min-height: 0; }
+@media (min-width: 761px) {
+  .sect-manor .sect-manor-service { padding: 12px 16px; }
+  .sect-manor .sect-manor-task-content { margin-top: 8px; }
+  .sect-manor-task-content .phone-sheet > :is(p,ul,dl,.sect-actions,.seal-button) { margin-block: 8px; }
+  .sect-manor-task-content :is(.forbidden-entrance,.alchemy-launch) > img { max-height: 14dvh; object-fit: cover; }
+}
+
+@media (min-width: 761px) and (max-width: 999px) {
+  .sect-manor .sect-manor-buildings { display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: 2px; }
+  .sect-manor .sect-manor-buildings button { width: auto; min-width: 0; padding-inline: 1px; font-size: 13px; }
+}
+
+@media (min-width: 761px) and (max-width: 999px) {
+  .sect-shell .sect-manor { --sect-content-size: minmax(0, 1fr); }
+  .sect-manor .sect-manor-core { grid-template-rows: 170px minmax(0,1fr); }
+  .sect-manor .sect-manor-people > p { margin-block: 2px; }
+  .sect-manor .sect-manor-people > h4 { margin-block: 2px; }
 }

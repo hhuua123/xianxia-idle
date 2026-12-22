@@ -89,7 +89,6 @@ for (const [width,height] of [[1920,1080],[1366,768],[1280,720],[375,812]]) {
     await expect(compare.locator('.ns-current-next>div').first().locator('.ns-bonus').first()).toBeVisible();
     expect((await compare.boundingBox())!.height).toBeLessThan(height*.9);
     const sword=original.inventory.find((item)=>item.itemId==='baiyushan_blade')!;
-    if (width===375) await compare.getByRole('button',{name:/下一页/}).click();
     await button(page,`比较白羽飞剑 #${sword.instanceId}`).click();
     await expect(compare).toContainText('锁定 · 可穿戴');
     await expect(compare).toContainText('新装备继承 +2');
@@ -122,8 +121,7 @@ for (const [width,height] of [[1920,1080],[1366,768],[1280,720],[375,812]]) {
     await expect(button(page,'复核温养')).toHaveCount(0);
     await button(page,'查看攻击来源').click();
     await page.keyboard.press('Escape');
-    await button(page,'道藏').click();
-    await expect(page.locator('.ns-codex')).toBeVisible();
+    await expect(button(page,'道藏')).toHaveCount(0);
     await button(page,'人物').click();
     expect((await saved(page)).artifacts).toEqual(original.artifacts);
     expect((await saved(page)).inventory).toEqual(original.inventory);
@@ -144,8 +142,6 @@ test('装备变化使确认失效，返回纳戒后重新核对或换装，并�
   const candidate=original.inventory.find(({itemId})=>itemId==='baiyushan_blade')!;
   const old=original.equipmentSlots.weapon!;
   await button(page,'管理武器').click();
-  if (page.viewportSize()!.width <= 760)
-    await page.getByRole('navigation',{name:'候选装备翻页'}).getByRole('button',{name:/下一页/}).click();
   await button(page,`比较白羽飞剑 #${candidate.instanceId}`).click();
   await button(page,'前往纳戒查看本部位 ›').click();
   await button(page,'查看白羽飞剑').click();
@@ -195,7 +191,8 @@ for (const width of [375,1280]) {
     const trace=page.getByRole('dialog',{name:'攻击来源'});
     await expect(trace).toContainText('装备本体（+0）');
     await expect(trace).toContainText('强化 +2');
-    await expect(trace).toContainText('48.36');
+    const base = g.computeCombatStatsWithBreakdown(state, 'attack').steps.find(step => step.operation === 'base')!;
+    await expect(trace).toContainText('境界裸值 · ' + formatted.format(base.raw));
     await capture(page,`attribute-${width}-attack-sources`);
     await page.keyboard.press('Escape');
     await expect(button(page,'查看攻击来源')).toBeFocused();

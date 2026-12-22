@@ -1,3 +1,4 @@
+import {soulEscape} from './soulEffects';
 import {gardenTribulationBonus} from './gardenEffects';
 import { createPlayerCombatUnit } from './stats';
 import { systemTribulationBonus } from './systemEffects';
@@ -63,11 +64,12 @@ export function getTribulationPlan(state: PlayerState, pillCount = 0, demonPillC
   const systemBonus = systemTribulationBonus(state);
   const cost = cultivationCostMicro(step.nextCostPoints);
   const loss = cost * BigInt(data.failureLoss.numerator) / BigInt(data.failureLoss.denominator);
-  return {gate,target,demonPillId,demonPillsAvailable,demonStrength,validDemonCount,demonPillCount,thunderCount:data.thunderCounts[gate],baseRate:basePercent/100,failBonus,pillBonus,
+  const protectedBySoul=soulEscape(state,gate);
+  return {gate,protectedBySoul,target,demonPillId,demonPillsAvailable,demonStrength,validDemonCount,demonPillCount,thunderCount:data.thunderCounts[gate],baseRate:basePercent/100,failBonus,pillBonus,
     pillId:pill?.id ?? null,maxPills,pillsAvailable,pillCount:validPillCount ? pillCount : 0,validPillCount,
-    systemBonus,gardenBonus:gardenTribulationBonus(state),artifactBonus:artifactTribulationBonus(state),successRate:Math.min(1,basePercent/100+failBonus+pillBonus+systemBonus+artifactTribulationBonus(state)+gardenTribulationBonus(state)),costMicro:cost.toString(),failureLossMicro:loss.toString(),
-    weaknessRemainingMs:state.tribulation.weaknessRemainingMs,
-    ready:state.tribulation.weaknessRemainingMs === 0 && parseCultivationAmount(state.realm.cultivationMicro) >= cost};
+    systemBonus,gardenBonus:gardenTribulationBonus(state),artifactBonus:artifactTribulationBonus(state),successRate:Math.min(1,basePercent/100+failBonus+pillBonus+systemBonus+artifactTribulationBonus(state)+gardenTribulationBonus(state)),costMicro:cost.toString(),failureLossMicro:protectedBySoul?"0":loss.toString(),
+    weaknessRemainingMs:Math.max(state.tribulation.weaknessRemainingMs, state.spiritEyes?.remainingMs ?? 0),
+    ready:!state.spiritEyes?.remainingMs && state.tribulation.weaknessRemainingMs === 0 && parseCultivationAmount(state.realm.cultivationMicro) >= cost};
 }
 
 /** Called by existing realmBreakthrough action: exactly one server-private roll per entire encounter. */
@@ -110,6 +112,7 @@ export function attemptManualTribulation(state: PlayerState, options?: Tribulati
   const amount = BigInt(success ? plan.costMicro : plan.failureLossMicro);
   debitCultivationV3(next,amount,!success);
   if (success) {
+    if(plan.gate!=="layer")delete next.tribulation!.escaped;
     next.breakthroughFailCount = 0;
     next.realm = {...plan.target,cultivationMicro:next.realm.cultivationMicro};
     if (plan.gate === 'realm') {
@@ -118,12 +121,13 @@ export function attemptManualTribulation(state: PlayerState, options?: Tribulati
       next.injury = {active:false,healAtAge:0};
     }
   } else {
-    next.tribulation!.weaknessRemainingMs = data.weaknessMs;
+    if(plan.protectedBySoul)next.tribulation!.escaped=true;
+    else next.tribulation!.weaknessRemainingMs = data.weaknessMs;
     next.breakthroughFailCount++;
   }
   return {ok:true,nextState:normalizePets(next,false),detail:{kind:'realm-tribulation',gate:plan.gate,
     ...(demonBattle?{demonBattle,demonStrength:plan.demonStrength}:{}),thunderCount:plan.thunderCount,success,successRate:plan.successRate,roll:options.authoritativeRoll,
     failBonusApplied:plan.failBonus,pillBonusApplied:plan.pillBonus,fromRealmId:state.realm.realmId,
-    toRealmId:plan.target.realmId,consumedCultivationMicro:amount.toString(),failCountAfter:next.breakthroughFailCount,
+    toRealmId:plan.target.realmId,consumedCultivationMicro:amount.toString(),failCountAfter:next.breakthroughFailCount,...(!success&&plan.protectedBySoul?{escaped:true}:{}),
     ...(plan.pillCount ? {pillUsedId:plan.pillId!,pillsUsed:plan.pillCount} : {})}};
 }

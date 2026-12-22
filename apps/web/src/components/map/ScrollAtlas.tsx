@@ -304,7 +304,7 @@ export function ScrollAtlas({
                       '尚未解锁'
                     ) : (
                       <>
-                        {player.mapProgress.realms[realm.id].bossDefeated?'扫荡':'开荒'} {player.mapProgress.realms[realm.id].bossDefeated?player.mapProgress.dailySweepsByRealm?.[realm.id]??0:player.mapProgress.dailyRunsByRealm[realm.id]??0}/
+                        {player.mapProgress.realms[realm.id].bossDefeated?'历练':'开荒'} {player.mapProgress.realms[realm.id].bossDefeated?player.mapProgress.dailySweepsByRealm?.[realm.id]??0:player.mapProgress.dailyRunsByRealm[realm.id]??0}/
                         {player.mapProgress.realms[realm.id].bossDefeated?PROGRESSION.mapSweepDailyLimit:MAP_CONFIG.dailyRunLimit}
                         <span aria-hidden="true"> · </span>
                         {player.mapProgress.realms[realm.id].exploration}/

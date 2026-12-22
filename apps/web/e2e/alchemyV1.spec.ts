@@ -52,7 +52,7 @@ test('真实HTTP炼丹缺回执→刷新→丹堂核对原请求，版本、动�
   if(isAlchemy){requests.push(body);committed=data;if(damage)data.actionResults=[];}
   await route.fulfill({response,json:data});
  });
- await page.getByRole('button',{name:'引火开炉',exact:true}).click();await expect(page.locator('.action-notice-stack')).toContainText('未确认');
+ await page.getByRole('button',{name:'引火开炉',exact:true}).click();await expect(page.locator('.action-status-stack')).toContainText('结果尚未确认');
  const original=await page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-online-session-v1')!));expect(original.pendingActions).toHaveLength(1);expect(original.alchemySent).toBe(true);
  // 纯云端：刷新后回执仍未确认，读档页停住并保留原请求，经「重新连接」重发核对。
  await page.reload();await expect(page.getByRole('status')).toContainText('丹堂回执未确认');

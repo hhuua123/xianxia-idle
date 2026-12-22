@@ -1,7 +1,7 @@
-import {hasTitle,renownRank} from '@xianxia/shared';
+import {injuryMs,hasTitle,renownRank} from '@xianxia/shared';
 import {Renown,seal} from './renown/Renown';
 import { GameButton } from './game/GameButton';
-import { PhonePages } from './phone/PhonePages';
+import { PhoneScrollArea } from './phone/PhonePages';
 import {LobbyGuide} from './LobbyGuide';
 import {availableLessons,moduleUnlocked} from '@xianxia/shared';
 import { GameInbox } from './GameInbox';
@@ -190,7 +190,7 @@ function LobbyLog() {
         }}
       >
         <h3>修行录</h3>
-        <PhonePages label="修行录">{recent.length ? (
+        <PhoneScrollArea label="修行录">{recent.length ? (
           <ol>
             {recent.map((e) => (
               <li key={e.id} className={`is-${e.tone}`}>{e.text}</li>
@@ -198,7 +198,7 @@ function LobbyLog() {
           </ol>
         ) : (
           <p>尚无见闻。</p>
-        )}</PhonePages>
+        )}</PhoneScrollArea>
       </section>
     </>
   );
@@ -222,7 +222,13 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
   const unlocked = new Set<string>(availableLessons(player).filter(id=>player.mapProgress.lessons?.includes(id)));
   const landmarks = LOBBY_SCENE.props.filter(prop=>unlocked.has(prop.tab));
   const remainingYears = Math.max(0, Math.floor(cap - player.age));
+  const rest=Math.ceil(injuryMs(player)/1000);
+  const timer=Math.floor(rest/60)+'分'+String(rest%60).padStart(2,'0')+'秒';
   const navigate = (id: TabId) => {
+    if (id==='market' && rest) {
+      setNotice('重伤未愈，战斗属性降低90%，无法渡劫。'+timer+'后可重返坊市。');
+      return;
+    }
     if (id === 'skills')
       useGameStore.setState({ neishiPanel: 'skills' });
     if (id === 'inventory')
@@ -274,7 +280,7 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
             </span>
           </div>
           <div className="lv2-sectline">
-            {sect ? `${sect.name} · ${SECT_RANKS[player.sect.rank ?? 0].name}` : '无门无派 · 散修'}
+            {rest ? '重伤 · '+timer : sect ? `${sect.name} · ${SECT_RANKS[player.sect.rank ?? 0].name}` : '无门无派 · 散修'}
           </div>
           <img className="lv2-divider" src={lobbyAsset('panels/panel_mingjian_divider.png')} alt="" />
           <div className="lv2-realm-label">
@@ -323,7 +329,7 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
           </div>
         </aside>
 
-        <CultivationScene />
+        <CultivationScene onInspect={moduleUnlocked(player, 'inventory') ? () => navigate('inventory') : undefined} />
 
         <SystemSprite />
         <LobbyGuide visit={navigate} />

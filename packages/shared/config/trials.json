@@ -8,14 +8,14 @@
         "enemy": {
           "name": "守炉铜人",
           "stats": {
-            "health": 19363.713685,
-            "attack": 2323.645642,
+            "health": 27496.473433,
+            "attack": 3299.576812,
             "spirit": 249.007091,
             "qiRecovery": 15.225177,
             "physicalResist": 34.215656,
             "magicResist": 34.215656,
             "crit": 2.6,
-            "accuracy": 46.8,
+            "accuracy": 80,
             "critResist": 1.04,
             "evade": 2.08,
             "speed": 65.801418
@@ -46,14 +46,14 @@
         "enemy": {
           "name": "玄木长老影",
           "stats": {
-            "health": 27341.162544,
-            "attack": 3280.939505,
+            "health": 39097.862438,
+            "attack": 4691.743492,
             "spirit": 261.568118,
             "qiRecovery": 15.539203,
             "physicalResist": 34.883473,
             "magicResist": 34.883473,
             "crit": 3.2,
-            "accuracy": 57.6,
+            "accuracy": 83,
             "critResist": 1.28,
             "evade": 2.56,
             "speed": 68.313624
@@ -84,14 +84,14 @@
         "enemy": {
           "name": "霜衣守关人",
           "stats": {
-            "health": 38605.155053,
-            "attack": 4632.618606,
+            "health": 54047.217074,
+            "attack": 6485.666048,
             "spirit": 274.129145,
             "qiRecovery": 15.853229,
             "physicalResist": 35.485273,
             "magicResist": 35.485273,
             "crit": 3.8,
-            "accuracy": 68.4,
+            "accuracy": 86,
             "critResist": 1.52,
             "evade": 3.04,
             "speed": 70.825829
@@ -122,14 +122,14 @@
         "enemy": {
           "name": "赤霄剑影",
           "stats": {
-            "health": 54509.679106,
-            "attack": 6541.161493,
+            "health": 74678.260375,
+            "attack": 8961.391245,
             "spirit": 286.690172,
             "qiRecovery": 16.167254,
             "physicalResist": 36.030384,
             "magicResist": 36.030384,
             "crit": 4.4,
-            "accuracy": 79.2,
+            "accuracy": 89,
             "critResist": 1.76,
             "evade": 3.52,
             "speed": 73.338034
@@ -160,14 +160,14 @@
         "enemy": {
           "name": "镇岳古傀",
           "stats": {
-            "health": 76966.53756,
-            "attack": 9235.984507,
+            "health": 101595.829579,
+            "attack": 12191.499549,
             "spirit": 299.251199,
             "qiRecovery": 16.48128,
             "physicalResist": 36.526455,
             "magicResist": 36.526455,
             "crit": 5,
-            "accuracy": 90,
+            "accuracy": 92,
             "critResist": 2,
             "evade": 4,
             "speed": 75.85024
@@ -202,14 +202,14 @@
         "enemy": {
           "name": "界域镇守",
           "stats": {
-            "health": 105800.152291,
-            "attack": 12696.018275,
+            "health": 133308.191887,
+            "attack": 15996.983027,
             "spirit": 300.885547,
             "qiRecovery": 16.522139,
             "physicalResist": 36.587738,
             "magicResist": 36.587738,
             "crit": 5.6,
-            "accuracy": 100.8,
+            "accuracy": 96,
             "critResist": 2.24,
             "evade": 4.48,
             "speed": 76.177109
@@ -251,8 +251,8 @@
         "enemy": {
           "name": "守阶剑客·第1层",
           "stats": {
-            "health": 2857.478439,
-            "attack": 342.897413,
+            "health": 3143.226283,
+            "attack": 377.187154,
             "spirit": 104,
             "qiRecovery": 8.45,
             "physicalResist": 16.25,
@@ -287,8 +287,8 @@
         "enemy": {
           "name": "守阶剑客·第2层",
           "stats": {
-            "health": 2896.02928,
-            "attack": 347.523513,
+            "health": 3185.632208,
+            "attack": 382.275864,
             "spirit": 104.897959,
             "qiRecovery": 8.522959,
             "physicalResist": 16.390306,
@@ -323,8 +323,8 @@
         "enemy": {
           "name": "守阶剑客·第3层",
           "stats": {
-            "health": 2949.491822,
-            "attack": 353.939019,
+            "health": 3244.441004,
+            "attack": 389.332921,
             "spirit": 105.97526,
             "qiRecovery": 8.600402,
             "physicalResist": 16.548071,
@@ -359,8 +359,8 @@
         "enemy": {
           "name": "守阶剑客·第4层",
           "stats": {
-            "health": 2988.713017,
-            "attack": 358.645562,
+            "health": 3287.584319,
+            "attack": 394.510118,
             "spirit": 106.874742,
             "qiRecovery": 8.673399,
             "physicalResist": 16.688525,
@@ -395,8 +395,8 @@
         "enemy": {
           "name": "守阶剑客·第5层",
           "stats": {
-            "health": 3043.31388,
-            "attack": 365.197667,
+            "health": 3347.645268,
+            "attack": 401.717434,
             "spirit": 107.956609,
             "qiRecovery": 8.750956,
             "physicalResist": 16.846622,
@@ -436,8 +436,8 @@
         "enemy": {
           "name": "守阶剑客·第6层",
           "stats": {
-            "health": 3098.627226,
-            "attack": 371.835268,
+            "health": 3408.489949,
+            "attack": 409.018795,
             "spirit": 109.041521,
             "qiRecovery": 8.828589,
             "physicalResist": 17.004901,
@@ -472,8 +472,8 @@
         "enemy": {
           "name": "守阶剑客·第7层",
           "stats": {
-            "health": 3138.965197,
-            "attack": 376.675826,
+            "health": 3452.861717,
+            "attack": 414.343409,
             "spirit": 109.944047,
             "qiRecovery": 8.901662,
             "physicalResist": 17.145649,
@@ -508,8 +508,8 @@
         "enemy": {
           "name": "守阶剑客·第8层",
           "stats": {
-            "health": 3195.442087,
-            "attack": 383.453049,
+            "health": 3514.986296,
+            "attack": 421.798354,
             "spirit": 111.033526,
             "qiRecovery": 8.97941,
             "physicalResist": 17.304255,
@@ -544,8 +544,8 @@
         "enemy": {
           "name": "守阶剑客·第9层",
           "stats": {
-            "health": 3236.466549,
-            "attack": 388.375985,
+            "health": 3560.113204,
+            "attack": 427.213584,
             "spirit": 111.937574,
             "qiRecovery": 9.052521,
             "physicalResist": 17.445148,
@@ -580,8 +580,8 @@
         "enemy": {
           "name": "守阶剑客·第10层",
           "stats": {
-            "health": 3294.122082,
-            "attack": 395.294648,
+            "health": 3623.53429,
+            "attack": 434.824113,
             "spirit": 113.031619,
             "qiRecovery": 9.130382,
             "physicalResist": 17.604076,
@@ -621,8 +621,8 @@
         "enemy": {
           "name": "守阶剑客·第11层",
           "stats": {
-            "health": 3352.518084,
-            "attack": 402.302169,
+            "health": 3687.769892,
+            "attack": 442.532386,
             "spirit": 114.128709,
             "qiRecovery": 9.20832,
             "physicalResist": 17.76318,
@@ -657,8 +657,8 @@
         "enemy": {
           "name": "听雨道人·第12层",
           "stats": {
-            "health": 3394.688313,
-            "attack": 407.362599,
+            "health": 3734.157144,
+            "attack": 448.098859,
             "spirit": 115.035801,
             "qiRecovery": 9.281507,
             "physicalResist": 17.904361,
@@ -693,8 +693,8 @@
         "enemy": {
           "name": "听雨道人·第13层",
           "stats": {
-            "health": 3454.288882,
-            "attack": 414.514666,
+            "health": 3799.71777,
+            "attack": 455.966133,
             "spirit": 116.137457,
             "qiRecovery": 9.359559,
             "physicalResist": 18.063782,
@@ -729,8 +729,8 @@
         "enemy": {
           "name": "听雨道人·第14层",
           "stats": {
-            "health": 3497.162068,
-            "attack": 419.659447,
+            "health": 3846.878275,
+            "attack": 461.625392,
             "spirit": 117.046072,
             "qiRecovery": 9.432785,
             "physicalResist": 18.205106,
@@ -765,8 +765,8 @@
         "enemy": {
           "name": "听雨道人·第15层",
           "stats": {
-            "health": 3557.982716,
-            "attack": 426.957929,
+            "health": 3913.780988,
+            "attack": 469.653722,
             "spirit": 118.152295,
             "qiRecovery": 9.51095,
             "physicalResist": 18.364839,
@@ -806,8 +806,8 @@
         "enemy": {
           "name": "听雨道人·第16层",
           "stats": {
-            "health": 3619.572664,
-            "attack": 434.34872,
+            "health": 3981.52993,
+            "attack": 477.783592,
             "spirit": 119.261562,
             "qiRecovery": 9.589192,
             "physicalResist": 18.524742,
@@ -842,8 +842,8 @@
         "enemy": {
           "name": "听雨道人·第17层",
           "stats": {
-            "health": 3663.621217,
-            "attack": 439.634545,
+            "health": 4029.983339,
+            "attack": 483.598,
             "spirit": 120.173221,
             "qiRecovery": 9.662494,
             "physicalResist": 18.666349,
@@ -878,8 +878,8 @@
         "enemy": {
           "name": "听雨道人·第18层",
           "stats": {
-            "health": 5005.689696,
-            "attack": 600.682764,
+            "health": 5506.258666,
+            "attack": 660.75104,
             "spirit": 124.878017,
             "qiRecovery": 9.830624,
             "physicalResist": 19.138877,
@@ -914,8 +914,8 @@
         "enemy": {
           "name": "听雨道人·第19层",
           "stats": {
-            "health": 5065.826254,
-            "attack": 607.899152,
+            "health": 5572.408879,
+            "attack": 668.689067,
             "spirit": 125.818235,
             "qiRecovery": 9.90464,
             "physicalResist": 19.282975,
@@ -950,8 +950,8 @@
         "enemy": {
           "name": "听雨道人·第20层",
           "stats": {
-            "health": 5151.929805,
-            "attack": 618.231578,
+            "health": 5667.122786,
+            "attack": 680.054736,
             "spirit": 126.994455,
             "qiRecovery": 9.984556,
             "physicalResist": 19.446469,
@@ -991,8 +991,8 @@
         "enemy": {
           "name": "听雨道人·第21层",
           "stats": {
-            "health": 5239.106615,
-            "attack": 628.692794,
+            "health": 5763.017276,
+            "attack": 691.562073,
             "spirit": 128.174176,
             "qiRecovery": 10.064558,
             "physicalResist": 19.610121,
@@ -1027,8 +1027,8 @@
         "enemy": {
           "name": "听雨道人·第22层",
           "stats": {
-            "health": 5300.862645,
-            "attack": 636.103516,
+            "health": 5830.94891,
+            "attack": 699.713868,
             "spirit": 129.117894,
             "qiRecovery": 10.138661,
             "physicalResist": 19.754506,
@@ -1063,8 +1063,8 @@
         "enemy": {
           "name": "镇岳守士·第23层",
           "stats": {
-            "health": 5389.772326,
-            "attack": 646.772681,
+            "health": 5928.749559,
+            "attack": 711.449949,
             "spirit": 130.302867,
             "qiRecovery": 10.218796,
             "physicalResist": 19.918456,
@@ -1099,8 +1099,8 @@
         "enemy": {
           "name": "镇岳守士·第24层",
           "stats": {
-            "health": 5452.518257,
-            "attack": 654.302191,
+            "health": 5997.770083,
+            "attack": 719.73241,
             "spirit": 131.248336,
             "qiRecovery": 10.292943,
             "physicalResist": 20.062983,
@@ -1135,8 +1135,8 @@
         "enemy": {
           "name": "镇岳守士·第25层",
           "stats": {
-            "health": 5543.182775,
-            "attack": 665.181936,
+            "health": 6097.501053,
+            "attack": 731.70013,
             "spirit": 132.43856,
             "qiRecovery": 10.373209,
             "physicalResist": 20.227226,
@@ -1176,8 +1176,8 @@
         "enemy": {
           "name": "镇岳守士·第26层",
           "stats": {
-            "health": 5634.961598,
-            "attack": 676.195389,
+            "health": 6198.457758,
+            "attack": 743.814928,
             "spirit": 133.632285,
             "qiRecovery": 10.453562,
             "physicalResist": 20.391621,
@@ -1212,8 +1212,8 @@
         "enemy": {
           "name": "镇岳守士·第27层",
           "stats": {
-            "health": 5699.368485,
-            "attack": 683.924215,
+            "health": 6269.305334,
+            "attack": 752.316637,
             "spirit": 134.581256,
             "qiRecovery": 10.527797,
             "physicalResist": 20.536429,
@@ -1248,8 +1248,8 @@
         "enemy": {
           "name": "镇岳守士·第28层",
           "stats": {
-            "health": 5792.93995,
-            "attack": 695.152792,
+            "health": 6372.233945,
+            "attack": 764.668071,
             "spirit": 135.780232,
             "qiRecovery": 10.608282,
             "physicalResist": 20.701112,
@@ -1284,8 +1284,8 @@
         "enemy": {
           "name": "镇岳守士·第29层",
           "stats": {
-            "health": 5858.360262,
-            "attack": 703.00323,
+            "health": 6444.196288,
+            "attack": 773.303553,
             "spirit": 136.730953,
             "qiRecovery": 10.68256,
             "physicalResist": 20.846059,
@@ -1320,8 +1320,8 @@
         "enemy": {
           "name": "镇岳守士·第30层",
           "stats": {
-            "health": 5953.746902,
-            "attack": 714.449625,
+            "health": 6549.121592,
+            "attack": 785.894588,
             "spirit": 137.935181,
             "qiRecovery": 10.763175,
             "physicalResist": 21.011027,
@@ -1361,8 +1361,8 @@
         "enemy": {
           "name": "镇岳守士·第31层",
           "stats": {
-            "health": 6050.290109,
-            "attack": 726.034811,
+            "health": 6655.31912,
+            "attack": 798.638292,
             "spirit": 139.14291,
             "qiRecovery": 10.843879,
             "physicalResist": 21.176141,
@@ -1397,8 +1397,8 @@
         "enemy": {
           "name": "镇岳守士·第32层",
           "stats": {
-            "health": 6117.413749,
-            "attack": 734.08965,
+            "health": 6729.155124,
+            "attack": 807.498615,
             "spirit": 140.097132,
             "qiRecovery": 10.918245,
             "physicalResist": 21.321363,
@@ -1433,8 +1433,8 @@
         "enemy": {
           "name": "镇岳守士·第33层",
           "stats": {
-            "health": 6215.810979,
-            "attack": 745.897318,
+            "health": 6837.392077,
+            "attack": 820.48705,
             "spirit": 141.310113,
             "qiRecovery": 10.999079,
             "physicalResist": 21.486755,
@@ -1469,8 +1469,8 @@
         "enemy": {
           "name": "照影真人·第34层",
           "stats": {
-            "health": 8483.362261,
-            "attack": 1018.003472,
+            "health": 9331.698487,
+            "attack": 1119.803819,
             "spirit": 146.516165,
             "qiRecovery": 11.179741,
             "physicalResist": 21.945641,
@@ -1505,8 +1505,8 @@
         "enemy": {
           "name": "照影真人·第35层",
           "stats": {
-            "health": 8575.853431,
-            "attack": 1029.102407,
+            "health": 9433.438774,
+            "attack": 1132.012648,
             "spirit": 147.500697,
             "qiRecovery": 11.254865,
             "physicalResist": 22.093107,
@@ -1546,8 +1546,8 @@
         "enemy": {
           "name": "照影真人·第36层",
           "stats": {
-            "health": 8712.162415,
-            "attack": 1045.45949,
+            "health": 9583.378657,
+            "attack": 1150.005439,
             "spirit": 148.783675,
             "qiRecovery": 11.337449,
             "physicalResist": 22.261405,
@@ -1582,8 +1582,8 @@
         "enemy": {
           "name": "照影真人·第37层",
           "stats": {
-            "health": 8806.068225,
-            "attack": 1056.728186,
+            "health": 9686.675048,
+            "attack": 1162.401005,
             "spirit": 149.770185,
             "qiRecovery": 11.412622,
             "physicalResist": 22.409009,
@@ -1618,8 +1618,8 @@
         "enemy": {
           "name": "照影真人·第38层",
           "stats": {
-            "health": 8944.952379,
-            "attack": 1073.39429,
+            "health": 9839.447617,
+            "attack": 1180.733719,
             "spirit": 151.059099,
             "qiRecovery": 11.495355,
             "physicalResist": 22.577574,
@@ -1654,8 +1654,8 @@
         "enemy": {
           "name": "照影真人·第39层",
           "stats": {
-            "health": 9085.486091,
-            "attack": 1090.258329,
+            "health": 9994.0347,
+            "attack": 1199.284162,
             "spirit": 152.351971,
             "qiRecovery": 11.578187,
             "physicalResist": 22.746268,
@@ -1690,8 +1690,8 @@
         "enemy": {
           "name": "照影真人·第40层",
           "stats": {
-            "health": 9181.775904,
-            "attack": 1101.813104,
+            "health": 10099.953494,
+            "attack": 1211.994414,
             "spirit": 153.342439,
             "qiRecovery": 11.653459,
             "physicalResist": 22.894146,
@@ -1731,8 +1731,8 @@
         "enemy": {
           "name": "照影真人·第41层",
           "stats": {
-            "health": 9324.939323,
-            "attack": 1118.992721,
+            "health": 10257.433255,
+            "attack": 1230.891993,
             "spirit": 154.641248,
             "qiRecovery": 11.736439,
             "physicalResist": 23.063101,
@@ -1767,8 +1767,8 @@
         "enemy": {
           "name": "照影真人·第42层",
           "stats": {
-            "health": 9422.677127,
-            "attack": 1130.721258,
+            "health": 10364.94484,
+            "attack": 1243.793384,
             "spirit": 155.633695,
             "qiRecovery": 11.811761,
             "physicalResist": 23.211114,
@@ -1803,8 +1803,8 @@
         "enemy": {
           "name": "照影真人·第43层",
           "stats": {
-            "health": 9568.502691,
-            "attack": 1148.220325,
+            "health": 10525.35296,
+            "attack": 1263.042358,
             "spirit": 156.93844,
             "qiRecovery": 11.89489,
             "physicalResist": 23.380329,
@@ -1839,8 +1839,8 @@
         "enemy": {
           "name": "照影真人·第44层",
           "stats": {
-            "health": 9716.039064,
-            "attack": 1165.924687,
+            "health": 10687.64297,
+            "attack": 1282.517156,
             "spirit": 158.247143,
             "qiRecovery": 11.978117,
             "physicalResist": 23.549666,
@@ -1875,8 +1875,8 @@
         "enemy": {
           "name": "观星散人·第45层",
           "stats": {
-            "health": 9816.221037,
-            "attack": 1177.946524,
+            "health": 10797.843141,
+            "attack": 1295.741176,
             "spirit": 159.243547,
             "qiRecovery": 12.053538,
             "physicalResist": 23.697947,
@@ -1916,8 +1916,8 @@
         "enemy": {
           "name": "观星散人·第46层",
           "stats": {
-            "health": 9966.475575,
-            "attack": 1195.977069,
+            "health": 10963.123133,
+            "attack": 1315.574776,
             "spirit": 160.558186,
             "qiRecovery": 12.136914,
             "physicalResist": 23.867538,
@@ -1952,8 +1952,8 @@
         "enemy": {
           "name": "观星散人·第47层",
           "stats": {
-            "health": 10068.139571,
-            "attack": 1208.176749,
+            "health": 11074.953528,
+            "attack": 1328.994424,
             "spirit": 161.55657,
             "qiRecovery": 12.212384,
             "physicalResist": 24.015951,
@@ -1988,8 +1988,8 @@
         "enemy": {
           "name": "观星散人·第48层",
           "stats": {
-            "health": 10221.145595,
-            "attack": 1226.537467,
+            "health": 11243.260155,
+            "attack": 1349.191214,
             "spirit": 162.877146,
             "qiRecovery": 12.295909,
             "physicalResist": 24.185792,
@@ -2024,8 +2024,8 @@
         "enemy": {
           "name": "观星散人·第49层",
           "stats": {
-            "health": 10375.925441,
-            "attack": 1245.111052,
+            "health": 11413.517985,
+            "attack": 1369.622157,
             "spirit": 164.201679,
             "qiRecovery": 12.379532,
             "physicalResist": 24.35575,
@@ -2060,8 +2060,8 @@
         "enemy": {
           "name": "观星散人·第50层",
           "stats": {
-            "health": 10480.095039,
-            "attack": 1257.611405,
+            "health": 11528.104543,
+            "attack": 1383.372546,
             "spirit": 165.20402,
             "qiRecovery": 12.455101,
             "physicalResist": 24.504426,
@@ -2101,8 +2101,8 @@
         "enemy": {
           "name": "观星散人·第51层",
           "stats": {
-            "health": 29849.023514,
-            "attack": 3581.882823,
+            "health": 36415.808687,
+            "attack": 4369.897044,
             "spirit": 186.122449,
             "qiRecovery": 13.028571,
             "physicalResist": 25.740338,
@@ -2128,7 +2128,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 127,
+          "spiritStones": 180,
           "items": []
         }
       },
@@ -2137,8 +2137,8 @@
         "enemy": {
           "name": "观星散人·第52层",
           "stats": {
-            "health": 30145.576243,
-            "attack": 3617.469153,
+            "health": 36777.603016,
+            "attack": 4413.312367,
             "spirit": 187.244898,
             "qiRecovery": 13.107143,
             "physicalResist": 25.895571,
@@ -2164,7 +2164,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 129,
+          "spiritStones": 184,
           "items": []
         }
       },
@@ -2173,8 +2173,8 @@
         "enemy": {
           "name": "观星散人·第53层",
           "stats": {
-            "health": 30595.743843,
-            "attack": 3671.489255,
+            "health": 37326.807488,
+            "attack": 4479.216891,
             "spirit": 188.638519,
             "qiRecovery": 13.192494,
             "physicalResist": 26.063051,
@@ -2200,7 +2200,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 131,
+          "spiritStones": 188,
           "items": []
         }
       },
@@ -2209,8 +2209,8 @@
         "enemy": {
           "name": "观星散人·第54层",
           "stats": {
-            "health": 31051.070729,
-            "attack": 3726.128494,
+            "health": 37882.306289,
+            "attack": 4545.876763,
             "spirit": 190.035371,
             "qiRecovery": 13.277925,
             "physicalResist": 26.230621,
@@ -2236,7 +2236,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 133,
+          "spiritStones": 192,
           "items": []
         }
       },
@@ -2245,8 +2245,8 @@
         "enemy": {
           "name": "观星散人·第55层",
           "stats": {
-            "health": 31354.830138,
-            "attack": 3762.579621,
+            "health": 38252.892768,
+            "attack": 4590.347138,
             "spirit": 191.161052,
             "qiRecovery": 13.356577,
             "physicalResist": 26.385998,
@@ -2277,7 +2277,7 @@
           ]
         },
         "dailyReward": {
-          "spiritStones": 135,
+          "spiritStones": 196,
           "items": []
         }
       },
@@ -2286,8 +2286,8 @@
         "enemy": {
           "name": "玄火丹师·第56层",
           "stats": {
-            "health": 31818.300784,
-            "attack": 3818.196095,
+            "health": 38818.326956,
+            "attack": 4658.199236,
             "spirit": 192.562752,
             "qiRecovery": 13.44213,
             "physicalResist": 26.553729,
@@ -2313,7 +2313,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 137,
+          "spiritStones": 200,
           "items": []
         }
       },
@@ -2322,8 +2322,8 @@
         "enemy": {
           "name": "玄火丹师·第57层",
           "stats": {
-            "health": 32126.415587,
-            "attack": 3855.169878,
+            "health": 39194.227016,
+            "attack": 4703.307251,
             "spirit": 193.690049,
             "qiRecovery": 13.520823,
             "physicalResist": 26.709179,
@@ -2349,7 +2349,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 139,
+          "spiritStones": 204,
           "items": []
         }
       },
@@ -2358,8 +2358,8 @@
         "enemy": {
           "name": "玄火丹师·第58层",
           "stats": {
-            "health": 32598.128434,
-            "attack": 3911.775413,
+            "health": 39769.716689,
+            "attack": 4772.366004,
             "spirit": 195.096595,
             "qiRecovery": 13.606497,
             "physicalResist": 26.87707,
@@ -2385,7 +2385,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 141,
+          "spiritStones": 208,
           "items": []
         }
       },
@@ -2394,8 +2394,8 @@
         "enemy": {
           "name": "玄火丹师·第59层",
           "stats": {
-            "health": 33075.187763,
-            "attack": 3969.022533,
+            "health": 40351.729071,
+            "attack": 4842.20749,
             "spirit": 196.506375,
             "qiRecovery": 13.692251,
             "physicalResist": 27.045049,
@@ -2421,7 +2421,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 143,
+          "spiritStones": 212,
           "items": []
         }
       },
@@ -2430,8 +2430,8 @@
         "enemy": {
           "name": "玄火丹师·第60层",
           "stats": {
-            "health": 33390.688971,
-            "attack": 4006.882674,
+            "health": 40736.640545,
+            "attack": 4888.396862,
             "spirit": 197.636903,
             "qiRecovery": 13.771025,
             "physicalResist": 27.200643,
@@ -2462,7 +2462,7 @@
           ]
         },
         "dailyReward": {
-          "spiritStones": 145,
+          "spiritStones": 216,
           "items": []
         }
       },
@@ -2471,8 +2471,8 @@
         "enemy": {
           "name": "玄火丹师·第61层",
           "stats": {
-            "health": 33876.160803,
-            "attack": 4065.1393,
+            "health": 41328.91618,
+            "attack": 4959.469946,
             "spirit": 199.05153,
             "qiRecovery": 13.856901,
             "physicalResist": 27.368778,
@@ -2498,7 +2498,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 147,
+          "spiritStones": 220,
           "items": []
         }
       },
@@ -2507,8 +2507,8 @@
         "enemy": {
           "name": "玄火丹师·第62层",
           "stats": {
-            "health": 34196.118874,
-            "attack": 4103.534268,
+            "health": 41719.265026,
+            "attack": 5006.311807,
             "spirit": 200.183674,
             "qiRecovery": 13.935715,
             "physicalResist": 27.524443,
@@ -2534,7 +2534,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 149,
+          "spiritStones": 224,
           "items": []
         }
       },
@@ -2543,8 +2543,8 @@
         "enemy": {
           "name": "玄火丹师·第63层",
           "stats": {
-            "health": 34690.10421,
-            "attack": 4162.812507,
+            "health": 42321.927136,
+            "attack": 5078.631259,
             "spirit": 201.603149,
             "qiRecovery": 14.021712,
             "physicalResist": 27.692737,
@@ -2570,7 +2570,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 151,
+          "spiritStones": 228,
           "items": []
         }
       },
@@ -2579,8 +2579,8 @@
         "enemy": {
           "name": "玄火丹师·第64层",
           "stats": {
-            "health": 35189.628617,
-            "attack": 4222.755437,
+            "health": 42931.346913,
+            "attack": 5151.761633,
             "spirit": 203.025855,
             "qiRecovery": 14.10779,
             "physicalResist": 27.861114,
@@ -2606,7 +2606,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 153,
+          "spiritStones": 232,
           "items": []
         }
       },
@@ -2615,8 +2615,8 @@
         "enemy": {
           "name": "玄火丹师·第65层",
           "stats": {
-            "health": 35517.156601,
-            "attack": 4262.058792,
+            "health": 43330.931053,
+            "attack": 5199.711726,
             "spirit": 204.161231,
             "qiRecovery": 14.186684,
             "physicalResist": 28.016921,
@@ -2647,7 +2647,7 @@
           ]
         },
         "dailyReward": {
-          "spiritStones": 155,
+          "spiritStones": 236,
           "items": []
         }
       },
@@ -2656,8 +2656,8 @@
         "enemy": {
           "name": "玄火丹师·第66层",
           "stats": {
-            "health": 36025.3694,
-            "attack": 4323.044324,
+            "health": 43950.950668,
+            "attack": 5274.114075,
             "spirit": 205.588785,
             "qiRecovery": 14.272883,
             "physicalResist": 28.185452,
@@ -2683,7 +2683,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 157,
+          "spiritStones": 240,
           "items": []
         }
       },
@@ -2692,8 +2692,8 @@
         "enemy": {
           "name": "守阶剑客·第67层",
           "stats": {
-            "health": 49082.568037,
-            "attack": 5889.908161,
+            "health": 59880.733005,
+            "attack": 7185.687956,
             "spirit": 211.918299,
             "qiRecovery": 14.481631,
             "physicalResist": 28.558333,
@@ -2719,7 +2719,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 159,
+          "spiritStones": 244,
           "items": []
         }
       },
@@ -2728,8 +2728,8 @@
         "enemy": {
           "name": "守阶剑客·第68层",
           "stats": {
-            "health": 49532.860243,
-            "attack": 5943.943227,
+            "health": 60430.089496,
+            "attack": 7251.610737,
             "spirit": 213.08385,
             "qiRecovery": 14.56128,
             "physicalResist": 28.715403,
@@ -2755,7 +2755,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 161,
+          "spiritStones": 248,
           "items": []
         }
       },
@@ -2764,8 +2764,8 @@
         "enemy": {
           "name": "守阶剑客·第69层",
           "stats": {
-            "health": 50235.050942,
-            "attack": 6028.206114,
+            "health": 61286.762149,
+            "attack": 7354.411459,
             "spirit": 214.590979,
             "qiRecovery": 14.649468,
             "physicalResist": 28.886169,
@@ -2791,7 +2791,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 163,
+          "spiritStones": 252,
           "items": []
         }
       },
@@ -2800,8 +2800,8 @@
         "enemy": {
           "name": "守阶剑客·第70层",
           "stats": {
-            "health": 50691.560074,
-            "attack": 6082.987213,
+            "health": 61843.70329,
+            "attack": 7421.2444,
             "spirit": 215.758388,
             "qiRecovery": 14.729164,
             "physicalResist": 29.043315,
@@ -2832,7 +2832,7 @@
           ]
         },
         "dailyReward": {
-          "spiritStones": 165,
+          "spiritStones": 256,
           "items": []
         }
       },
@@ -2841,8 +2841,8 @@
         "enemy": {
           "name": "守阶剑客·第71层",
           "stats": {
-            "health": 51405.802205,
-            "attack": 6168.696269,
+            "health": 62715.07869,
+            "attack": 7525.809448,
             "spirit": 217.271093,
             "qiRecovery": 14.817492,
             "physicalResist": 29.214236,
@@ -2868,7 +2868,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 167,
+          "spiritStones": 260,
           "items": []
         }
       },
@@ -2877,8 +2877,8 @@
         "enemy": {
           "name": "守阶剑客·第72层",
           "stats": {
-            "health": 52127.922066,
-            "attack": 6255.350649,
+            "health": 63596.064921,
+            "attack": 7631.527792,
             "spirit": 218.787514,
             "qiRecovery": 14.905912,
             "physicalResist": 29.385237,
@@ -2904,7 +2904,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 169,
+          "spiritStones": 264,
           "items": []
         }
       },
@@ -2913,8 +2913,8 @@
         "enemy": {
           "name": "守阶剑客·第73层",
           "stats": {
-            "health": 52595.015542,
-            "attack": 6311.401864,
+            "health": 64165.918961,
+            "attack": 7699.910274,
             "spirit": 219.958639,
             "qiRecovery": 14.9857,
             "physicalResist": 29.54253,
@@ -2940,7 +2940,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 171,
+          "spiritStones": 268,
           "items": []
         }
       },
@@ -2949,8 +2949,8 @@
         "enemy": {
           "name": "守阶剑客·第74层",
           "stats": {
-            "health": 53329.432175,
-            "attack": 6399.531861,
+            "health": 65061.907254,
+            "attack": 7807.42887,
             "spirit": 221.480635,
             "qiRecovery": 15.074261,
             "physicalResist": 29.713683,
@@ -2976,7 +2976,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 173,
+          "spiritStones": 272,
           "items": []
         }
       },
@@ -2985,8 +2985,8 @@
         "enemy": {
           "name": "守阶剑客·第75层",
           "stats": {
-            "health": 53802.886347,
-            "attack": 6456.346358,
+            "health": 65639.521343,
+            "attack": 7876.742557,
             "spirit": 222.653619,
             "qiRecovery": 15.154096,
             "physicalResist": 29.871049,
@@ -3017,7 +3017,7 @@
           ]
         },
         "dailyReward": {
-          "spiritStones": 175,
+          "spiritStones": 276,
           "items": []
         }
       },
@@ -3026,8 +3026,8 @@
         "enemy": {
           "name": "守阶剑客·第76层",
           "stats": {
-            "health": 54549.744914,
-            "attack": 6545.969395,
+            "health": 66550.688795,
+            "attack": 7986.082662,
             "spirit": 224.181189,
             "qiRecovery": 15.242796,
             "physicalResist": 30.042354,
@@ -3053,7 +3053,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 177,
+          "spiritStones": 280,
           "items": []
         }
       },
@@ -3062,8 +3062,8 @@
         "enemy": {
           "name": "守阶剑客·第77层",
           "stats": {
-            "health": 55304.759794,
-            "attack": 6636.571174,
+            "health": 67471.806949,
+            "attack": 8096.616832,
             "spirit": 225.712477,
             "qiRecovery": 15.331587,
             "physicalResist": 30.213736,
@@ -3089,7 +3089,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 179,
+          "spiritStones": 284,
           "items": []
         }
       },
@@ -3098,8 +3098,8 @@
         "enemy": {
           "name": "听雨道人·第78层",
           "stats": {
-            "health": 55789.058748,
-            "attack": 6694.687044,
+            "health": 68062.651673,
+            "attack": 8167.518194,
             "spirit": 226.889177,
             "qiRecovery": 15.411515,
             "physicalResist": 30.371248,
@@ -3125,7 +3125,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 181,
+          "spiritStones": 288,
           "items": []
         }
       },
@@ -3134,8 +3134,8 @@
         "enemy": {
           "name": "听雨道人·第79层",
           "stats": {
-            "health": 56556.767456,
-            "attack": 6786.812086,
+            "health": 68999.256296,
+            "attack": 8279.910745,
             "spirit": 228.426038,
             "qiRecovery": 15.500447,
             "physicalResist": 30.542779,
@@ -3161,7 +3161,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 183,
+          "spiritStones": 292,
           "items": []
         }
       },
@@ -3170,8 +3170,8 @@
         "enemy": {
           "name": "听雨道人·第80层",
           "stats": {
-            "health": 57047.573828,
-            "attack": 6845.708852,
+            "health": 69598.04007,
+            "attack": 8351.764799,
             "spirit": 229.604596,
             "qiRecovery": 15.580421,
             "physicalResist": 30.700363,
@@ -3202,7 +3202,7 @@
           ]
         },
         "dailyReward": {
-          "spiritStones": 185,
+          "spiritStones": 296,
           "items": []
         }
       },
@@ -3211,8 +3211,8 @@
         "enemy": {
           "name": "听雨道人·第81层",
           "stats": {
-            "health": 57828.125278,
-            "attack": 6939.375028,
+            "health": 70550.312839,
+            "attack": 8466.037534,
             "spirit": 231.147033,
             "qiRecovery": 15.669492,
             "physicalResist": 30.872042,
@@ -3238,7 +3238,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 187,
+          "spiritStones": 300,
           "items": []
         }
       },
@@ -3247,8 +3247,8 @@
         "enemy": {
           "name": "听雨道人·第82层",
           "stats": {
-            "health": 58617.119494,
-            "attack": 7034.054344,
+            "health": 71512.885783,
+            "attack": 8581.5463,
             "spirit": 232.693186,
             "qiRecovery": 15.758656,
             "physicalResist": 31.043796,
@@ -3274,7 +3274,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 189,
+          "spiritStones": 304,
           "items": []
         }
       },
@@ -3283,8 +3283,8 @@
         "enemy": {
           "name": "听雨道人·第83层",
           "stats": {
-            "health": 59119.036541,
-            "attack": 7094.284389,
+            "health": 72125.22458,
+            "attack": 8655.026955,
             "spirit": 233.875461,
             "qiRecovery": 15.838723,
             "physicalResist": 31.201524,
@@ -3310,7 +3310,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 191,
+          "spiritStones": 308,
           "items": []
         }
       },
@@ -3319,8 +3319,8 @@
         "enemy": {
           "name": "听雨道人·第84层",
           "stats": {
-            "health": 80491.072972,
-            "attack": 9658.928758,
+            "health": 98199.109026,
+            "attack": 11783.893085,
             "spirit": 240.735759,
             "qiRecovery": 16.060741,
             "physicalResist": 31.569701,
@@ -3346,7 +3346,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 193,
+          "spiritStones": 312,
           "items": []
         }
       },
@@ -3355,8 +3355,8 @@
         "enemy": {
           "name": "听雨道人·第85层",
           "stats": {
-            "health": 81174.232278,
-            "attack": 9740.907863,
+            "health": 99032.563379,
+            "attack": 11883.907593,
             "spirit": 241.946593,
             "qiRecovery": 16.141522,
             "physicalResist": 31.728488,
@@ -3387,7 +3387,7 @@
           ]
         },
         "dailyReward": {
-          "spiritStones": 195,
+          "spiritStones": 316,
           "items": []
         }
       },
@@ -3396,8 +3396,8 @@
         "enemy": {
           "name": "听雨道人·第86层",
           "stats": {
-            "health": 82269.478113,
-            "attack": 9872.337379,
+            "health": 100368.763298,
+            "attack": 12044.251602,
             "spirit": 243.57927,
             "qiRecovery": 16.232849,
             "physicalResist": 31.902306,
@@ -3423,7 +3423,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 197,
+          "spiritStones": 320,
           "items": []
         }
       },
@@ -3432,8 +3432,8 @@
         "enemy": {
           "name": "听雨道人·第87层",
           "stats": {
-            "health": 83376.460626,
-            "attack": 10005.175276,
+            "health": 101719.281964,
+            "attack": 12206.313837,
             "spirit": 245.21615,
             "qiRecovery": 16.324282,
             "physicalResist": 32.076194,
@@ -3459,7 +3459,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 199,
+          "spiritStones": 324,
           "items": []
         }
       },
@@ -3468,8 +3468,8 @@
         "enemy": {
           "name": "听雨道人·第88层",
           "stats": {
-            "health": 84074.909314,
-            "attack": 10088.989109,
+            "health": 102571.389363,
+            "attack": 12308.566713,
             "spirit": 246.431184,
             "qiRecovery": 16.405168,
             "physicalResist": 32.235131,
@@ -3495,7 +3495,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 201,
+          "spiritStones": 328,
           "items": []
         }
       },
@@ -3504,8 +3504,8 @@
         "enemy": {
           "name": "镇岳守士·第89层",
           "stats": {
-            "health": 85200.052455,
-            "attack": 10224.006294,
+            "health": 103944.063995,
+            "attack": 12473.287679,
             "spirit": 248.074365,
             "qiRecovery": 16.496757,
             "physicalResist": 32.409162,
@@ -3531,7 +3531,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 203,
+          "spiritStones": 332,
           "items": []
         }
       },
@@ -3540,8 +3540,8 @@
         "enemy": {
           "name": "镇岳守士·第90层",
           "stats": {
-            "health": 85907.648672,
-            "attack": 10308.91783,
+            "health": 104807.33138,
+            "attack": 12576.879753,
             "spirit": 249.2915,
             "qiRecovery": 16.577696,
             "physicalResist": 32.568173,
@@ -3572,7 +3572,7 @@
           ]
         },
         "dailyReward": {
-          "spiritStones": 205,
+          "spiritStones": 336,
           "items": []
         }
       },
@@ -3581,8 +3581,8 @@
         "enemy": {
           "name": "镇岳守士·第91层",
           "stats": {
-            "health": 87051.162904,
-            "attack": 10446.139552,
+            "health": 106202.418743,
+            "attack": 12744.290253,
             "spirit": 250.940983,
             "qiRecovery": 16.669443,
             "physicalResist": 32.742346,
@@ -3608,7 +3608,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 207,
+          "spiritStones": 340,
           "items": []
         }
       },
@@ -3617,8 +3617,8 @@
         "enemy": {
           "name": "镇岳守士·第92层",
           "stats": {
-            "health": 88206.820582,
-            "attack": 10584.818458,
+            "health": 107612.32111,
+            "attack": 12913.478519,
             "spirit": 252.594666,
             "qiRecovery": 16.761296,
             "physicalResist": 32.916587,
@@ -3644,7 +3644,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 209,
+          "spiritStones": 344,
           "items": []
         }
       },
@@ -3653,8 +3653,8 @@
         "enemy": {
           "name": "镇岳守士·第93层",
           "stats": {
-            "health": 88930.07843,
-            "attack": 10671.6094,
+            "health": 108494.695685,
+            "attack": 13019.363468,
             "spirit": 253.816003,
             "qiRecovery": 16.842339,
             "physicalResist": 33.075744,
@@ -3680,7 +3680,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 211,
+          "spiritStones": 348,
           "items": []
         }
       },
@@ -3689,8 +3689,8 @@
         "enemy": {
           "name": "镇岳守士·第94层",
           "stats": {
-            "health": 90104.473239,
-            "attack": 10812.536788,
+            "health": 109927.457352,
+            "attack": 13191.294881,
             "spirit": 255.475988,
             "qiRecovery": 16.934349,
             "physicalResist": 33.250125,
@@ -3716,7 +3716,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 213,
+          "spiritStones": 352,
           "items": []
         }
       },
@@ -3725,8 +3725,8 @@
         "enemy": {
           "name": "镇岳守士·第95层",
           "stats": {
-            "health": 90837.087907,
-            "attack": 10900.450556,
+            "health": 110821.247247,
+            "attack": 13298.549678,
             "spirit": 256.699426,
             "qiRecovery": 17.015445,
             "physicalResist": 33.409355,
@@ -3757,7 +3757,7 @@
           ]
         },
         "dailyReward": {
-          "spiritStones": 215,
+          "spiritStones": 356,
           "items": []
         }
       },
@@ -3766,8 +3766,8 @@
         "enemy": {
           "name": "镇岳守士·第96层",
           "stats": {
-            "health": 92030.435721,
-            "attack": 11043.65228,
+            "health": 112277.13158,
+            "attack": 13473.255782,
             "spirit": 258.365714,
             "qiRecovery": 17.107612,
             "physicalResist": 33.583875,
@@ -3793,7 +3793,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 217,
+          "spiritStones": 360,
           "items": []
         }
       },
@@ -3802,8 +3802,8 @@
         "enemy": {
           "name": "镇岳守士·第97层",
           "stats": {
-            "health": 93236.345132,
-            "attack": 11188.361422,
+            "health": 113748.341061,
+            "attack": 13649.800935,
             "spirit": 260.036203,
             "qiRecovery": 17.199884,
             "physicalResist": 33.758461,
@@ -3829,7 +3829,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 219,
+          "spiritStones": 364,
           "items": []
         }
       },
@@ -3838,8 +3838,8 @@
         "enemy": {
           "name": "镇岳守士·第98层",
           "stats": {
-            "health": 93985.00141,
-            "attack": 11278.200163,
+            "health": 114661.70172,
+            "attack": 13759.404199,
             "spirit": 261.263841,
             "qiRecovery": 17.281085,
             "physicalResist": 33.917835,
@@ -3865,7 +3865,7 @@
           "items": []
         },
         "dailyReward": {
-          "spiritStones": 221,
+          "spiritStones": 368,
           "items": []
         }
       },
@@ -3874,8 +3874,8 @@
         "enemy": {
           "name": "镇岳守士·第99层",
           "stats": {
-            "health": 95210.239511,
-            "attack": 11425.228744,
+            "health": 116156.492203,
+            "attack": 13938.779068,
             "spirit": 262.940632,
             "qiRecovery": 17.373516,
             "physicalResist": 34.092557,
@@ -3906,7 +3906,7 @@
           ]
         },
         "dailyReward": {
-          "spiritStones": 223,
+          "spiritStones": 372,
           "items": []
         }
       }

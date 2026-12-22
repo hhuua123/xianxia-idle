@@ -54,6 +54,7 @@ export function advanceSectDay(
   if (day <= state.sect.dayIndex) return state;
   const next = clonePlayerState(state);
   next.sect.dayIndex = day;
+  delete next.sect.deepRetreat;
   return next;
 }
 function validBalance(n: number) {
@@ -370,7 +371,6 @@ export function betraySect(
   pruneLegacyBookAllowance(next);
   for (const skill of GONGFA.filter((s) => s.sectId === old)) {
     delete next.skills.learned[skill.id];
-    next.daoCodex = next.daoCodex.filter((id) => !id.startsWith(`${skill.id}:`));
     if (next.skills.originSkillId === skill.id)
       next.skills.originSkillId = next.skills.learned.gf_common_origin
         ? 'gf_common_origin'
@@ -378,8 +378,6 @@ export function betraySect(
     next.skills.activeSkillIds = next.skills.activeSkillIds.filter((id) => id !== skill.id);
     next.skills.passiveSkillIds = next.skills.passiveSkillIds.filter((id) => id !== skill.id);
   }
-  for (const [id, grant] of Object.entries(next.legacyCodexGrants ?? {}))
-    if (grant.legacySectId === old) delete next.legacyCodexGrants![id];
   next.sect.activeDuty = null;
   next.sect.dutyHistory = [];
   next.sect.currentSectId = null;
@@ -455,6 +453,17 @@ export function validSectState(value: unknown): boolean {
     s.completedBountyIds.some((id) => !SECT_CONFIG.bounties.some((b) => b.id === id) && !SECT_PROGRESSION.bounties.some((b) => b.id === id))
   )
     return false;
+  if (s.deepRetreat !== undefined) {
+    const r = s.deepRetreat;
+    if (!r || r.day !== s.dayIndex || !Number.isSafeInteger(r.floor) ||
+        r.floor < 1 || r.floor > SECT_PROGRESSION.retreat.heartBarriers.length ||
+        !Array.isArray(r.gains) || !r.gains.every(n => typeof n === 'string' && /^[1-9][0-9]*$/.test(n)) ||
+        !r.report || !Array.isArray(r.report.logs) || !r.report.logs.length ||
+        !['player', 'heart_barrier', null].includes(r.report.winner) ||
+        r.report.roster?.length !== 2 || r.report.roster[0].id !== 'player' ||
+        r.report.roster[1].id !== 'heart_barrier' ||
+        r.gains.length !== r.floor - Number(r.report.winner !== 'player')) return false;
+  }
   if (s.retreatReceipt !== undefined && (!s.retreatReceipt || !Number.isSafeInteger(s.retreatReceipt.day) ||
     s.retreatReceipt.day !== s.retreatDay || !['foundation','jindan','yuanying'].includes(s.retreatReceipt.tier) ||
     typeof s.retreatReceipt.gainMicro !== 'string' || !/^[1-9][0-9]*$/.test(s.retreatReceipt.gainMicro))) return false;

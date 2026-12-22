@@ -1,0 +1,542 @@
+/* 门下卷宗固定题签与底栏，切换操作只换内页。 */
+.lobby-subview-content:has(.dt-shell) {
+  padding-block: 10px;
+}
+.pu-friends:has(.dt-shell) > nav:first-child {
+  margin-bottom: 8px;
+}
+.dt-shell {
+  --ink: #293e37;
+  --tea: #695739;
+  --gold: #b49762;
+  --paper: #fcf8edeb;
+  display: grid;
+  grid-template-rows: 40px minmax(0, 1fr) 35px;
+  width: 100%;
+  height: clamp(432px, calc(100dvh - 204px), 620px);
+  max-width: 980px;
+  margin: auto;
+  border: 1px solid var(--gold);
+  border-radius: 15px 4px;
+  overflow: hidden;
+  text-align: center;
+  background: #f6f0df;
+  color: var(--ink);
+  font: 500 16px/1.45 var(--font-scroll);
+  box-shadow: 0 4px 14px #54380b12;
+}
+.dt-shell.dt-sect {
+  grid-template-rows: minmax(0, 1fr) 30px;
+  height: clamp(352px, calc(100dvh - 295px), 535px);
+}
+.dt-shell * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.dt-shell :is(h3, p, small) {
+  margin: 0;
+  color: inherit;
+  line-height: 1.4;
+}
+.dt-shell small {
+  font-size: 14px;
+  color: var(--tea);
+}
+.dt-shell h3 {
+  font: 700 clamp(22px, 2.2vw, 32px) / 1.4 var(--font-realm);
+  letter-spacing: 0.08em;
+}
+.dt-shell button {
+  cursor: pointer;
+}
+.dt-shell button:disabled {
+  cursor: default;
+}
+.dt-shell .dt-nav {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  background: #fbf6e8d9;
+  border-bottom: 1px solid #b4976277;
+}
+.dt-nav button,
+.dt-note,
+.dt-scrolls button,
+.dt-hall aside button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+}
+.dt-nav button {
+  flex: 1;
+  max-width: 185px;
+  position: relative;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.dt-nav button[aria-pressed='true'] {
+  color: #175746;
+  background: linear-gradient(transparent, #44756124);
+  box-shadow: inset 0 -3px #317061;
+}
+.dt-shell .dt-note {
+  display: block;
+  padding: 5px 10px;
+  font-size: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  border-top: 1px solid #c8b487;
+  color: var(--tea);
+  background: #faf5e7;
+}
+.dt-empty,
+.dt-recruit,
+.dt-hall {
+  background:
+    linear-gradient(90deg, #fdf8eea6, transparent),
+    url('/assets/disciples/gate.jpg') center/cover;
+}
+.dt-empty,
+.dt-recruit,
+.dt-paper,
+.dt-body,
+.dt-duel,
+.dt-results {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.dt-row,
+.dt-scrolls,
+.dt-seats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.dt-shell[data-tier],
+.dt-shell [data-tier='blue'] {
+  --seal: #355c91;
+}
+.dt-shell [data-tier='purple'] {
+  --seal: #744c8b;
+}
+.dt-shell [data-tier='gold'] {
+  --seal: #965619;
+}
+.dt-shell [data-tier='cyan'] {
+  --seal: #127869;
+}
+.dt-recruit {
+  justify-content: space-between;
+  gap: 0;
+  padding: 2.5% 0 2%;
+  background-image: linear-gradient(#fcf8ed59, transparent 50%, #fbefce4a), url('/assets/disciples/gate.jpg');
+}
+.dt-recruit header,
+.dt-duel > h3,
+.dt-duel > p {
+  text-shadow:
+    0 0 6px #fff,
+    0 0 12px #fff;
+  background: radial-gradient(ellipse, #fff8e5e6, transparent 75%);
+  padding: 0 26px;
+}
+.dt-scrolls {
+  width: min(96%, 680px);
+  flex: 1;
+  min-height: 0;
+  gap: 2%;
+}
+.dt-scrolls button,
+.dt-hall aside button[aria-pressed] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #b8a57a96;
+  border-radius: 12px 3px;
+  background: #fcf8ecde;
+  box-shadow: 0 3px 8px #4c341715;
+}
+.dt-scrolls button {
+  width: 22%;
+  height: 85%;
+  max-height: 195px;
+  flex-direction: column;
+  color: var(--seal);
+  line-height: 1.3;
+}
+.dt-scrolls button img {
+  height: 62%;
+  width: 95%;
+  min-height: 0;
+  object-fit: contain;
+}
+.dt-scrolls button[aria-pressed='true'],
+.dt-hall aside button[aria-pressed='true'] {
+  border-color: var(--seal);
+  box-shadow:
+    0 0 0 2px var(--seal),
+    inset 0 0 0 3px #cfa86144;
+  background: #fffaf0;
+}
+.dt-paper,
+.dt-results {
+  width: min(96%, 580px);
+  padding: 12px;
+  border: 1px solid #b49b63;
+  border-radius: 16px 4px;
+  background: var(--paper);
+  gap: 5px;
+}
+.dt-paper strong {
+  color: var(--seal);
+}
+.dt-hall {
+  display: grid;
+  grid-template-columns: min(23%, 210px) minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px;
+}
+.dt-hall aside {
+  display: grid;
+  grid-template-rows: 30px repeat(3, minmax(0, 1fr)) 30px;
+  gap: 10px;
+  min-height: 0;
+}
+.dt-hall aside button[aria-label] {
+  color: #25463e;
+  font-size: 25px;
+  line-height: 1;
+  transform: rotate(90deg);
+  width: 30px;
+  justify-self: center;
+  background: var(--paper);
+  border-radius: 50%;
+}
+.dt-hall aside button[aria-label]:first-child {
+  grid-row: 1;
+}
+.dt-hall aside button[aria-label]:last-child {
+  grid-row: 5;
+}
+.dt-hall aside button:disabled {
+  opacity: 0.45;
+}
+.dt-hall aside button[aria-pressed] {
+  gap: 8px;
+  padding: 4px;
+  color: var(--seal);
+}
+.dt-hall aside span {
+  max-width: 58%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.dt-hall aside small,
+.dt-wash small {
+  display: block;
+}
+.dt-hall aside img,
+.dt-seats img {
+  width: 35%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+}
+.dt-unit {
+  display: grid;
+  min-height: 0;
+  grid-template-rows: minmax(110px, 1fr) 40px minmax(195px, 1fr);
+  border-radius: 10px 3px;
+  overflow: hidden;
+  border: 1px solid var(--gold);
+}
+.dt-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5%;
+  text-align: left;
+  background: linear-gradient(90deg, #fdf8ea57, #fdf8eaed 60%, #fdf8eab3);
+}
+.dt-hero > img {
+  height: 90%;
+  max-width: 39%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px double #ad8e5c;
+  box-shadow: 0 2px 16px #58462121;
+  background: #f6ecdb;
+}
+.dt-hero h3 {
+  color: var(--seal);
+  letter-spacing: 0;
+}
+.dt-meter {
+  margin: 6px 0 2px;
+  background: #d8ceb9;
+  height: 7px;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.dt-meter i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #478c7e, #21554b);
+}
+.dt-body {
+  background: var(--paper);
+  gap: 7px;
+}
+.dt-wash {
+  width: min(98%, 390px);
+  display: grid;
+  align-items: center;
+  grid-template-columns: 48px 1fr auto;
+  text-align: left;
+  gap: 9px;
+}
+.dt-wash img {
+  width: 100%;
+}
+.dt-body label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dt-body input {
+  width: 180px;
+  padding: 4px 8px;
+  background: #fffcf3;
+  color: var(--ink);
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+}
+.dt-body .game-select {
+  width: min(90%, 300px);
+}
+.dt-shell .seal-button.game-btn--custom {
+  min-width: 86px;
+  min-height: 35px;
+  height: 38px;
+  padding: 4px 14px;
+  background: linear-gradient(145deg, #366c5d, #17403a);
+  color: #fff5d7;
+  border: 1px solid var(--gold);
+  border-radius: 14px 4px;
+  box-shadow: inset 0 0 0 2px #fff8c224;
+  font: 600 15px/1.35 var(--font-realm);
+}
+.dt-shell .seal-button.game-btn--custom.seal-gold {
+  background: linear-gradient(150deg, #fbe7ad, #d5af69);
+  color: #58320e;
+}
+.dt-shell .seal-button.game-btn--custom.seal-ink {
+  background: #f9f3e4;
+  color: #423a30;
+}
+.dt-shell .seal-button.game-btn--custom.seal-cinnabar {
+  background: #8a3c2c;
+}
+.dt-shell .seal-button:disabled {
+  opacity: 0.52;
+  filter: saturate(0.6);
+}
+.dt-duel {
+  justify-content: flex-start;
+  padding: 10px 0;
+  background:
+    linear-gradient(#fffcf28c, #fffcf230),
+    url('/assets/disciples/duel.jpg') center/cover;
+}
+.dt-duel > .dt-row {
+  width: min(96%, 545px);
+}
+.dt-duel > p {
+  margin: auto;
+}
+.dt-duel .dt-nav {
+  flex: 1;
+  border: 1px solid #bcab83;
+  border-radius: 6px;
+  height: 36px;
+}
+.dt-seats {
+  width: min(96%, 630px);
+  min-height: 0;
+  flex: 1;
+}
+.dt-seats > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 95%;
+  max-height: 232px;
+  flex: 1;
+  padding: 5px 3px;
+  background: #fcf6e7dc;
+  border-radius: 44% 44% 6px 6px;
+  border: 1px solid #bda067;
+}
+.dt-seats img,
+.dt-seats > div > span {
+  height: auto;
+  max-height: 60%;
+  width: min(85%, 136px);
+  min-height: 0;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.dt-seats button.game-select {
+  width: 98%;
+  padding: 3px 5px;
+  min-height: 32px;
+  font-size: 14px;
+}
+.dt-seats button.game-select img {
+  display: none;
+}
+.dt-results {
+  flex: 1;
+  justify-content: space-evenly;
+}
+.dt-results > div {
+  width: 100%;
+  border-top: 1px solid #b4976261;
+  padding-top: 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.dt-results small {
+  grid-column: 1/-1;
+}
+@media (max-width: 650px) {
+  .dt-shell {
+    font-size: 14px;
+  }
+  .dt-shell small {
+    font-size: 12px;
+  }
+  .dt-shell.dt-sect {
+    font-size: 13px;
+  }
+  .dt-hall {
+    grid-template-columns: 1fr;
+    grid-template-rows: 54px minmax(0, 1fr);
+    gap: 6px;
+    padding: 6px;
+  }
+  .dt-hall aside {
+    grid-template-rows: 1fr;
+    grid-template-columns: 21px repeat(3, minmax(0, 1fr)) 21px;
+    gap: 4px;
+  }
+  .dt-hall aside button[aria-label] {
+    transform: none;
+    width: 20px;
+    align-self: center;
+  }
+  .dt-hall aside button[aria-label]:last-child {
+    grid-column: 5;
+    grid-row: 1;
+  }
+  .dt-hall aside button[aria-pressed] {
+    font-size: 13px;
+    gap: 3px;
+    padding: 1px;
+  }
+  .dt-unit {
+    grid-template-rows: minmax(96px, 1fr) 35px minmax(152px, 1fr);
+  }
+  .dt-hero > img {
+    height: auto;
+    width: min(28%, 112px);
+    max-height: 95%;
+  }
+  .dt-paper,
+  .dt-duel,
+  .dt-results,
+  .dt-body {
+    gap: 4px;
+  }
+  .dt-paper,
+  .dt-results {
+    padding: 5px;
+  }
+  .dt-wash {
+    grid-template-columns: 37px 1fr auto;
+    width: 94%;
+  }
+  .dt-row,
+  .dt-seats {
+    gap: 6px;
+  }
+  .dt-shell .seal-button.game-btn--custom {
+    height: 34px;
+    min-height: 34px;
+    min-width: 76px;
+    padding: 3px 8px;
+    font-size: 14px;
+  }
+  .dt-shell .dt-note {
+    font-size: 13px;
+  }
+  .dt-seats > div {
+    gap: 3px;
+  }
+  .dt-results > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+  }
+  .dt-results small {
+    width: 100%;
+  }
+}
+.scroll-modal.dt-dialog {
+  width: min(96vw, 870px);
+  max-width: none;
+}
+.dt-dialog .scroll-modal-page {
+  padding: 10px;
+}
+.dt-dialog .dt-sect {
+  height: min(535px, calc(100dvh - 174px));
+}
+.dt-shell .seal-button-label {
+  color: inherit;
+}
+@media (min-width: 761px) {
+  .pu-friends .dt-shell {
+    height: clamp(432px, calc(100dvh - 220px), 620px);
+  }
+}
+@media (max-width: 760px) {
+  .pu-friends .dt-shell {
+    height: clamp(425px, calc(100dvh - 140px), 620px);
+  }
+}
+
+.dt-shell .seal-button.seal-cinnabar .seal-button-label {
+  color: #ffebd4;
+}
+.dt-depot {
+  background: none;
+  border: 0;
+  color: #246053;
+}
+.dt-depot:enabled {
+  border-bottom: 1px solid var(--gold);
+}

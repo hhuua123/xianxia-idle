@@ -168,6 +168,8 @@ const REASONS: Record<string, string> = {
   pet_join_sect_required: '需先拜入宗门',
   pet_species_locked: '该物种尚未解锁（主人筑基后开放）',
   pet_bag_full: '灵兽袋已满',
+  pet_unbound_missing: '未认主灵兽数量已变化，请重新选择',
+  item_locked: '灵兽已锁定，请先解锁',
   pet_id_overflow: '灵兽编号已用尽',
   pet_starter_pending: '已有一只待领的初始灵兽',
   pet_starter_species: '初始灵兽只能在青狼、灵蛇、山猿中选择',

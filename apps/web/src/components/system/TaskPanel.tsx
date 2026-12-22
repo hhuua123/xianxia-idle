@@ -1,3 +1,4 @@
+import { DesktopScrollArea } from '../phone/PhonePages';
 import { GameButton } from '../game/GameButton';
 import { moduleUnlocked } from '@xianxia/shared';
 import { useState } from 'react';
@@ -62,7 +63,7 @@ export function TaskPanel({ submit, busy, goPanel, onCheckin }: { onCheckin: () 
         </header>
         <ActivityTrack submit={submit} busy={busy} />
         <FretRule>今日任务</FretRule>
-        <ul className="sys-tasks">
+        <DesktopScrollArea label="今日任务"><ul className="sys-tasks">
           {tasks.map(({ task, lock, progress, done, points, focus }) => {
             const dest = taskDestination(task);
             return (
@@ -82,7 +83,7 @@ export function TaskPanel({ submit, busy, goPanel, onCheckin }: { onCheckin: () 
               </li>
             );
           })}
-        </ul>
+        </ul></DesktopScrollArea>
       </article>
       <article className="sys-board is-shop">
         <header className="sys-board-head">

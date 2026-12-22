@@ -471,7 +471,7 @@ it('权威回放原子计入每日扫荡次数，已通关拒绝开荒，独立�
     bossDefeated: true,
     claimedMilestones: [],
   };
-  save.state.mapProgress.dailySweepsByRealm = { qingshilin: 29 };
+  save.state.mapProgress.dailySweepsByRealm = { qingshilin: 49 };
   save.state=g.addItem(save.state,'map_token',2).nextState;
   save.state.stamina.reserve = 60;
   db.saves.set(userId, save);
@@ -486,7 +486,7 @@ it('权威回放原子计入每日扫荡次数，已通关拒绝开荒，独立�
 
   const last = await sync({ baseVersion: 1, actions: [sweep(1)] });
   expect(last.statusCode).toBe(200);
-  expect(last.json().state.mapProgress.dailySweepsByRealm).toEqual({ qingshilin: 30 });
+  expect(last.json().state.mapProgress.dailySweepsByRealm).toEqual({ qingshilin: 50 });
   // 已通关秘境不能再开荒探索，只能扫荡。
   const explore = { kind: 'map', command: { type: 'explore', realmId: 'qingshilin', path: 0 } };
   expect((await sync({ baseVersion: 2, actions: [explore] })).statusCode).toBe(422);
@@ -716,14 +716,14 @@ it('丹成九转单炉仅服务端保存随机值，登录同步与请求恢复�
   const save=await fundArtifact();
   let p=g.joinSect(save.state,'qingyun').nextState;
   p.resources.spiritStone=g.unitsToMicros(30000);
-  for(const id of g.ART.raw)p=g.addItem(p,id,4).nextState;
+  for(const id of g.ART.raw)p=g.addItem(p,id,80).nextState;
   const apply=(intent:g.ArtifactIntent)=>{
     const r=g.executeArtifact(p,p.artifacts.serial+1,intent,{keyLow:1,keyHigh:2},now);
     expect(r.ok,r.reason).toBe(true);
     p=r.nextState;
   };
   apply(craftArtifact.intent);
-  for(let i=1;i<=10;i++)apply({type:'strength',id:1,raw:g.selectArtifactMaterials(p,i<=5?1:2)});
+  for(let i=1;i<=10;i++)apply({type:'strength',id:1,raw:g.artifactStrengthMaterials(p.artifacts.list[0])});
   apply({type:'awaken',id:1,slot:'skill',choice:14});
   p.artifacts.learned.push(12);
   apply({type:'reshape',id:1,form:0,prefix:0,middle:0,skill:12,passive:-1,trigger:-1,branch:-1,raw:g.selectArtifactMaterials(p,2)});
@@ -787,4 +787,40 @@ it('祈仙阶按服务端定价，同一笔购买重复提交不重复扣费发�
     expect(response.json().state.commerce.qixian.daily.secret_rainbow_stone).toBe(5);
   }
   expect(g.countUnlockedItem((await db.getSave(userId)).state,'secret_rainbow_stone')).toBe(5);
+});
+
+it('道徒云存档按服务器时间驻守，掉落先寄存，领取断线重试不会发两次',async()=>{
+  const save=await db.getSave(userId);
+  save.state.realm.realmId='jindan';
+  save.state.lifespan.base=g.getRealmConfig('jindan').baseLifespan;
+  save.state.mapProgress.realms.qingshilin={exploration:30,bossDefeated:true,claimedMilestones:[]};
+  save.state=g.addItem(save.state,'disciple_recruit_blue',10).nextState;
+  db.saves.set(userId,save);
+  const day=save.state.stamina.lastResetDayKey;
+  function submit(baseVersion:number,serial:number,command:g.DiscipleCommand){
+    return sync({baseVersion,qiRequestId:String(serial+1).repeat(32),actions:[{kind:'disciples',serial,day,command}]});
+  }
+  const draw=await submit(1,0,{type:'recruit',tier:'blue',count:10});
+  expect(draw.statusCode).toBe(200);
+  const station=await submit(2,1,{type:'station',id:1,realmId:'qingshilin'});
+  expect(station.statusCode).toBe(200);
+  const start=station.json().state;
+  now+=g.DISCIPLE_RULES.roundMs*3+100;
+  const away=await sync({baseVersion:3,actions:[]});
+  expect(away.statusCode).toBe(200);
+  const p=away.json().state,u=p.disciples.units[0];
+  expect(u.pending).toBe(3);
+  expect(u.depot.spiritStones).toBeGreaterThan(0);
+  expect(p.mapProgress.dailySweepsByRealm).toEqual({qingshilin:3});
+  expect(p.stamina.current).toBe(start.stamina.current);
+  expect(g.countUnlockedItem(p,'map_token')).toBe(0);
+  const claim=()=>submit(4,2,{type:'claim',id:1});
+  const first=await claim();
+  expect(first.statusCode).toBe(200);
+  expect(first.json().state.resources.spiritStone).toBe(p.resources.spiritStone+g.unitsToMicros(u.depot.spiritStones));
+  expect(first.json().state.disciples.units[0].pending).toBe(0);
+  const retry=await claim();
+  expect(retry.statusCode).toBe(200);
+  expect(retry.json().state).toEqual(first.json().state);
+  expect((await db.getSave(userId)).version).toBe(5);
 });

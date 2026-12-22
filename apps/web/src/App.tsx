@@ -1,3 +1,4 @@
+import { useMusicScene } from './music/backgroundMusic';
 import { TabBackContext } from './components/game/GameBackButton';
 import { moduleUnlocked } from '@xianxia/shared';
 import { startHotUpdates } from './services/hotUpdate';
@@ -77,6 +78,9 @@ export default function App() {
       clearRootJourney();
   }, [rootJourney, sync.generation, saveEpoch, clearRootJourney]);
   const forbiddenOpen=useTrialJourney(s=>s.forbiddenOpen);
+  const exploring = tab === 'market' || tab === 'map' || tab === 'friends' || tab === 'sect';
+  useMusicScene(!!sync.profile && !sync.needsReauth && exploring &&
+    (tab === 'sect' && forbiddenOpen ? 'battle' : 'travel'));
   const forgingOpen=useForgingJourney(s=>s.open);
   const alchemyJourney=useAlchemyJourney();
   const canReturnAlchemy=alchemyJourney.active && alchemyJourney.generation===sync.generation && alchemyJourney.epoch===saveEpoch && (tab==='map'||tab==='cave');

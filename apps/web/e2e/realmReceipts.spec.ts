@@ -4,7 +4,7 @@ import { enterWithPlayer, storePlayer } from './accountHelpers';
 import { navigateTo } from './lobbyHelpers';
 const g = ('default' in shared ? shared.default : shared) as typeof shared;
 
-async function enter(page: Page, name: string, wood = 0) {
+async function enter(page: Page, name: string, wood = 0, stones = 0) {
   const p = g.applyDailyStaminaReset(
     g.createInitialPlayerState(),
     g.getMapDayKey(Math.floor(Date.now() / 1000)),
@@ -13,6 +13,7 @@ async function enter(page: Page, name: string, wood = 0) {
   p.lifespan.base = g.getRealmConfig('yuanying').baseLifespan;
   p.mapProgress.lessons = [...g.GUIDE_MODULES];
   p.resources.wood = g.unitsToMicros(wood);
+  p.resources.spiritStone = g.unitsToMicros(stones);
   await enterWithPlayer(page, p, { autoFlush: false });
   await navigateTo(page, '大地图');
   await page.getByRole('button', { name: '进入秘境地图' }).press('Enter');
@@ -112,4 +113,39 @@ test('界面余额过期时，服务端明确拒绝应显示缺少的材料并�
   await expect(page.locator('.action-notice-stack')).toContainText('洞府灵木不足');
   await expect(auto).toBeDisabled();
   expect((await storePlayer(page)).dailyRealms?.serial ?? 0).toBe(0);
+});
+
+test('重置和扫荡回执断线自动恢复，只扣费和发奖一次',async({page})=>{
+  await enter(page,'冰凤岛',0,2000);
+  await page.locator('.secret-primary').click();
+  const battle=page.getByRole('dialog',{name:'秘境守关战报'});
+  await battle.getByRole('button',{name:'跳过直达结算'}).click();
+  await battle.getByRole('button',{name:'关闭',exact:true}).click();
+  const ids:string[]=[],sweepIds:string[]=[];
+  await page.route('**/api/sync/**',async route=>{
+    const request=route.request().postDataJSON();
+    const kind=request.actions.at(-1)?.command?.type;
+    if(kind!=='reset'&&kind!=='sweep')return route.continue();
+    const attempts=kind==='reset'?ids:sweepIds;
+    attempts.push(request.qiRequestId);
+    const response=await route.fetch();
+    if(attempts.length===1)return route.abort();
+    return route.fulfill({response});
+  });
+  await page.locator('.secret-reset').click();
+  await page.getByRole('button',{name:'确认重置'}).click();
+  await expect(page.locator('.secret-progress')).toContainText('0/6',{timeout:9000});
+  expect(ids).toHaveLength(2);
+  expect(ids[0]).toBe(ids[1]);
+  const p=await storePlayer(page);
+  expect(p.dailyRealms).toMatchObject({serial:2,resets:{ice:1},cleared:{ice:0}});
+  expect(g.resourceUnits(p.resources.spiritStone)).toBe(150);
+  await page.locator('.secret-sweep').click();
+  await expect(page.getByRole('dialog',{name:'扫荡完成'})).toContainText('150',{timeout:9000});
+  expect(sweepIds).toHaveLength(2);
+  expect(sweepIds[0]).toBe(sweepIds[1]);
+  expect(sweepIds[0]).not.toBe(ids[0]);
+  const after=await storePlayer(page);
+  expect(after.dailyRealms).toMatchObject({serial:3,cleared:{ice:1},receipt:{sweepFrom:1}});
+  expect(g.resourceUnits(after.resources.spiritStone)).toBe(300);
 });

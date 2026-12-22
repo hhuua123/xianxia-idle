@@ -1,3 +1,4 @@
+import { validSoulMix } from './soulSand';
 import {vesselKind} from '../config/foundry';
 import { ringSlots, RING_BAGS } from './qixianConfig';
 import progression from '../config/progression.json';
@@ -67,6 +68,7 @@ export function validInventoryState(
       typeof entry.locked !== 'boolean'
     )
       return false;
+    if (entry.soulMix !== undefined && (!entry.forgedRolls || cfg.realmGrade!==4 || !validSoulMix(entry.soulMix))) return false;
     if (entry.forgedRolls !== undefined) {
       const base=getGearConfig(entry.itemId)?.statBonuses, rolls=entry.forgedRolls;
       if(!base||!rolls||typeof rolls!=='object'||Array.isArray(rolls)||Object.keys(rolls).length!==Object.keys(base).length||

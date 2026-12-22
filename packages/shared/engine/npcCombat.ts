@@ -17,7 +17,7 @@ import { COMBAT_STAT_IDS, type BattleSkill, type CombatStatId, type CombatStats,
 import { getRealmBaseAttributes } from './attributeConfig';
 import { REALMS } from './config';
 import { deepFreeze, expectArray, expectNonNegativeInt, expectPositiveInt, expectRecord, expectString, makeFail, type Fail } from './configValidate';
-import { GONGFA, GONGFA_RULES, SKILL_SYSTEM_VERSION, meetsGongfaRealm, type GongfaCategory, type GongfaDefinition, type GongfaForm, type ManualTier } from './gongfaConfig';
+import { NPC_GONGFA, GONGFA_RULES, SKILL_SYSTEM_VERSION, meetsGongfaRealm, type GongfaCategory, type GongfaDefinition, type GongfaForm, type ManualTier } from './gongfaConfig';
 import { NPC_ROSTER_CONFIG, NPC_ROSTER_REALMS, getRosterNpc, type NpcRosterConfig, type RosterNpc, type RosterRealmId } from './npcRoster';
 import { keyedUniform } from './prng';
 import { SKILL_CONFIG, getGearConfig } from './skillConfig';
@@ -63,7 +63,7 @@ export function validateNpcCombatFile(raw: unknown, roster: NpcRosterConfig = NP
   const gear = {} as Record<RosterRealmId, { items: string[]; shareBpByPeriod: number[] }>;
   for (const realmId of NPC_ROSTER_REALMS) {
     const factor = expectPositiveInt(powerRaw[realmId], 'attackHealthBp.' + realmId, fail);
-    if (factor > BP) fail('攻血折算不能超过 10000');
+    if (factor > BP * 2) fail('攻血倍率不能超过 20000');
     attackHealthBp[realmId] = factor;
     const periods = REALMS.find((realm) => realm.id === realmId)!.periodNames.length;
     gongfaLevelBpByPeriod[realmId] = bpList(levelRaw[realmId], `gongfaLevelBpByPeriod.${realmId}`, periods, fail);
@@ -131,7 +131,7 @@ function pickGongfa(npc: RosterNpc, cfg: NpcCombatConfig): NpcGongfaSlot[] {
   const capacity = GONGFA_RULES.capacities[realmId];
   const levelBp = cfg.gongfaLevelBpByPeriod[realmId][periodIndex];
   return CATEGORIES.flatMap((category) => {
-    const ranked = (sectId: string) => GONGFA
+    const ranked = (sectId: string) => NPC_GONGFA
       .filter((skill) => skill.sectId === sectId && skill.category === category)
       .flatMap((skill) => {
         const form = bestForm(skill, realmId);
@@ -175,7 +175,7 @@ export function computeNpcCombatProfile(
   const gongfa = pickGongfa(npc, cfg);
   let originPercent: { stat: CombatStatId; pp: number } | undefined;
   for (const slot of gongfa) {
-    const skill = GONGFA.find((s) => s.id === slot.skillId)!;
+    const skill = NPC_GONGFA.find((s) => s.id === slot.skillId)!;
     const form = skill.forms.find((f) => f.tier === slot.manualTier)!;
     const row = form.levels[slot.level - 1];
     add(form.effect?.kind === 'constant_evade' ? { ...row.flatStats, evade: row.effectValues?.pp } : row.flatStats);

@@ -15,7 +15,7 @@ export function AlchemyForgeLedger({player,onClose}:{player:PlayerState;onClose:
       <span>{name}{slots&&<small>已扩充 {used*slots} 格</small>}</span>
       <span>已用 {used}</span><b>可用 {max-used}</b>
     </li>;
-  return <ScrollModal open title="丹器详情" onClose={onClose} closePosition="top-right">
+  return <ScrollModal scrollBody open title="丹器详情" onClose={onClose} closePosition="top-right">
     <section className="danqi-ledger">
       <h3>芥子袋 · 纳戒共 {inventoryCapacity(player)} 格</h3>
       <ul>

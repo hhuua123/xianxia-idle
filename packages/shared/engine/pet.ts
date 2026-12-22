@@ -1,4 +1,6 @@
+import {soulCapacity,soulCapacityNeeded,soulBonus,soulDiscount} from './soulEffects';
 import {pavilionPetPurchases} from './petState';
+import {unboundPetItem, unboundPetSpecies} from './petConfig';
 import { artifactTraining } from './artifactLife';
 import {COMBAT_STAT_IDS} from '../types/combat';
 import {petV3OwnerNode} from './petV3';
@@ -26,8 +28,10 @@ const noCost = (): Cost => ({qi: 0, stones: 0, items: {}});
 const feedItem = (realm: PetRealm) => `pet_feed_${realm}`;
 const breakItem = (realm: PetRealm) => `pet_break_${realm}`;
 const starterSpecies = PET_SPECIES.slice(0, 3);
+export const petNeedsRandom = (command: PetCommand) =>
+  ['v3Refine', 'v3Dissolve', 'v3DissolveUnbound', 'v3Bind', 'starter', 'claimPending', 'exchangePet'].includes(command.type);
 const quota = {pet_coupon: 4, pet_essence: 2, pet_marrow: 2};
-const mainCapacity = (state: PlayerState) => getSpiritArrayLevel(state.spiritArrayLevel, state.qiEconomyRulesVersion).poolCapacity;
+const mainCapacity = (state: PlayerState) => soulCapacity(state,getSpiritArrayLevel(state.spiritArrayLevel, state.qiEconomyRulesVersion).poolCapacity);
 const dayClaim = (state: PlayerState, kind: string) => `${kind}:${state.stamina.lastResetDayKey}`;
 const hasQuestAccess = (state: PlayerState) => state.sect.currentSectId !== null;
 const everJoined = (state: PlayerState) => hasQuestAccess(state) || state.sect.welcomeGiftClaimed.length > 0;
@@ -55,12 +59,30 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context, random
   const currentDay = pets.day.key === day && day >= 0;
   const requireDay = () => require(currentDay, 'pet_world_day_unavailable');
   const canAdopt = () => everJoined(state) || pets.claims.includes('join');
-  const checkAdopt = (species: PetSpecies) => {
+  const checkSpecies = (species: PetSpecies) => {
     require(canAdopt(), 'pet_join_sect_required');
     require(index >= (starterSpecies.includes(species) ? 0 : 1), 'pet_species_locked');
+  };
+  const checkAdopt = (species: PetSpecies) => {
+    checkSpecies(species);
     require(pets.owned.length < capacity, 'pet_bag_full');
     require(pets.nextPetId < Number.MAX_SAFE_INTEGER, 'pet_id_overflow');
   };
+  // 预览按最高产出检查纳戒余量，不抽取随机数，也不向客户端承诺具体数量。
+  const reserve: Grant = {};
+  const dissolve = (species: PetSpecies, grade: number, quantity: number) => {
+    const [min, max] = PET_V3.dissolveRanges[grade - 1];
+    const id = 'pet_blood_' + species + '_wisp';
+    if (!random) {
+      reserve[id] = (reserve[id] ?? 0) + max * quantity;
+      return;
+    }
+    for (let i = 0; i < quantity; i++)
+      grant[id] = (grant[id] ?? 0) + min + Math.floor(random() * (max - min + 1));
+  };
+  const stacks = cmd.type === 'v3Bind' ? [{instanceId: cmd.instanceId, quantity: 1}]
+    : cmd.type === 'v3DissolveUnbound' ? cmd.stacks : undefined;
+  let bindSpecies: PetSpecies | undefined;
   const isBusy = (id: number) => context.battlePetIds?.has(id) ?? false;
   const canConsume = (item: PetInstance) => !item.locked && pets.activePetId !== item.petId && !isBusy(item.petId);
   const hasInvestment = (item: PetInstance) => item.periodIndex !== 0 || item.progress !== 0 ||
@@ -85,9 +107,9 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context, random
       const ownerRealm=petRealmIndex(state.realm.realmId);
       const ownerNode=ownerRealm<0?-1:PET_V3.realmStarts[ownerRealm]+10*state.realm.periodIndex+state.realm.layer-1;
       const trained=trainPetV3(next.v3,next.bloodStage,ownerNode);const price=artifactTraining(state, trained.qi, !!trained.pill);
-      cost.qi=price.paid;
+      cost.qi=trained.pill?price.paid:soulDiscount(price.paid,soulBonus(state,'petCost'));
       if (price.refund) cost.qiRefund=price.refund;
-      if (price.saved) cost.qiSaved=price.saved;
+      if (price.saved||price.paid>cost.qi) cost.qiSaved=price.saved+price.paid-cost.qi;
       if(trained.pill)cost.items[trained.pill]=trained.pillCount;
       next.v3=trained.next;break;
     }
@@ -128,7 +150,25 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context, random
     case 'v3Dissolve':
       if(!next?.v3)break;
       require(canConsume(next),'pet_protected');
-      if(random){const range=PET_V3.dissolveRanges[next.bloodStage-1];grant['pet_blood_'+next.speciesId+'_wisp']=range[0]+Math.floor(random()*(range[1]-range[0]+1));}break;
+      dissolve(next.speciesId, next.bloodStage, 1);
+      break;
+    case 'v3Bind':
+    case 'v3DissolveUnbound':
+      for (const {instanceId, quantity} of stacks!) {
+        const entry = state.inventory.find(i => i.instanceId === instanceId);
+        const species = entry && unboundPetSpecies(entry.itemId);
+        if (!entry || !species || entry.quantity < quantity) {
+          require(false, 'pet_unbound_missing');
+          break;
+        }
+        require(!entry.locked, 'item_locked');
+        cost.items[entry.itemId] = (cost.items[entry.itemId] ?? 0) + quantity;
+        if (cmd.type === 'v3Bind') {
+          checkAdopt(species);
+          bindSpecies = species;
+        } else dissolve(species, 1, quantity);
+      }
+      break;
 
     case 'migrate':
       require(state.petSystemVersion === undefined, 'pet_already_migrated');
@@ -261,10 +301,12 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context, random
     }
     case 'buyPet':
       requireDay();
-      checkAdopt(cmd.speciesId);
+      require(v3, 'pet_v3_required');
+      checkSpecies(cmd.speciesId);
       require(state.commerce.unlockedFloor >= 1, 'pet_pavilion_locked');
       require(pavilionPetPurchases(pets.day) < PET_PAVILION.limit, 'pet_shop_limit');
       cost.stones = PET_PAVILION.stones;
+      grant[unboundPetItem(cmd.speciesId)] = 1;
       break;
     case 'exchangePet':
       checkAdopt(cmd.speciesId);
@@ -311,10 +353,10 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context, random
   require(state.resources.spiritStone >= unitsToMicros(cost.stones), 'pet_stones_insufficient');
   require(inventory.every(item => item.available >= item.required), 'pet_materials_insufficient');
   return {
-    cost, grant, missing, target: next,
+    cost, grant, missing, target: next, stacks, bindSpecies, reserve,
     capacity: {used: pets.owned.length, maximum: capacity},
     qi: {cost: cost.qi, available: state.spiritQi, capacity: mainCapacity(state), minArrayLevel: cost.qi === 0 ? null : state.qiEconomyRulesVersion
-      ? (state.qiV2 ? qiV2MinArray(cost.qi) : minimumQiArrayLevel(cost.qi)) : SPIRIT_ARRAY_LEVELS.find(row => row.poolCapacity >= cost.qi)?.level ?? null},
+      ? (state.qiV2 ? qiV2MinArray(soulCapacityNeeded(state,cost.qi)) : minimumQiArrayLevel(cost.qi)) : SPIRIT_ARRAY_LEVELS.find(row => row.poolCapacity >= cost.qi)?.level ?? null},
     stones: {cost: cost.stones, costMicro: unitsToMicros(cost.stones), availableMicro: state.resources.spiritStone},
     inventory,
     current: pet && {form: petForm(pet.speciesId, pet.bloodStage), stats: getPetPanel(pet)},
@@ -327,7 +369,13 @@ function executeStep(state: PlayerState, cmd: PetCommand, context: Context, rand
   if (plan.missing.length) return rejectAction(state, plan.missing[0]);
   let wallet = {...state, spiritQi: state.spiritQi - plan.cost.qi + (plan.cost.qiRefund ?? 0),
     resources: {...state.resources, spiritStone: state.resources.spiritStone - unitsToMicros(plan.cost.stones)}};
-  for (const cost of plan.inventory) {
+  // 纳戒认主和解灵只消费选中的实例。不能从其他同种堆叠补扣。
+  for (const row of plan.stacks ?? []) {
+    const result = removeItem(wallet, row.instanceId, row.quantity);
+    if (!result.ok) return rejectAction(state, result.reason);
+    wallet = result.nextState;
+  }
+  for (const cost of plan.stacks ? [] : plan.inventory) {
     let remaining = cost.required;
     for (const entry of wallet.inventory) {
       if (entry.locked || entry.itemId !== cost.itemId || remaining === 0) continue;
@@ -340,6 +388,12 @@ function executeStep(state: PlayerState, cmd: PetCommand, context: Context, rand
   }
   let deferStarter = false;
   const afterPayment = wallet;
+  let space = wallet;
+  for (const [id, quantity] of Object.entries(plan.reserve)) {
+    const result = addItem(space, id, quantity);
+    if (!result.ok) return rejectAction(state, result.reason);
+    space = result.nextState;
+  }
   for (const [itemId, quantity] of Object.entries(plan.grant)) {
     if (quantity === 0) continue;
     const result = addItem(wallet, itemId, quantity);
@@ -391,8 +445,8 @@ function executeStep(state: PlayerState, cmd: PetCommand, context: Context, rand
       break;
     case 'buyPet':
       pets.day.purchases[cmd.speciesId] = (pets.day.purchases[cmd.speciesId] ?? 0) + 1;
-      adopt(cmd.speciesId);
       break;
+    case 'v3Bind': adopt(plan.bindSpecies!); break;
     case 'exchangePet': adopt(cmd.speciesId); break;
     case 'active': pets.activePetId = cmd.petId; break;
     case 'lock': plan.target!.locked = cmd.locked; break;
@@ -460,9 +514,13 @@ const petPriceVersion = (state: PlayerState) => state.pets?.rulesVersion===3?PET
 function quoteSignature(state: PlayerState, command: PetCommand, offer: ReturnType<typeof getPetOffer>) {
   const dayBound = ['claimSect', 'buyMaterial', 'buyPet', 'exchangeOrb','v3Buy'].includes(command.type);
   return JSON.stringify([petPriceVersion(state), state.petSystemVersion ?? 1,
-    state.realm.realmId, state.realm.periodIndex, state.realm.layer, state.sect.currentSectId, state.pets?.rulesVersion, state.pets?.owned.map(p=>[p.petId,p.bloodStage,p.v3,p.locked]),
+    state.realm.realmId, state.realm.periodIndex, state.realm.layer, state.sect.currentSectId, state.pets?.rulesVersion, state.pets?.owned.map(p=>[p.petId,p.speciesId,p.bloodStage,p.v3,p.locked]),
     dayBound ? state.stamina.lastResetDayKey : null, command, offer.count,
-    offer.cost, offer.preview?.pet, offer.grant]);
+    offer.cost, offer.preview?.pet, offer.grant], (_key, value) => {
+      // PostgreSQL JSONB 读回后对象键序会变化。固定所有嵌套对象的键序，保留数组顺序和原值。
+      if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+      return Object.fromEntries(Object.keys(value).sort().map(k => [k, value[k]]));
+    });
 }
 
 function actionForOffer(state: PlayerState, command: PetCommand, offer: ReturnType<typeof getPetOffer>): PetAction {
@@ -482,7 +540,7 @@ export function executePetAction(state: PlayerState, action: PetAction, context:
   let offer = getPetOffer(state, action.command, context);
   if (offer.count === 0) return rejectAction(state, offer.stopReason ?? 'invalid_pet_action');
   if (action.petQuote !== quoteSignature(state, action.command, offer)) return rejectAction(state, 'stale_pet_quote');
-  if(state.pets?.rulesVersion===3 && ['v3Refine','v3Dissolve','starter','claimPending','buyPet','exchangePet'].includes(action.command.type)){
+  if(state.pets?.rulesVersion===3 && petNeedsRandom(action.command)){
     if(!seed)return rejectAction(state,'pet_random_seed_required');
     let cursor=0;const random=()=>formationRoll(seed,cursor++);
     let current=state,count=0,stopReason:string|null=null;const cost=noCost(),grant:Grant={};

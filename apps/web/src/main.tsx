@@ -1,3 +1,4 @@
+import { startBackgroundMusic } from './music/backgroundMusic';
 import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
@@ -30,6 +31,9 @@ if (!artifactPreview && !preview && !battlePreview && !query.has('secretRealmsPr
   const unlock = lockGameViewport();
   if (import.meta.hot) import.meta.hot.dispose(unlock);
 }
+const stopMusic = startBackgroundMusic();
+if (import.meta.hot && stopMusic) import.meta.hot.dispose(stopMusic);
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>{artifactPreview && ArtifactPreview ? <Suspense fallback={<div/>}><ArtifactPreview/></Suspense> : query.has('secretRealmsPreview')
     ? <Suspense fallback={<div />}><SecretRealmsPreview /></Suspense>

@@ -1,7 +1,7 @@
 import {EstateEntry} from '../cave/Estate';
 import { GameButton } from '../game/GameButton';
 import { ActionStatus } from '../game/ActionStatus';
-import { PhonePages } from '../phone/PhonePages';
+import { ScrollArea } from '../phone/PhonePages';
 import { ActionNotice, useActionNotice } from '../game/ActionNotice';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react';
 import {
@@ -110,8 +110,8 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
   const nextRow = array.next ? qiV2Array(array.next.level) : null;
   const arrival = useArrival(player.spiritQi);
   const incomeFloat = useIncomeFloat(income);
-  const fill = Math.min(100,player.spiritQi/row.capacity*100);
-  const full = player.spiritQi >= row.capacity;
+  const fill = Math.min(100,player.spiritQi/array.current.poolCapacity*100);
+  const full = player.spiritQi >= array.current.poolCapacity;
   const poolUnlock=qiV2PoolUnlock(player);
   const poolOpen = row.level >= poolUnlock;
   const poolCapacity=qiV2PoolCapacity(player);
@@ -154,7 +154,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
       </GameButton>
     </header>
 
-    <main className="lg-main re-main"><PhonePages label="灵根与聚灵阵">
+    <main className="lg-main re-main"><ScrollArea label="灵根与聚灵阵">
       <div className="re-layout">
         <section className="re-roots" aria-label="五行灵根">
           <div className="re-scene">
@@ -212,6 +212,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
             <footer className="re-growth-foot">
               {tested && !root.atMaxStage && <p className="re-cost">
                 <span>本次消耗</span><strong>{formatGameNumber(root.qiCost)}</strong><small>主阵灵气</small>
+                {!!root.relicDiscount && <em>仙鉴再减 {root.relicDiscount}%</em>}
                 {root.discountApplied && <em>已减 {pct(root.discountRate)} · 原 {formatGameNumber(root.baseCost)}</em>}
               </p>}
               {!tested
@@ -241,12 +242,12 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
               {incomeFloat && <small key={incomeFloat.id} className="re-income" aria-live="polite">灵气 +{formatGameNumber(incomeFloat.income.base)}
                 {!!incomeFloat.income.reserve && ` · 入灵池 ${formatGameNumber(incomeFloat.income.reserve)}`}
                 {!!incomeFloat.income.lost && ` · 散失 ${formatGameNumber(incomeFloat.income.lost)}`}</small>}
-              <p><strong>{formatGameNumber(player.spiritQi)}</strong><span> / {formatGameNumber(row.capacity)}</span>
+              <p><strong>{formatGameNumber(player.spiritQi)}</strong><span> / {formatGameNumber(array.current.poolCapacity)}</span>
                 {arrival && <em key={arrival.id} className="re-arrival" aria-hidden="true">+{formatGameNumber(arrival.amount)}</em>}</p>
               <span className="re-rate">每 5 秒 +{formatGameNumber(getNaturalQiPerRound(player))}{full && <b className="re-tag re-tag-warm">已满</b>}</span>
             </div>
             <div className="lg-pool re-meter" role="meter" aria-label="主阵灵气" aria-valuemin={0}
-              aria-valuenow={player.spiritQi} aria-valuemax={row.capacity}><i style={{width:`${fill}%`}}/></div>
+              aria-valuenow={player.spiritQi} aria-valuemax={array.current.poolCapacity}><i style={{width:`${fill}%`}}/></div>
           </div>
           <p className="re-pool">{poolOpen
             ? <>溢出入灵池 <b>{big(qi.pool)}{poolCapacity!==null && ` / ${formatGameNumber(poolCapacity)}`}</b><GameButton skin="link" fit type="button" className="lg-link" onClick={event=>openDetails('pool',event)}>提取 / 兑换 ›</GameButton></>
@@ -256,7 +257,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
           {nextRow ? <>
             <h4 className="re-sub">升至 {nextRow.level} 级后</h4>
             <dl className="re-compare" aria-label={`升至 ${nextRow.level} 级后`}>
-              <div><dt>主阵上限</dt><dd>{formatGameNumber(row.capacity)}<i aria-hidden="true">→</i><b>{formatGameNumber(nextRow.capacity)}</b></dd></div>
+              <div><dt>主阵上限</dt><dd>{formatGameNumber(array.current.poolCapacity)}<i aria-hidden="true">→</i><b>{formatGameNumber(array.next!.poolCapacity)}</b></dd></div>
               <div><dt>每 5 秒</dt><dd>{formatGameNumber(getNaturalQiPerRound(player))}<i aria-hidden="true">→</i><b>{formatGameNumber(getNaturalQiPerRound(player,nextRow.level))}</b></dd></div>
             </dl>
             <h4 className="re-sub">布阵材料 <small>持有 / 所需 · 点按前往洞府</small></h4>
@@ -287,7 +288,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
           {qi.frozen !== '0' && <p className="re-frozen">历史兑换凭据 {big(qi.frozen)} · 阵至 {poolUnlock} 级转入灵池</p>}
         </section>
       </div>
-    </PhonePages></main>
+    </ScrollArea></main>
 
     <footer className="lg-footer re-footer">
       <ActionNotice message={sync.qiActionPending ? '' : feedback || sync.qiActionNotice} announceInitial={false}/>

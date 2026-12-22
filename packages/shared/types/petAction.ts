@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { PET_APTITUDES, PET_REALMS, PET_SHOP_MATERIALS, PET_SPECIES } from './pet';
 
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER);
-const units = z.number().int().min(1).max(64);
+export const PET_BATCH_LIMIT = 64;
+const units = z.number().int().min(1).max(PET_BATCH_LIMIT);
 const speciesId = z.enum(PET_SPECIES);
 const realmId = z.enum(PET_REALMS);
 const potential = z.enum(['king', 'emperor']);
@@ -22,6 +23,12 @@ export const petCommandSchema = z.discriminatedUnion('type', [
   command('v3Buy', {itemId:z.string().min(1).max(80),quantity:units}),
   command('v3LegacyExchange', {itemId:z.string().min(1).max(80),speciesId,quantity:units}),
   command('v3Dissolve', {petId:id}),
+  command('v3Bind', {instanceId: id}),
+  command('v3DissolveUnbound', {
+    stacks: z.array(z.strictObject({instanceId: id, quantity: units})).min(1).max(PET_BATCH_LIMIT)
+      .refine(rows => new Set(rows.map(r => r.instanceId)).size === rows.length &&
+        rows.reduce((n, r) => n + r.quantity, 0) <= PET_BATCH_LIMIT),
+  }),
   command('v3Gift', {}),
   command('migrate', {}),
   command('starter', {speciesId}),

@@ -4,7 +4,6 @@ import {
   createInitialPlayerState,
   clonePlayerState,
   getWorldCycleStatus,
-  getNextFairYears,
   CYCLE_CONFIG,
   TRIAL_CONFIG,
   validateCycleFile,
@@ -22,8 +21,7 @@ import {
   challengeSwordArena,
   claimWendingDailyReward,
   prepareDajinPortal,
-  buyTianchuanFairItem,
-  getGongfaOfferQuote, getGongfaSource,
+  getGongfaOfferQuote,
   validEventState,
   REALMS,
   type PlayerState,
@@ -56,9 +54,9 @@ describe('12年轮换，9年囤货与3年绽放', () => {
     [12, 'calm', 1],
     [21, 'spirit_tide', 1],
     [24, 'calm', 2],
-    [33, 'tianchuan_fair', 2],
+    [33, 'alchemy_day', 2],
     [36, 'calm', 3],
-    [45, 'alchemy_day', 3],
+    [45, 'spirit_tide', 3],
   ] as const)('年份 %s → %s 轮次%s', (age, type, id) => {
     const s = getWorldCycleStatus(age);
     expect(s.type).toBe(type);
@@ -67,14 +65,13 @@ describe('12年轮换，9年囤货与3年绽放', () => {
     expect(s.remainingYears).toBeLessThanOrEqual(CYCLE_CONFIG.calmYears);
     expect(getWorldCycleStatus(age)).toEqual(s);
   });
-  it('非法年份拒绝、下期预告与易宝倒计时正确、配置拒绝缺项与错误门派投影', () => {
+  it('非法年份拒绝、两种天象交替预告、配置拒绝缺项与错误门派投影', () => {
     for (const age of [-1, NaN, Infinity]) expect(() => getWorldCycleStatus(age)).toThrow();
     expect(getWorldCycleStatus(10).nextEvent.id).toBe('spirit_tide');
     expect(getWorldCycleStatus(0).nextEvent.id).toBe('alchemy_day');
     expect(getWorldCycleStatus(12).nextEvent.id).toBe('spirit_tide');
-    expect(getNextFairYears(33)).toBe(0);
-    expect(getNextFairYears(34)).toBe(0);
-    expect(getNextFairYears(36)).toBe(33);
+    expect(getWorldCycleStatus(21).nextEvent.id).toBe('alchemy_day');
+    expect(getWorldCycleStatus(33).nextEvent.id).toBe('spirit_tide');
     expect(() => validateCycleFile({ ...CYCLE_CONFIG, order: [] })).toThrow();
     expect(() =>
       validateTrialsFile({
@@ -141,31 +138,6 @@ describe('12年轮换，9年囤货与3年绽放', () => {
     }
     expect(total).toBe(whole.summary.cultivationGainedMicro);
     expect(seconds.realm).toEqual(whole.nextState.realm);
-  });
-  it('易宝限购跨期恢复，非当期/余款不足/满包原子拒绝，输入冻结与领取记录持久', () => {
-    let p = ready();
-    const g = CYCLE_CONFIG.fairItems[0];
-    const quote = getGongfaOfferQuote(p, g.itemId)!;
-    const buy = (state: PlayerState) => buyTianchuanFairItem(state, quote.itemId, quote);
-    expect(buy(p).reason).toBe('fair_not_open');
-    p.age = 33;
-    deepFreeze(p);
-    const r = buy(p);
-    expect(r.ok).toBe(true);
-    expect(r.nextState.resources.spiritStone).toBe(
-      p.resources.spiritStone - unitsToMicros(g.price),
-    );
-    expect(r.nextState.fairPurchases.counts[getGongfaSource(g.itemId)!.legacyItemId]).toBe(1);
-    expect(buy(r.nextState).reason).toBe('fair_limit_reached');
-    const next = clonePlayerState(r.nextState);
-    next.age = 69;
-    expect(buy(next).ok).toBe(true);
-    const poor = clonePlayerState(p);
-    poor.resources.spiritStone = unitsToMicros(g.price) - 1;
-    expect(buy(poor).nextState).toBe(poor);
-    const full = withItem(p, 'gift_sword', 37);
-    expect(full.inventory).toHaveLength(38);
-    expect(buy(full).nextState).toBe(full);
   });
 });
 describe('禁地、问鼎与论剑首通', () => {
@@ -240,7 +212,7 @@ describe('禁地、问鼎与论剑首通', () => {
     expect(lost.detail?.won).toBe(false);
     expect(lost.nextState.trials.wendingMaxFloor).toBe(19);
     expect(lost.nextState.resources).toEqual(p.resources);
-    const full = withItem(ready(), 'gift_sword', 37);
+    const full = withItem(ready(), 'gift_sword', 47);
     expect(challengeSectForbidden(full, 1, seed).nextState).toBe(full);
     expect(challengeSectForbidden(ready(), 1, { keyLow: NaN, keyHigh: 2 }).ok).toBe(false);
   });
@@ -299,7 +271,6 @@ it('216组境界×本源×衰朽×重伤×天象边界分批逐微一致', () =>
             p.age = age;
             p.lifespan.base = decay ? age + 0.2 : 5000;
             p.skills.learned.manual_breath.level = level;
-            if (level === 9) p.daoCodex = ['manual_breath'];
             p.skills.originSkillId = 'manual_breath';
             p.cultivationBuff = { remainingSeconds: 1000, efficiencyRate: 1.25 };
             p.injury = { active: injury, healAtAge: age + 0.1 };

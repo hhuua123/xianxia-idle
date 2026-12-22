@@ -57,19 +57,19 @@ export function isRandom(a: g.ClientAction) {
   return (
     (a.kind === 'artifact' && ['craft','strength','ascend','wash'].includes(a.intent.type)) ||
     (a.kind==='growth' && a.command.type==='estate' && ['auction','visit'].includes(a.command.intent.type)) ||
-    a.kind === 'travel' ||
-    (a.kind === 'dailyRealm' && ['challenge','reveal','chord'].includes(a.command.type)) ||
+    a.kind === 'spiritPool' || a.kind === 'disciples' || a.kind === 'travel' ||
+    (a.kind === 'dailyRealm' && ['challenge','reveal','chord','towerStart'].includes(a.command.type)) ||
     (a.kind === 'growth' && a.command.type === 'enhance') ||
     (a.kind === 'sumeru' && a.command.type === 'start') ||
     (a.kind === 'system' && a.command.type === 'draw') ||
-    (a.kind === 'pet' && ['v3Refine','v3Dissolve','starter','claimPending','buyPet','exchangePet'].includes(a.command.type)) ||
+    (a.kind === 'pet' && g.petNeedsRandom(a.command)) ||
     a.kind === 'realmBreakthrough' ||
     a.kind === 'testRoots' ||
     a.kind === 'refineOre' ||
     a.kind === 'encounter' ||
     (a.kind === 'growth' && (a.command.type === 'craft' || a.command.type === 'alchemy'||a.command.type==='forging'&&a.command.intent.type==='craft')) ||
     (a.kind === 'commerce' && a.command.type === 'challenge') ||
-    (a.kind === 'sect' && (a.command.type === 'bounty' || a.command.type === 'tournament')) ||
+    (a.kind === 'sect' && (a.command.type === 'bounty' || a.command.type === 'deepRetreat' || a.command.type === 'tournament')) ||
     (a.kind === 'map' && ['explore', 'choice', 'sweep','autoRun','streetFight'].includes(a.command.type)) ||
     (a.kind === 'world' && ['tower', 'foundry', 'mifaGuard','forbidden', 'arena','xuanluChallenge','xuanluSweep'].includes(a.command.type))
   );
@@ -327,6 +327,7 @@ export class SyncService {
         g.getMapDayKey(Math.floor(now / 1000)),
       );
       state = g.advanceSectDay(state, Math.floor(now / 1000));
+      if (state.disciples) state = g.settleDisciples(state,now,privateActionSeed(before.rngSeed,-2n),before.state.mapProgress.dailySweepsByRealm);
       if (!parsed.data.actions.some(a => a.kind==='travel')) state = g.refreshTravel(state,now);
       if(before.state.bestiary?.historyVersion!==1){
         const historicalIds=await this.db.historicalBestiaryIds(userId);
@@ -356,11 +357,11 @@ export class SyncService {
         if (!result.ok && action.kind === 'sect' && action.command.type === 'tournament' &&
             (result.reason === 'inventory_full' || result.reason === 'resource_overflow'))
           return { status: 409, body: publicSave(before, before.lastSyncAt, result.reason, economicVersion, economicRulesVersion) };
-        if (!result.ok && ['retreat_token_limit','retreat_storage_full','retreat_already_claimed','retreat_realm_required',
+        if (!result.ok && ['deep_retreat_unavailable','deep_retreat_changed','retreat_token_limit','retreat_storage_full','retreat_already_claimed','retreat_realm_required',
           'workshop_tool_owned','workshop_realm_required','duty_requirements','bounty_realm_required',
           'bounty_already_completed','sect_donation_removed'].includes(result.reason ?? ''))
           return {status:409,body:{...publicSave(before,before.lastSyncAt,result.reason,economicVersion,economicRulesVersion)}};
-        if (!result.ok && (result.reason==='mifa_locked'||g.isDailyProgressionAction(action)||result.reason==='tower_salary_retired'))
+        if (!result.ok && (result.reason===g.MARKET_INJURY_MESSAGE||result.reason==='mifa_locked'||g.isDailyProgressionAction(action)||result.reason==='tower_salary_retired'))
           return {status:409,body:{...publicSave(before,before.lastSyncAt,result.reason,economicVersion,economicRulesVersion)}};
         if (!result.ok && (result.reason==='use_alchemy_workshop' ||
           (action.kind==='world' && action.command.type==='foundry')))

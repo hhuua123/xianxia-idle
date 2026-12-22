@@ -888,3 +888,8 @@ dialog.ct-result { width: min(360px, 93vw); text-align: center; }
 .ct-result section div, .ct-result strong { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .ct-result section div { flex-wrap: wrap; column-gap: 16px; }
 .ct-result img { width: 30px; height: 30px; object-fit: contain; }
+
+.ct-settings .scroll-modal-page { display: flex; flex-direction: column; max-height: calc(96dvh - 42px); }
+.ct-settings .scroll-modal-title { flex: none; }
+.ct-settings .scroll-modal-page > .phone-pages { height: auto; flex: auto; min-height: 0; }
+.ct-settings .phone-sheet > .ct-account { min-width: 0; }

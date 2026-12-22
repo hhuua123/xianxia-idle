@@ -13,8 +13,11 @@ for(const viewport of [{width:375,height:900},{width:768,height:600},{width:1280
  await page.getByRole('button',{name:'炼器房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'炼器物资',exact:true}).click();
  const shop=page.locator('.sect-conversation-shop'),merchant=shop.getByRole('region',{name:'器鼎购置',exact:true});
  const buy=merchant.getByRole('button',{name:'购入炉鼎',exact:true}),back=shop.getByRole('button',{name:'返回会面',exact:true});
- if(viewport.width===375) await shop.getByRole('button',{name:/下一页/}).click();
- await buy.scrollIntoViewIfNeeded();await expect(buy).toBeInViewport();
+ await expect(buy).toBeVisible();
+ const frame=await shop.boundingBox();
+ await buy.scrollIntoViewIfNeeded();
+ await expect.poll(async()=>await shop.boundingBox()).toEqual(frame);
+ await expect(buy).toBeInViewport({ratio:1});
  const card=await merchant.locator('article').boundingBox(),close=await back.boundingBox();
  expect(card).not.toBeNull();expect(close).not.toBeNull();
  const clearOfClose=(box:NonNullable<typeof card>)=>box.y>=close!.y+close!.height-1 || box.y+box.height<=close!.y+1 ||

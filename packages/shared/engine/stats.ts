@@ -1,3 +1,6 @@
+import { soulBonuses } from './soulSand';
+import { injuryMs, SPIRIT_POOL } from './spiritEyeRules';
+import {soulBonus,soulBuffs} from './soulEffects';
 import {gearResonance} from '../config/enhancement';
 import {gardenBathStats,treeBonus} from './gardenEffects';
 import { puppetUnits } from '../types/puppet';
@@ -12,7 +15,7 @@ import { battlePortraitPath } from './portraits';
 import { QI_ECONOMY } from './qiConfig';
 import { getRealmBaseAttributes } from './attributeConfig';
 import { validCultivationRealm } from './cultivationMoney';
-import { CRAFTING_CONFIG, enhancementMultiplier } from './craftingConfig';
+import { enhancementMultiplier } from './craftingConfig';
 import type { PlayerState } from '../types/player';
 import {
   COMBAT_STAT_IDS,
@@ -25,7 +28,7 @@ import { SKILL_CONFIG, getSkillConfig, getGearConfig } from './skillConfig';
 import { getSpiritResonance } from './spiritRoot';
 import { getLearnedGongfa, canEquipGongfa } from './skill';
 import { SKILL_SYSTEM_VERSION } from './gongfaConfig';
-export type StatSourceKind = 'realm' | 'root' | 'gear' | 'gearResonance' | 'origin' | 'attack' | 'passive' | 'artifact' | 'codex' | 'garden' | 'alchemy' | 'pet' | 'system' | 'multiplier';
+export type StatSourceKind = 'realm' | 'root' | 'gear' | 'gearResonance' | 'origin' | 'attack' | 'passive' | 'artifact' | 'collection' | 'garden' | 'alchemy' | 'pet' | 'system' | 'multiplier';
 export interface StatSourceStep {
   kind: StatSourceKind;
   sourceId: string;
@@ -37,15 +40,20 @@ export interface StatSourceStep {
   resonanceFactor?: number;
   relativeBonusBp?: number;
   decayFactor?: number;
+  injuryFactor?: number;
   gear?: { component: 'base' | 'enhancement'; itemId: string; instanceId: number; enhanceLevel: number };
 }
 type StatsResult = CombatStats & { power: number; decaying: boolean };
 
 /** 同一装备数值供结算、来源和预览读取。 */
-export function getEquipmentStatContribution(itemId: string, enhanceLevel: number, rolls?: import('../types/player').InventoryEntry['forgedRolls']) {
+export function getEquipmentStatContribution(itemId: string, enhanceLevel: number, rolls?: import('../types/player').InventoryEntry['forgedRolls'], mix?:number[]) {
   const configured = getGearConfig(itemId)?.statBonuses;
   const base = configured && Object.fromEntries(Object.entries(configured).map(([id,n])=>[id,n*((rolls?.[id as CombatStatId]??10000)/10000)])) as StatBonuses | undefined;
   if (!base) throw new RangeError(`Unknown equipment ${itemId}`);
+  if (mix) {
+    const bonuses = soulBonuses(mix);
+    for (const id of COMBAT_STAT_IDS) if (bonuses[id]) base[id]=(base[id]??0)+bonuses[id]!;
+  }
   const factor = enhancementMultiplier(enhanceLevel) - 1;
   const enhancement: StatBonuses = {};
   const total: StatBonuses = {};
@@ -87,7 +95,7 @@ function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, s
   const gearBase = {health:0, attack:0};
   for (const [slot, gear] of Object.entries(state.equipmentSlots))
     if (gear) {
-      const contribution = getEquipmentStatContribution(gear.itemId, gear.enhanceLevel, gear.forgedRolls);
+      const contribution = getEquipmentStatContribution(gear.itemId, gear.enhanceLevel, gear.forgedRolls, gear.soulMix);
       gearBase.health += contribution.base.health ?? 0;
       gearBase.attack += contribution.base.attack ?? 0;
       const { itemId, instanceId, enhanceLevel } = gear;
@@ -120,13 +128,9 @@ function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, s
   const aura = getPetAura(activePet);
   let originPercent: { id: string; stat: CombatStatId; pp: number } | undefined;
   if (v1) {
-    for (const [id, grant] of Object.entries(state.legacyCodexGrants ?? {}).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))
-      add('codex', id, grant, 1);
     const id = state.skills.originSkillId;
     const percent = id && canEquipGongfa(state, id, 'origin') && getLearnedGongfa(state, id)?.row.originPercent;
     if (id && percent) originPercent = { id, ...percent };
-  } else {
-    add('codex', 'daoCodex', CRAFTING_CONFIG.codexBonusPerSkill, state.daoCodex.length);
   }
   const fixedPetBasis = aura?.percent ? result[aura.stat] : 0;
   if (originPercent && !state.qiEconomyRulesVersion) {
@@ -169,16 +173,19 @@ function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, s
   }
   const life = treeBonus(state,'life');
   if(life) add('garden','life',{health:result.health},life/100);
+  const buffs=soulBuffs(state.estate?.soul);
+  if(state.estate?.soul)add('collection','万宝仙鉴',Object.fromEntries(COMBAT_STAT_IDS.map(k=>[k,buffs[k as keyof typeof buffs]??0])),1);
   const decaying = state.age >= state.lifespan.base + state.lifespan.bonusYears;
   const resonanceFactor = state.qiEconomyRulesVersion ? 1 : 1 + (getSpiritResonance(state)?.bonusRate ?? 0);
   const decayFactor = decaying ? SKILL_CONFIG.decayRate : 1;
-  const multiplier = resonanceFactor * decayFactor;
+  const injuryFactor = injuryMs(state) ? (100 - SPIRIT_POOL.injuryPenalty) / 100 : 1;
+  const multiplier = resonanceFactor * decayFactor * injuryFactor;
   for (const key of COMBAT_STAT_IDS) {
     const before = result[key];
     result[key] = artifact ? Math.round(before * multiplier * 1e6) / 1e6 : before * multiplier;
-    if (artifact || resonanceFactor !== 1 || decayFactor !== 1) record?.(key, {
+    if (artifact || injuryFactor !== 1 || resonanceFactor !== 1 || decayFactor !== 1) record?.(key, {
       kind: 'multiplier', sourceId: 'final', operation: 'multiply', raw: before,
-      factor: multiplier, before, after: result[key], resonanceFactor, decayFactor,
+      factor: multiplier, before, after: result[key], resonanceFactor, decayFactor, ...(injuryFactor !== 1 && {injuryFactor}),
     });
   }
   const power = SKILL_CONFIG.statMeta.reduce((sum, m) => sum + result[m.id] * m.weight, 0);
@@ -220,7 +227,7 @@ export function createPlayerCombatUnit(state: PlayerState): CombatUnit {
     ...(artifact ? {artifact} : {}),
     ...(state.petSystemVersion === 2 ? {
       petSystemVersion: 2 as const,
-      ...(pet ? {activePet: getPetBattleInput(pet,artifact,treeBonus(state,'vine')), ...(aura ? {petAura: {stat: aura.stat, delta: auraDelta}} : {})} : {}),
+      ...(pet ? {activePet: getPetBattleInput(pet,artifact,treeBonus(state,'vine'),soulBonus(state,'beastHP'),soulBonus(state,'beastAtk')), ...(aura ? {petAura: {stat: aura.stat, delta: auraDelta}} : {})} : {}),
     } : { companions: state.companions.activeIds.map((id) => ({
       ...state.companions.owned.find((c) => c.id === id)!,
     })) }),

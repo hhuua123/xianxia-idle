@@ -1,3 +1,4 @@
+import {soulCapacity} from './soulEffects';
 import { isItemForSale } from './shopAvailability';
 import type { PlayerState } from '../types/player';
 import { clonePlayerState } from './state';
@@ -24,7 +25,7 @@ export function migrateQiEconomyV2(state: PlayerState, effectiveAt: number, fres
       !Number.isSafeInteger(effectiveAt) || effectiveAt < (state.qiEconomy?.migration.effectiveAt ?? state.cultivationV3?.rulesMigration?.effectiveAt ?? 0))
     throw new Error('Invalid Qi V2 migration');
   const next = clonePlayerState(state);
-  const cap = qiV2Array(state.spiritArrayLevel).capacity;
+  const cap = soulCapacity(state,qiV2Array(state.spiritArrayLevel).capacity);
   const previous = state.qiEconomy;
   const historical = BigInt(previous?.escrow.qi ?? 0) + BigInt(previous?.escrow.reserve ?? 0);
   const frozen = historical + BigInt(previous?.reserve ?? 0) + BigInt(Math.max(0, state.spiritQi - cap));
@@ -73,7 +74,7 @@ export function validQiV2(state: PlayerState) {
   const decimal = (value: unknown) => typeof value === 'string' && /^(0|[1-9][0-9]{0,39})$/.test(value);
   if (!q || !validBalanceState(state) || !validWarehouseMigration(state) || state.qiEconomy || state.numericVersion !== 3 || state.cultivationRulesVersion !== 2 ||
     ![q.pool,q.frozen,q.lost,q.migration?.sourceFrozen,q.migration?.transferredHistorical].every(decimal) ||
-    (q.artifactWork !== undefined && !whole(q.artifactWork, 49999999 + (state.cultivationV3?.phaseMs ?? 0) * (5500 + maxAidBp) * qiV2Array(QI_V2.array.maxLevel).perRound)) ||
+    (q.artifactWork !== undefined && !whole(q.artifactWork, 49999999 + (state.cultivationV3?.phaseMs ?? 0) * ((5500 + maxAidBp + (state.estate?.soul?1200:0)) * qiV2Array(QI_V2.array.maxLevel).perRound + (state.estate?.soul?40000:0)))) ||
     (q.artifactCaveWork !== undefined && (!Array.isArray(q.artifactCaveWork) || q.artifactCaveWork.length !== CAVE_V2_IDS.length ||
       !q.artifactCaveWork.every(value=>whole(value, 9999 + q.cavePhaseMs*57600*CAVE_V2_RECRUIT_CAP*5)))) ||
     !whole(q.recruited, CAVE_V2_RECRUIT_CAP - QI_V2.cave.initialServants) ||
@@ -89,7 +90,7 @@ export function validQiV2(state: PlayerState) {
     (q.lastPayroll !== null && (!whole(q.lastPayroll?.wages) || typeof q.lastPayroll?.paid !== 'boolean')) ||
     q.cavePhaseMs % 5000 !== state.cultivationV3?.phaseMs ||
     state.spiritArrayLevel > (state.worldLayer === 'chuanguo' ? 60 : QI_V2.array.maxLevel) ||
-    !whole(state.spiritQi, qiV2Array(state.spiritArrayLevel).capacity * SYSTEM_CONFIG.overflowCapacityMultiplier) ||
+    !whole(state.spiritQi, soulCapacity(state,qiV2Array(state.spiritArrayLevel).capacity) * SYSTEM_CONFIG.overflowCapacityMultiplier) ||
     (state.spiritArrayLevel < qiV2PoolUnlock(state) ? q.pool !== '0' : q.frozen !== '0')) return false;
   const originalUses = Object.values(q.migration.sourceRootStages).reduce((uses,stage)=>uses+Math.max(0,stage-1),0);
   if (q.rootAllowance !== Math.max(0,originalUses-qiV2Array(q.migration.sourceArrayLevel).rootUses)) return false;

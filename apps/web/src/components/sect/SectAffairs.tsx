@@ -1,3 +1,4 @@
+import { DeepRetreat } from './DeepRetreat';
 import { PurchaseControl } from '../game/PurchaseControl';
 import { ConfirmButton } from '../game/ConfirmButton';
 import { ActionStatus } from '../game/ActionStatus';
@@ -78,13 +79,19 @@ export function SectRetreatRoom({player}: {player: PlayerState; run: Run}) {
       else setNotice(result.pending?'闭关结果待确认，正在自动同步。':result.message);
     }catch{setNotice('闭关结果尚未确认，正在自动同步。');}finally{setBusy(false);setCount(null);}})();
   },[count,tier]);
+  const [deep, setDeep] = useState(false);
+  const canChallenge = tier === 'jindan' || tier === 'yuanying';
   const active=count!==null||busy;
   return <section className="sect-affairs retreat-chamber" aria-label="宗门闭关">
     <div className="retreat-illustration" data-active={active}><img src="/assets/sect-v3/retreat-chamber.webp" alt="静室中收心打坐"/>{active&&<div className="retreat-countdown" role="status" aria-live="polite"><strong>{count===0?'入定':count}</strong><span>{busy?'静候出关回执':'凝神 · 归元'}</span></div>}</div>
     <div className="retreat-selection"><header><h3>{tier?plan.roomName:'宗门闭关'}</h3><p>每日一次 · 子时重置</p></header>
       {tier&&<div className="retreat-plan"><p>相当于{formatRetreatTime(plan.seconds)}修为</p></div>}
       {tier&&<p className="sect-retreat-gain" title="按当前修炼效率折算，仅增修为">预计修为 <strong>+{amount(plan.gainMicro)}</strong></p>}<p className="retreat-yield-note">按当前修炼效率折算，仅增修为。</p>
-      <SealButton disabled={active||pending||!!plan.reason} onClick={()=>{submitted.current=false;setNotice('');setCount(3);}}>{active?'闭关中…':plan.done?'今日已闭关':'确认闭关'}</SealButton>
+      <div className="retreat-actions">
+        <SealButton disabled={active||pending||!!plan.reason} onClick={()=>{submitted.current=false;setNotice('');setCount(3);}}>{active?'闭关中…':plan.done?'今日已闭关':'确认闭关'}</SealButton>
+        {canChallenge && <SealButton variant="gold" disabled={active} onClick={()=>setDeep(true)}>深度闭关</SealButton>}
+      </div>
+      {deep && canChallenge && <DeepRetreat key={sync.generation+'-'+epoch} player={player} pending={pending} close={()=>setDeep(false)} />}
       {plan.reason&&<p role="status">{retreatReason[plan.reason]??'当前不可闭关'}</p>}
       {pending&&<ActionStatus waiting={busy}>结果尚未确认，正在自动同步…</ActionStatus>}
       <p className="sect-affairs-note">每日次数随转派保留。</p>

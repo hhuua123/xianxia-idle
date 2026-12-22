@@ -22,7 +22,7 @@ import {
   freeWashes,
   resourceUnits,
   runeValue,
-  selectArtifactMaterials,
+  artifactStrengthMaterials,
   warmStage,
   washCost,
   type ArtifactInstance,
@@ -634,8 +634,7 @@ function Training({
   const pending = gates.skillCap && x.skill < 0 ? '神通' : gates.passiveCap && x.passive < 0 ? '被动' : null;
   const stage = warmStage(x.warmMs),
     max = x.plus === 10;
-  const required = x.grade ? 0 : x.plus >= 5 ? 2 : 1;
-  const [raw, setRaw] = useState(() => selectArtifactMaterials(p, required));
+  const raw = artifactStrengthMaterials(x);
   const [cost] = artifactUpgradeCost(x, 'strength');
   const empty = { ...p, artifacts: { ...p.artifacts, equipped: null } };
   const plain = computeCombatStats(empty),
@@ -689,16 +688,11 @@ function Training({
         )
       ) : (
         <>
-          {!x.grade ? (
-            <>
-              <small>
-                已选 {raw.reduce((a, b) => a + b, 0)} / {required} 份 · 任意原料
-              </small>
-              <Materials p={p} cost={raw} change={setRaw} />
-            </>
-          ) : (
-            <small>紫府灵髓 {p.artifacts.spirits[1]} / 1</small>
-          )}
+          <small>
+            四种原料各 {raw[0]} 份
+            {x.grade > 0 && ` · ${ART.spirits[x.grade]} ${p.artifacts.spirits[x.grade]} / 1`}
+          </small>
+          <Materials p={p} cost={raw} />
           <GameButton
             skin="primary"
             className="fb-primary"

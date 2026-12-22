@@ -3,7 +3,6 @@ import { useActionNotice } from '../game/ActionNotice';
 import { ForgingWorkshop } from './ForgingWorkshop';
 import { AlchemyWorkshop } from './AlchemyWorkshop';
 import { AttributeNumber } from '../game/AttributeNumber';
-import { AttributeBonuses } from '../game/EquipmentAttributes';
 import { ItemName, ItemGrade, RealmLabel } from '../game/RealmGrade';
 import { GameNumber } from '../game/GameNumber';
 import { fmtMultiplier } from '../../lib/format';
@@ -11,7 +10,6 @@ import { useState } from 'react';
 import {
   CRAFTING_CONFIG,
   SECT_RANKS,
-  getGongfa, getLegacySkillConfig, type ManualTier,
   getPillCraftPlan,
   getMaterialAmount,
   getItemConfig,
@@ -246,32 +244,6 @@ export function CompanionPanel() {
         {!food.length && <p className="sect-intro">暂无过期低阶丹药，可前往纳戒确认。</p>}
 
       </ScrollModal>
-    </ScrollCard>
-  );
-}
-export function DaoCodexPanel() {
-  const p = useGameStore((s) => s.player);
-  const grants = Object.entries(p.legacyCodexGrants ?? {});
-  const legacyStats = grants.reduce((total, [, grant]) => ({
-    health: total.health + grant.health, attack: total.attack + grant.attack, spirit: total.spirit + grant.spirit,
-  }), { health: 0, attack: 0, spirit: 0 });
-  return (
-    <ScrollCard variant="gold">
-      <h2 className="sect-subtitle">万法归宗 · 道藏图鉴</h2>
-      <SealBadge variant="gold">已点亮 {p.daoCodex.length} 部</SealBadge>
-      {grants.length > 0 && <section className="growth-codex-total">
-        <p>旧道藏底蕴 <AttributeBonuses bonuses={legacyStats} /></p>
-        <ul>{grants.map(([id]) => <li key={id}>{getLegacySkillConfig(id)?.name}</li>)}</ul>
-      </section>}
-      <p className="sect-intro">每种阶位修至圆满即可收藏。</p>
-      <ul className="growth-codex-list">
-        {p.daoCodex.map((entry) => {
-          const [id, tier] = entry.split(':');
-          const form = getGongfa(id)?.forms.find((candidate) => candidate.tier === tier as ManualTier);
-          return <li key={entry}>{getGongfa(id)?.name}<SealBadge variant="jade">{form?.maxLevel} 层圆满</SealBadge></li>;
-        })}
-      </ul>
-      {!p.daoCodex.length && <p className="sect-intro">尚未收藏圆满功法。</p>}
     </ScrollCard>
   );
 }

@@ -73,20 +73,24 @@ console.table(result);
 for (const [i, row] of result.entries()) {
   assert(row.gainPct <= 26 && (!result[i + 1] || row.bothPools < result[i + 1].equipped), row.realm);
 }
-const stages = new Map<string, number>();
+const stages = new Map<string, { oldHours: number; hours: number }>();
 for (const row of g.CULTIVATION_CURVE_V12) {
   if (!row.runtimeNextCostPoints) continue;
   const p = player(row.realmId, row.periodIndex, row.layer);
-  const { basePerRoundPoints } = g.getCultivationProgress(p);
-  const rounds = Number(row.runtimeNextCostPoints) / Number(basePerRoundPoints);
-  const original = Number(row.runtimeNextCostPoints) / Number(row.basePerRoundPoints);
-  assert(Math.abs(rounds / original - 2) < 1e-8);
+  const { basePerRoundPoints, nextCostPoints } = g.getCultivationProgress(p);
+  assert.equal(Number(basePerRoundPoints), Number(row.basePerRoundPoints) / 2);
+  const oldRounds = Number(row.runtimeNextCostPoints) / Number(basePerRoundPoints);
+  const rounds = Number(nextCostPoints) / Number(basePerRoundPoints);
+  assert.equal(rounds, oldRounds * (row.realmId === 'jindan' || row.realmId === 'yuanying' ? 2 : 1));
   const key = row.realmId + (row.n >= 120 ? ' tail' : '');
-  stages.set(key, (stages.get(key) ?? 0) + (rounds * 5) / 3600);
+  const stage = stages.get(key) ?? {oldHours: 0, hours: 0};
+  stage.oldHours += (oldRounds * 5) / 3600;
+  stage.hours += (rounds * 5) / 3600;
+  stages.set(key, stage);
 }
 let age = 16 + 48 / 120;
 console.table(
-  [...stages].map(([realm, hours]) => {
+  [...stages].map(([realm, {oldHours, hours}]) => {
     age += hours / 2;
     const lifespan = g.getRealmConfig(
       realm === 'yuanying tail' ? 'yuanying' : (realm as g.RealmId),
@@ -94,7 +98,7 @@ console.table(
     assert(age < lifespan, realm);
     return {
       realm,
-      oldHours: +(hours / 2).toFixed(2),
+      oldHours: +oldHours.toFixed(2),
       hours: +hours.toFixed(2),
       age: +age.toFixed(2),
       lifespan,

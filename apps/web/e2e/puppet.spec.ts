@@ -160,10 +160,7 @@ test('离线两天仅精炼首日溢出，纪要与纳戒一致', async ({ page 
   const expected = g.getPuppet(g.applyCultivationTime(p, g.TIME.maxOfflineSeconds * 1000).nextState);
   await page.setViewportSize({ width: 375, height: 667 });
   await enterWithPlayer(page, p, { awayMs: g.TIME.maxOfflineSeconds * 2000 });
-  await page
-    .getByRole('navigation', { name: '出关纪要翻页' })
-    .getByRole('button', { name: /下一页/ })
-    .click();
+  await page.getByText('傀儡 · 百年玄木').scrollIntoViewIfNeeded();
   await expect(page.getByText('傀儡 · 百年玄木')).toBeVisible();
   await page.screenshot({ path: info.outputPath('offline.png') });
   await page.keyboard.press('Escape');

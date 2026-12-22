@@ -20,6 +20,7 @@ const schema = z.object({
     spiritStonePrice: whole, contributionPrice: whole, minRank: whole,
     currency: z.enum(['spiritStone', 'contribution']), membersOnly: z.boolean()})),
   retreat: z.object({dailyTokenLimit: positive, dailySeconds: z.record(realm, positive), roomNames: z.record(realm, z.string()),
+    heartBarriers: z.array(z.strictObject({strength: positive, seconds: positive})).length(3),
     tokens: z.record(z.string(), positive)}),
   tools: z.array(z.object({itemId: z.string().refine((id) => !!getItemConfig(id)),
     profession: z.enum(['alchemy','forging']), realmId: realm, price: positive,

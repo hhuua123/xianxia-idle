@@ -79,7 +79,6 @@ for (const width of [375, 1280]) test('系统回收取消重开、到时不自�
   await enterWithPlayer(page, player);
   await page.locator('.sys-sprite').click();
   await page.getByRole('tab', { name: /系统回收/ }).click();
-  if (width === 375) await page.getByRole('navigation', { name:'系统回收翻页' }).getByRole('button', {name:/下一页/}).click();
   const start = page.locator('.sys-converter.is-spiritStone').getByRole('button', { name: '回收', exact: true });
   const review = page.getByRole('dialog', { name: '灵石回收' });
   const confirm = review.getByRole('button', { name: '确认回收', exact: true });

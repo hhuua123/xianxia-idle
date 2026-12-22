@@ -5,16 +5,19 @@ import { SYSTEM_CONFIG } from './systemConfig';
 import { validDailyRealmState } from './secretRealms';
 import { validEnhancementPity } from './crafting';
 import {validTravel} from './cloudTravel';
+import { validDisciples } from './disciples';
+import { validSpiritEyes } from './spiritEyes';
 import { validSumeruState } from './sumeru';
 import { validStoryState } from './story';
 import { validSystemState } from './systemEffects';
 import { migratePetsV3 } from './petV3Migration';
-import { validDailySupplies } from './progressionSupplies';
+import { PROGRESSION, validDailySupplies } from './progressionSupplies';
 import { validForging } from './forging';
 import { validWorldMail } from './worldLetters';
 import { puppetUnits } from '../types/puppet';
 import { addItem } from './inventory';
 import { puppetCapacity,puppetRules } from '../config/puppet';
+import {soulUnlocked} from './soulEffects';
 import { validEstate } from '../types/estate';
 import { validAlchemy, normalizeAlchemy } from './alchemy';
 import { validBestiaryProgress } from './bestiaryProgress';
@@ -78,9 +81,10 @@ export function validPlayerSaveState(state: PlayerState): boolean {
   try {
     if (!validFoundry(state)||!validMifa(state)||!validDailyRealmState(state.dailyRealms)||!validEnhancementPity(state)) return false;
     if (!validTravel(state.travel)) return false;
-    if (!validSumeruState(state.sumeru)||!validStoryState(state.story)||!validSystemState(state)||!validPetSave(state)||!validBestiaryProgress(state.bestiary)) return false;
+    if (!validDisciples(state)||!validSpiritEyes(state.spiritEyes)||!validSumeruState(state.sumeru)||!validStoryState(state.story)||!validSystemState(state)||!validPetSave(state)||!validBestiaryProgress(state.bestiary)) return false;
+    if ((state.estate?.soul || state.tribulation?.escaped) && !soulUnlocked(state)) return false;
     if (state.tribulation !== undefined && (!record(state.tribulation) || state.numericVersion !== 3 ||
-        state.tribulation.version !== 1 || !integer(state.tribulation.weaknessRemainingMs) ||
+        state.tribulation.version !== 1 || (state.tribulation.escaped!==undefined&&typeof state.tribulation.escaped!=="boolean") || !integer(state.tribulation.weaknessRemainingMs) ||
         state.tribulation.weaknessRemainingMs > tribulationRates.weaknessMs)) return false;
     const { lifespan, injury, spiritRoots, encounter, cultivationBuff } = state;
     if (
@@ -136,12 +140,12 @@ export function validPlayerSaveState(state: PlayerState): boolean {
 const identityKeys = ['immortalFate', 'reputation', 'equippedTitleId', 'unlockedTitleIds'];
 const roundKeys = ['cultivationRoundProgressSec', 'cultivationRoundWork'];
 const eraKeys = new Set(['artifacts', ...identityKeys, ...roundKeys, 'numericVersion', 'commerce',
-  'skillSystemVersion', 'migrationStudyQiCredit', 'legacyCodexGrants', 'legacyBookAllowance', 'pets', 'petSystemVersion', 'bestiary']);
+  'skillSystemVersion', 'migrationStudyQiCredit', 'legacyBookAllowance', 'pets', 'petSystemVersion', 'bestiary']);
 const sample = createInitialPlayerState();
 const requiredRoot = Object.keys(sample).filter((key) => !eraKeys.has(key));
 const requiredGroups = [
   ...(['realm', 'lifespan', 'injury', 'spiritRoots', 'skills', 'equipmentSlots', 'encounter',
-    'fairPurchases', 'trials', 'companions', 'stamina',
+    'trials', 'companions', 'stamina',
     'caveServants', 'caveFacilityLevels'] as const).map((key) => ({
       key, fields: Object.keys(sample[key]).filter(field=>key!=='trials'||!['wendingDailyFloor','wendingDayKey','wendingSweepDay'].includes(field)),
     })),
@@ -202,7 +206,7 @@ function cloudSaveEra(raw: PlayerState) {
   // of that sequence; V3 and Gongfa both require all groups.
   if (layout.some((present, index) => present && index > 0 && !layout[index - 1]) ||
       ((version === 3 || gongfa) && !commerce) || (!gongfa &&
-        ['migrationStudyQiCredit', 'legacyCodexGrants', 'legacyBookAllowance'].some((key) => Object.hasOwn(raw, key))))
+        ['migrationStudyQiCredit', 'legacyBookAllowance'].some((key) => Object.hasOwn(raw, key))))
     throw new Error('Inconsistent cloud save era');
   if ((identity && !validIdentityState(raw)) || (duty && !validSectDutyState(raw.sect)) ||
       (commerce && !validCommerceState(raw.commerce)) || (atlasLedger && !validMapState(raw)) ||
@@ -216,10 +220,22 @@ export function prepareCloudPlayerSave(input: PlayerState) {
   const raw = migrateExpeditionProgress(purgeRetiredItems(input));
   const era = cloudSaveEra(raw);
   let prepared = raw;
+  // 下架的限购记录和收藏加成不再入档。保留实物、已学功法与品阶。
+  const retired = ['fairPurchases', 'daoCodex', 'legacyCodexGrants'];
+  if (retired.some((key) => Object.hasOwn(raw, key))) {
+    prepared = { ...raw };
+    for (const key of retired) Reflect.deleteProperty(prepared, key);
+  }
   if (!Object.hasOwn(raw,'artifacts')) {
-    prepared = {...raw, artifacts:createInitialPlayerState().artifacts};
+    prepared = {...prepared, artifacts:createInitialPlayerState().artifacts};
     // Discard the removed prototype. Never award an item for it.
     Reflect.deleteProperty(prepared,'natalArtifact');
+  }
+  // 原宗门令牌按境界日售 30 至 180 枚。旧日已购超出新限额时只封顶计数，保留纳戒实物。
+  const purchases=prepared.dailySupplies, priorTokens=purchases?.counts?.map_token;
+  if (purchases && priorTokens!==undefined && Number.isSafeInteger(priorTokens) && priorTokens<=180) {
+    const limit=PROGRESSION.supplies.find(s=>s.itemId==='map_token')!.limits.qi;
+    if (priorTokens>limit) prepared={...prepared,dailySupplies:{...purchases,counts:{...purchases.counts,map_token:limit}}};
   }
   if (!era.atlasLedger) prepared = migrateMapProgress(prepared);
   if (!era.duty) prepared = migrateSectDuty(prepared);

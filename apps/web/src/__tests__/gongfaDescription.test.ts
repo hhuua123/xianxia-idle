@@ -12,6 +12,7 @@ it('所有功法各阶逐级显示实际基础属性和具名特效，满层不�
         const result = describeGongfa(details, next);
         const text = JSON.stringify(result);
         expect(text, skill.id).not.toMatch(/undefined|NaN|Infinity|null/);
+        expect(text, skill.id).not.toMatch(/\d\.\d/);
         expect(result.base.length, skill.id).toBeGreaterThan(0);
         expect(result.effects, skill.id).toHaveLength(skill.category === 'attack' ? 2 : 1);
         if (!next) expect(text).not.toContain('→');

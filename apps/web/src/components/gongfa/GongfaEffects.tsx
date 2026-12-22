@@ -9,16 +9,24 @@ import {
   type GongfaLevel,
   type PlayerState,
 } from '@xianxia/shared';
-import { exactAttribute } from '../game/AttributeNumber';
 import { GameButton, ScrollModal } from '../game';
 import './gongfa-effects.css';
 
 type Details = NonNullable<ReturnType<typeof getGongfaLevel>>;
 type ValueKey = keyof NonNullable<GongfaLevel['effectValues']>;
 
+// 固定属性为整数。特效和面板联动只在此处取整，避免把非零的小幅收益写成 0。
+const whole = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 0 });
+function amountText(n: number) {
+  if (n > 0 && n < 1) return '不足1';
+  return (Math.abs(n - Math.round(n)) > 1e-7 ? '约' : '') + whole.format(n);
+}
+export function gongfaDelta(n: number) {
+  return (n < 0 ? '−' : '+') + amountText(Math.abs(n));
+}
 function value(a: number, b?: number, unit = '%') {
-  const before = exactAttribute(a);
-  const after = b === undefined ? before : exactAttribute(b);
+  const before = amountText(a);
+  const after = b === undefined ? before : amountText(b);
   return before + unit + (after === before ? '' : ' → ' + after + unit);
 }
 
@@ -46,7 +54,7 @@ export function describeGongfa(current: Details, next?: Details) {
     );
     const channel =
       physical && magic
-        ? `混合伤害（物理 ${exactAttribute(physical * 100)}%，仙术 ${exactAttribute(magic * 100)}%）`
+        ? `混合伤害（物理 ${amountText(physical * 100)}%，仙术 ${amountText(magic * 100)}%）`
         : physical
           ? '物理伤害'
           : '仙术伤害';
@@ -151,7 +159,7 @@ export function describeGongfa(current: Details, next?: Details) {
 
 function highlight(text: string) {
   return text
-    .split(/([+]?\d[\d,.]*%?(?: → [\d,.]+%?)?)/g)
+    .split(/([+]?(?:约|不足)?\d[\d,]*%?)/g)
     .map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part));
 }
 

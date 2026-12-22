@@ -59,12 +59,16 @@ for(const width of [375,1280]){
   test(`图鉴封印、筛选分页与无泄漏 ${width}px`,async({page},info)=>{
     await page.setViewportSize({width,height:900});await seed(page,player());await open(page);
     await expect(page.getByLabel('图鉴收录进度')).toContainText('0 / 120');
-    await expect(page.locator('.bestiary-grid>li')).toHaveCount(width===375?15:g.BESTIARY_PROGRESS_RULES.pageSize);
+    const capacity = width === 375 ? 15 : 12;
+    await expect(page.locator('.bestiary-grid>li')).toHaveCount(capacity);
+    const frame = await page.locator('.bestiary-pagination').boundingBox();
+    expect(frame!.y + frame!.height).toBeLessThanOrEqual(900);
     await expect(page.locator('.bestiary-page img[src*="/monsters/"]')).toHaveCount(0);
     await expect(page.getByText('苔眉麂',{exact:true})).toHaveCount(0);
     const columns=await page.locator('.bestiary-grid>li').evaluateAll(els=>new Set(els.slice(0,6).map(el=>Math.round(el.getBoundingClientRect().left))).size);
     expect(columns).toBe(width===375?3:4);
-    await page.getByRole('button',{name:'下一页',exact:true}).click();await expect(page.getByRole('navigation',{name:'图录分页'})).toContainText(width===375?'第 2 / 8 页':'第 2 / 5 页');
+    await page.getByRole('button',{name:'下一页',exact:true}).click();await expect(page.getByRole('navigation',{name:'图录分页'})).toContainText('第 2 / ' + Math.ceil(120 / capacity) + ' 页');
+    expect(await page.locator('.bestiary-pagination').boundingBox()).toEqual(frame);
     await expect(page.locator('.bestiary-page')).not.toContainText(/CGM_\d+/);
     await expect(page.locator('.bestiary-card.is-locked h3').first()).toHaveText('？？？');
     await chooseGameOption(page.getByRole('combobox', { name: '图录篇章', exact: true }), 'chuanguo');await expect(page.getByLabel('图鉴收录进度')).toContainText('0 / 117');

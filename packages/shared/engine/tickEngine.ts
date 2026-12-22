@@ -1,3 +1,5 @@
+import {advanceSoul,soulBoundary} from './soul';
+import {soulWork} from './soulEffects';
 import {gardenWorkshopMs,gardenCultivationBp} from './gardenEffects';
 import {advanceGarden,gardenBoundary} from './garden';
 import { puppetUnits } from '../types/puppet';
@@ -7,7 +9,7 @@ import { advanceForgingTime } from './forging';
 import { puppetStep,refineOverflow,puppetReport } from './puppet';
 import { matureEstate } from './estate';
 import { advanceAlchemyTime } from './alchemy';
-import { equippedTitlePoints, cultivationVarianceBounds, type CultivationRandomSeed } from './cultivationV3';
+import { soulFixedMicro, equippedTitlePoints, cultivationVarianceBounds, type CultivationRandomSeed } from './cultivationV3';
 import { settleCaveV2 } from './caveV2';
 import { migrateQiEconomyV2 } from './qiV2';
 import { normalizePets } from './petState';
@@ -118,6 +120,7 @@ function applyLegacyTimeTick(state: PlayerState, deltaSeconds: number, settleDut
   const closedYears = appliedSeconds / TIME.realSecondsPerGameYear;
 
   let next = clonePlayerState(state);
+  if (next.spiritEyes?.remainingMs) next.spiritEyes.remainingMs = Math.max(0, next.spiritEyes.remainingMs - appliedSeconds * 1000);
   const realmConfig = getLegacyRealmConfig(state.realm.realmId);
 
   const startAge = state.age;
@@ -366,7 +369,7 @@ export function applyCultivationTime(state: PlayerState, elapsedMs: number, elig
 }
 function settlePuppetTime(state:PlayerState,elapsedMs:number,eligibleMs:number|undefined,seed:CultivationRandomSeed|undefined,previousPaceMs:number):TickResult {
   const working=puppetUnits(state.estate?.puppet).some(({duty})=>['build','root','array'].includes(duty.kind));
-  if ((!working && !state.estate?.garden) || elapsedMs===0)
+  if ((!working && !state.estate?.garden && !state.estate?.soul?.trip) || elapsedMs===0)
     return applyV3Time(state, elapsedMs, eligibleMs, true, seed, previousPaceMs);
   const raw=eligibleMs??elapsedMs;
   if(!Number.isSafeInteger(raw)||raw<0||raw>elapsedMs||!Number.isSafeInteger(elapsedMs)||
@@ -377,7 +380,7 @@ function settlePuppetTime(state:PlayerState,elapsedMs:number,eligibleMs:number|u
   while(elapsed<elapsedMs){
     const available=Math.max(0,budget-elapsed);
     const step=working&&state.qiV2&&available>0?puppetStep(state,available):{p:state,ms:Infinity};
-    const dt=Math.min(step.ms,available>0?gardenBoundary(state):Infinity,available||elapsedMs-elapsed);
+    const dt=Math.min(step.ms,soulBoundary(state),available>0?gardenBoundary(state):Infinity,available||elapsedMs-elapsed);
     const part=applyV3Time(step.p,dt,Math.min(dt,available),true,seed,Math.min(dt,Math.max(0,previousPaceMs-elapsed)));
     elapsed+=dt;
     state=working&&state.qiV2&&available>0&&dt>=available?puppetStep(part.nextState,0).p:part.nextState;
@@ -422,10 +425,12 @@ function applyV3Time(state: PlayerState, elapsedMs: number, eligibleMs: number |
     ? (windowMs + pending) % 1000 : 0;
   const progress = getCultivationProgress(next);
   const closedYears = elapsedMs / (1000 * TIME.realSecondsPerGameYear);
-  const workshopMs=gardenWorkshopMs(next,windowMs);
-  const workshops=advanceForgingTime(advanceAlchemyTime(settleDuty ? settleSectDutyTime(next, elapsedMs) : next, workshopMs), workshopMs);
+  const extra=gardenWorkshopMs(next,windowMs)-windowMs;
+  const dan=soulWork(next,windowMs,"dan")+extra,forge=soulWork(next,windowMs,"forge")+extra;
+  const workshops=advanceForgingTime(advanceAlchemyTime(settleDuty ? settleSectDutyTime(next, elapsedMs) : next, dan), forge);
   const settled=normalizePets(advanceArtifactTime(workshops,windowMs),false);
   advanceGarden(settled,windowMs,elapsedMs);
+  advanceSoul(settled,elapsedMs,seed);
   return {
     nextState:settled,
     summary: {
@@ -623,7 +628,7 @@ export function getCultivationProgress(state: PlayerState) {
         : cfg.nextRealmId ? 'realm' as const : null
       : null,
     perRoundRange: cultivationVarianceBounds((v3 ? getV3RateMicro(state, layer.basePerRoundPoints)
-      : BigInt(getCultivationPerRound(state)) * BigInt(CULTIVATION_MICROS_PER_POINT)).toString(), !!state.qiV2, BigInt(equippedTitlePoints(state)) * BigInt(CULTIVATION_MICROS_PER_POINT) * BigInt(10000 + artifactCultivationBp(state) + gardenCultivationBp(state)) / 10000n),
+      : BigInt(getCultivationPerRound(state)) * BigInt(CULTIVATION_MICROS_PER_POINT)).toString(), !!state.qiV2, (v3?soulFixedMicro(state):0n)+BigInt(equippedTitlePoints(state)) * BigInt(CULTIVATION_MICROS_PER_POINT) * BigInt(10000 + artifactCultivationBp(state) + gardenCultivationBp(state)) / 10000n),
     basePerRoundPoints: v3 ? String(Number(baseCultivationMicro(state, layer.basePerRoundPoints)) / CULTIVATION_MICROS_PER_POINT) : String(cfg.cultivationPerRound),
     effectivePerRoundMicro: (v3 ? getV3RateMicro(state, layer.basePerRoundPoints)
       : BigInt(getCultivationPerRound(state)) * BigInt(CULTIVATION_MICROS_PER_POINT)).toString(),

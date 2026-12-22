@@ -1,3 +1,4 @@
+import {soulCapacity} from './soulEffects';
 import { caveV2Capacity, validQiV2 } from './qiV2';
 import { qiV2Array, qiV2PoolUnlock, caveV2Levels, jointBalance, CAVE_WAREHOUSE_FACILITY, CAVE_WAREHOUSES, type CaveWarehouse } from './qiV2Config';
 import { getQiArrayLevel, getQiRealmCaps, MATERIAL_FACILITY, QI_ECONOMY, QI_ECONOMY_RULES_VERSION, WAREHOUSE_MATERIALS, type MaterialCost, type WarehouseMaterial } from './qiConfig';
@@ -141,7 +142,7 @@ export function getQiWithdrawalPlan(state: PlayerState, from: 'pool' | 'escrow',
   if (state.qiV2) {
     if(jointBalance(state) && resource==='qi') {
       const open=state.spiritArrayLevel>=qiV2PoolUnlock(state);
-      const capacity=qiV2Array(state.spiritArrayLevel).capacity,balance=state.spiritQi,space=Math.max(0,capacity-balance);
+      const capacity=soulCapacity(state,qiV2Array(state.spiritArrayLevel).capacity),balance=state.spiritQi,space=Math.max(0,capacity-balance);
       const exact=open?BigInt(from==='pool'?state.qiV2.pool:state.qiV2.poolEscrow!):0n;
       const sourceBalance=Number(exact>BigInt(Number.MAX_SAFE_INTEGER)?BigInt(Number.MAX_SAFE_INTEGER):exact);
       return {from,resource,target:'qi' as const,capacity,balance,sourceBalance,space,maximum:Math.min(space,sourceBalance),

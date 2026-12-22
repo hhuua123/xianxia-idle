@@ -1,3 +1,4 @@
+import balance from '../config/balanceV021.json';
 import curve from '../config/cultivationCurve.json';
 import curveV12 from '../config/cultivationCurveV12.json';
 import tutorialV12 from '../config/cultivationTutorialV12.json';
@@ -67,6 +68,13 @@ export const CULTIVATION_CURVE = validateCultivationCurve(curve);
 
 export const CULTIVATION_CURVE_V12 = validateCultivationCurve(curveV12, 2);
 
+// Only reprice transitions. Rates and historical balance conversions use the original curve.
+function transitionCost(points: string, realm: RealmId, rules: 1 | 2 = 1): string {
+  if (rules !== 2 || realm === 'mortal' || realm === 'body') return points;
+  const multiplier = balance.cultivationCostMultiplier[realm];
+  return multiplier === 1 ? points : (BigInt(points) * BigInt(multiplier)).toString();
+}
+
 type CultivationRealm = Pick<PlayerState['realm'], 'realmId' | 'layer' | 'periodIndex'>;
 type CultivationProfileState = {realm: CultivationRealm; cultivationRulesVersion?: 1 | 2};
 export function getCultivationTutorial(state: CultivationProfileState) {
@@ -101,10 +109,11 @@ export function getCultivationLayer(realm: CultivationRealm, rules: 1 | 2 = 1): 
   const endOfPeriod = realm.layer === config.layersPerPeriod;
   const endOfRealm = endOfPeriod && realm.periodIndex === config.periodNames.length - 1;
   const row = index === null ? null : (rules === 2 ? CULTIVATION_CURVE_V12 : CULTIVATION_CURVE)[index];
+  const baseCost = row ? row.runtimeNextCostPoints : String(config.expPerLayer);
   return {
     index,
     basePerRoundPoints: row?.basePerRoundPoints ?? String(config.cultivationPerRound),
-    nextCostPoints: row ? row.runtimeNextCostPoints : String(config.expPerLayer),
+    nextCostPoints: baseCost === null ? null : transitionCost(baseCost, realm.realmId, rules),
     migrationReferenceCostPoints: row?.migrationReferenceCostPoints ?? String(config.expPerLayer),
     balanceStatus: row?.balanceStatus ?? 'legacy_teaching',
     manual: endOfRealm && config.nextRealmId ? 'realm' : !row && endOfPeriod && !endOfRealm ? 'period' : null,
@@ -113,8 +122,10 @@ export function getCultivationLayer(realm: CultivationRealm, rules: 1 | 2 = 1): 
 
 /** Storage is ten times the last-layer transition cost of the current period. */
 export function getCultivationPeriodCapPoints(state: CultivationProfileState): string {
-  const tutorial = getCultivationTutorial(state);
   const config = getLegacyRealmConfig(state.realm.realmId);
   const finalLayer = getCultivationLayer({ ...state.realm, layer: config.layersPerPeriod }, state.cultivationRulesVersion);
-  return (BigInt(tutorial?.nextCostPoints ?? finalLayer.migrationReferenceCostPoints) * 10n).toString();
+  // The last playable layer has no next gate, but its period still has storage.
+  const cost = finalLayer.nextCostPoints ??
+    transitionCost(finalLayer.migrationReferenceCostPoints, state.realm.realmId, state.cultivationRulesVersion);
+  return (BigInt(cost) * 10n).toString();
 }

@@ -1,3 +1,4 @@
+import { DesktopScrollArea } from '../phone/PhonePages';
 import {GARDEN,gardenWorkshopRemaining,gardenHerbChoices,getGarden} from '@xianxia/shared';
 import { GameChoice } from '../game/GameFields';
 import { GameButton } from '../game/GameButton';
@@ -13,7 +14,8 @@ import './alchemy-page.css';
 import {useAlchemyJourney} from '../../stores/alchemyJourney';
 import { useState, useEffect, useSyncExternalStore } from 'react';
 import { crops, cropEffect, dewRecipe, ALCHEMY, ALCHEMY_EXAM, canViewRealmGoods, getAlchemy, getAlchemyPlan, getAlchemyShop, getAlchemyPillOffers, getAlchemyRealmRanks, knowsAlchemyRecipe, alchemyPromotion, alchemyQuote, getItemConfig, resourceUnits, type AlchemyIntent, type AlchemyReceipt } from '@xianxia/shared';
-import { useGameStore, settledLocalAction } from '../../stores/gameStore';
+import {confirmProgressionAction} from '../../services/confirmedProgression';
+import { useGameStore } from '../../stores/gameStore';
 import { syncClient } from '../../services/syncClient';
 import { SealButton, ScrollModal, GameNumber, GameBackButton } from '../game';
 import { ItemName } from '../game/RealmGrade';
@@ -45,8 +47,8 @@ export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOn
  const state=getAlchemy(player),promotion=alchemyPromotion(player),sect=player.sect.currentSectId??'',affinity=state.affinity[sect+':alchemy']??0;
  const job=state.job;
  const ready=job?Math.floor(job.elapsedMs/ALCHEMY.batchDurationMs):0;
- const batchMinutes=Math.ceil(gardenWorkshopRemaining(player,ALCHEMY.batchDurationMs)/60000);
- const seconds=job?Math.ceil(gardenWorkshopRemaining(player,ALCHEMY.batchDurationMs-job.elapsedMs%ALCHEMY.batchDurationMs)/1000):0;
+ const batchMinutes=Math.ceil(gardenWorkshopRemaining(player,ALCHEMY.batchDurationMs,'dan')/60000);
+ const seconds=job?Math.ceil(gardenWorkshopRemaining(player,ALCHEMY.batchDurationMs-job.elapsedMs%ALCHEMY.batchDurationMs,'dan')/1000):0;
  const countdown=`${Math.floor(seconds/60).toString().padStart(2,'0')}:${(seconds%60).toString().padStart(2,'0')}`;
  const paused=job?.reserve?.paused;
  const canCollect=!!job&&ready>job.delivered;
@@ -58,23 +60,22 @@ export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOn
  const plan=recipe?getAlchemyPlan(player,recipe.id,dew):null;
  const batches=dew?Math.min(amount,Math.max(1,plan?.max??1)):1;
  useEffect(()=>{if(recipe&&recipe.id!==lastRecipeId)setLastRecipeId(recipe.id);},[recipe,lastRecipeId]);
- const pending=sync.pending>0;
+ const pending=syncClient.hasBlockingWrite();
  const shop=getAlchemyShop(player);
  async function run(intent:AlchemyIntent) {
   if(busy||pending)return;setBusy(true);setNotice('');
   const before=useGameStore.getState().player,command={type:'alchemy' as const,intent,actionId:getAlchemy(before).actionId+1,quote:alchemyQuote(before,intent)};
   const generation=sync.generation;
   try {
-   const result=await settledLocalAction(act(command));
-   if(result.pending) await syncClient.syncNow();
+   const result=await confirmProgressionAction(()=>act(command));
    if(generation!==syncClient.getSnapshot().generation)return;
    const receipt=useGameStore.getState().player.alchemy?.lastReceipt;
-   if(receipt?.actionId===command.actionId&&receipt.quote===command.quote) {
+   if(result.confirmed&&receipt?.actionId===command.actionId&&receipt.quote===command.quote) {
     if(receipt.command==='collect')setResultPanel(receipt);
     chooseDew(null);
     setNotice(receipt.command==='craft'?`已开炉 · 共${receipt.batches}炉，每炉${batchMinutes}分钟 · 成丹后请取丹`:receipt.command==='buyManual'?'丹方已掌握，可前往丹房配药':receipt.command==='buyPill'?`购得 ${getItemConfig(receipt.itemId!)?.name} ${receipt.quantity}颗，已收入纳戒`:'');setExam(false);
-   } else setNotice(result.pending?'结果尚未确认，正在自动同步，不要重复开炉':reasons[result.message]??result.message);
-  } catch {setNotice('事务尚未确认，正在自动同步');} finally {setBusy(false);}
+   } else if(!syncClient.hasBlockingWrite()) setNotice(reasons[result.reason??result.feedback.message]??result.feedback.message);
+  } catch {setNotice(syncClient.hasBlockingWrite()?'正在自动确认丹堂结果，请勿重复提交。':'丹堂操作未完成，请稍后重试。');} finally {setBusy(false);}
  }
  const occupation=state.rank?['','一品','二品','三品'][state.rank]+'炼丹师':state.apprenticed?'丹堂学徒':'尚未拜师';
  if(shopOnly) {
@@ -101,7 +102,7 @@ export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOn
    <aside className="alch-folio alch-library" aria-label="丹方目录"><h2>丹方录</h2>
     <nav className="alch-categories" aria-label="丹药类别">{[['breakthrough','破境'],['demon','心魔'],['pet','灵兽'],['attribute','属性']].map(([id,name])=><GameButton skin="tab" fit key={id} aria-pressed={tab===id} onClick={()=>{setTab(id);}}>{name}</GameButton>)}</nav>
     <nav className="alch-ranks" aria-label="丹药品阶">{ranks.map(n=><GameButton skin="tab" fit key={n} aria-pressed={rank===n} onClick={()=>{setRank(n);}}>{['','一品','二品','三品'][n]}</GameButton>)}</nav>
-    <div className="alch-recipe-list">{entries.map(r=><div className="workshop-recipe-row" key={r.id}><GameButton skin="custom" aria-pressed={r.id===recipe?.id} aria-label={`选择${getItemConfig(r.itemId)?.name}`} onClick={()=>{setSelected(r.id);}}><img src={getItemConfig(r.itemId)?.icon} alt=""/><span><ItemName itemId={r.itemId}/><small>{!knowsAlchemyRecipe(player,r.id)?'未掌握 · 向长老求购':'已掌握'}</small></span></GameButton><GameButton skin="custom" className="workshop-recipe-detail" aria-label={`查看${getItemConfig(r.itemId)?.name}详情`} onClick={()=>setDetailItem(r.itemId)}>详情</GameButton></div>)}</div>
+    <DesktopScrollArea label="丹方录" key={rank}><div className="alch-recipe-list">{entries.map(r=><div className="workshop-recipe-row" key={r.id}><GameButton skin="custom" aria-pressed={r.id===recipe?.id} aria-label={`选择${getItemConfig(r.itemId)?.name}`} onClick={()=>{setSelected(r.id);}}><img src={getItemConfig(r.itemId)?.icon} alt=""/><span><ItemName itemId={r.itemId}/><small>{!knowsAlchemyRecipe(player,r.id)?'未掌握 · 向长老求购':'已掌握'}</small></span></GameButton><GameButton skin="custom" className="workshop-recipe-detail" aria-label={`查看${getItemConfig(r.itemId)?.name}详情`} onClick={()=>setDetailItem(r.itemId)}>详情</GameButton></div>)}</div></DesktopScrollArea>
    </aside>
    {!ranks.length&&<section className="alch-folio"><h2>丹房静候</h2><p>当前境界暂无可炼丹方。</p></section>}
    {recipe&&plan&&<>
@@ -110,7 +111,7 @@ export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOn
     </section>
      <section className="alch-timer" aria-label="炼丹倒计时">
       <div><strong>{job?<ItemName itemId={ALCHEMY.recipes.find(r=>r.id===job.recipeId)!.itemId}/>: '丹炉静候'}</strong><span>{job?(canCollect?'待取丹':'炉火正旺'):'每炉'+batchMinutes+'分钟'}</span></div>
-      <div><b>{job?(paused?'等待补足':ready===job.quantities.length?'炼制完成':`第 ${ready+1} 炉 · ${countdown}`):'尚未开炉'}</b><span>{job?(paused?({herb:'灵草不足',rent:'灵石不足',bag:'纳戒空间不足'}[paused]+' · 暂停开炉'):canCollect?'成丹待取':`剩余约 ${Math.ceil(gardenWorkshopRemaining(player,job.quantities.length*ALCHEMY.batchDurationMs-job.elapsedMs)/60000)} 分钟`):'成丹后回丹房取丹'}</span></div>
+      <div><b>{job?(paused?'等待补足':ready===job.quantities.length?'炼制完成':`第 ${ready+1} 炉 · ${countdown}`):'尚未开炉'}</b><span>{job?(paused?({herb:'灵草不足',rent:'灵石不足',bag:'纳戒空间不足'}[paused]+' · 暂停开炉'):canCollect?'成丹待取':`剩余约 ${Math.ceil(gardenWorkshopRemaining(player,job.quantities.length*ALCHEMY.batchDurationMs-job.elapsedMs,'dan')/60000)} 分钟`):'成丹后回丹房取丹'}</span></div>
        {canCollect&&<GameButton skin="primary" fit disabled={busy||pending} onClick={()=>void run({type:'collect'})}>取丹</GameButton>}
       <progress aria-label="炼丹进度"  value={job?.elapsedMs??0} max={job?job.quantities.length*ALCHEMY.batchDurationMs:1}/>
      </section>
@@ -131,7 +132,7 @@ export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOn
     </section>
    </>}
   </WorkshopLayout>
-  {pending&&<ActionStatus waiting={busy||sync.busy}>结果尚未确认，正在自动同步…</ActionStatus>}
+  {pending&&(!busy||!sync.busy)&&<ActionStatus waiting={sync.busy}>结果尚未确认，正在自动同步…</ActionStatus>}
   <WorkshopItemModal itemId={detailItem} onClose={()=>setDetailItem(null)}/>
   <ScrollModal open={equipmentPicker!==null} title={equipmentPicker==='furnace'?'更换丹炉':'更换地火'} className="alch-equipment-picker" onClose={()=>setEquipmentPicker(null)} closeLabel="返回炼丹">
    <section aria-label="当前使用"><small>当前使用</small><h3>{equipmentPicker==='furnace'?(owned?vessel.name:'宗门公用丹炉'):`宗门地火 · ${['','一品','二品','三品'][rank]}`}</h3><p>{equipmentPicker==='furnace'?(owned?'已认主 · 地火租金减免 20%':'公用丹炉最高二阶。'):'按所选丹方租用对应品阶地火，租金在开炉时结算。'}</p></section>
@@ -145,7 +146,7 @@ export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOn
   {!state.apprenticed&&<SealButton disabled={busy||pending||(affinity<ALCHEMY.giftThreshold&&player.realm.realmId!=='yuanying')} onClick={()=>void run({type:'apprentice'})}>拜师学艺</SealButton>}
   {state.apprenticed&&state.rank<3&&<><p>晋升{['','一品','二品','三品'][promotion.nextRank]}：已炼 {promotion.count}/{promotion.required} 颗 · 配方类别 {promotion.categories}/{promotion.categoryRequired}</p><SealButton disabled={!promotion.ready||busy||pending} onClick={()=>setExam(true)}>领取心得 · 参加考核</SealButton></>}
   {state.rank===3&&<p>已达当前丹道上限。</p>}
-  {pending&&<ActionStatus waiting={busy||sync.busy}>结果尚未确认，正在自动同步…</ActionStatus>}
+  {pending&&(!busy||!sync.busy)&&<ActionStatus waiting={sync.busy}>结果尚未确认，正在自动同步…</ActionStatus>}
   <ScrollModal open={exam} className="alchemy-exam" title="丹道考核" onClose={()=>setExam(false)}><p>导师提供考场练习药材，不消耗或发放正式物品。</p>{ALCHEMY_EXAM.map((q,i)=><fieldset key={q.question}><legend>{q.question}</legend>{q.choices.map((text,n)=><label key={text} className="alchemy-answer"><GameChoice type="radio" name={'alchemy-exam-'+i} checked={answers[i]===n} onChange={()=>setAnswers(old=>old.map((v,j)=>j===i?n:v) as [number,number,number])}/>{text}</label>)}</fieldset>)}<SealButton disabled={busy||pending} onClick={()=>void run({type:'examine',answers})}>呈交答卷</SealButton></ScrollModal>
  </div>;
 }

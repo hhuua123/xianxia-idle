@@ -2,7 +2,6 @@ import file from '../config/crafting.json';
 import { deepFreeze } from './configValidate';
 import { getItemConfig } from './itemConfig';
 import { REALMS } from './config';
-import { COMBAT_STAT_IDS, type StatBonuses } from '../types/combat';
 import type { RealmId, ResourceId } from '../types/player';
 export interface MaterialDef {
   id: string;
@@ -40,7 +39,6 @@ export type CraftingConfig = Omit<
   | 'recipes'
   | 'materials'
   | 'companions'
-  | 'codexBonusPerSkill'
   | 'pillFeed'
   | 'sectWorkshop'
 > & {
@@ -48,7 +46,6 @@ export type CraftingConfig = Omit<
   recipes: PillRecipe[];
   materials: MaterialDef[];
   companions: CompanionDef[];
-  codexBonusPerSkill: StatBonuses;
   pillFeed: {
     itemId: string;
     expiresAfterRealm: RealmId;
@@ -63,17 +60,7 @@ export function validateCraftingFile(raw: unknown): Readonly<CraftingConfig> {
   const fail: (label: string) => never = (label) => {
     throw new Error(`[crafting.json] invalid ${label}`);
   };
-  const realm = (id: unknown) => REALMS.some((r) => r.id === id),
-    bonus = (b: StatBonuses) =>
-      b &&
-      Object.entries(b).every(
-        ([k, n]) =>
-          COMBAT_STAT_IDS.includes(k as (typeof COMBAT_STAT_IDS)[number]) &&
-          typeof n === 'number' &&
-          Number.isFinite(n) &&
-          n >= 0 &&
-          n <= 1e6,
-      );
+  const realm = (id: unknown) => REALMS.some((r) => r.id === id);
   const thresholds = (t: number[]) =>
     Array.isArray(t) &&
     t.length > 1 &&
@@ -155,10 +142,6 @@ export function validateCraftingFile(raw: unknown): Readonly<CraftingConfig> {
     )
   )
     fail('enhancement');
-  if (
-    !bonus(c.codexBonusPerSkill)
-  )
-    fail('codex');
   if (
     !thresholds(c.companionExperienceThresholds) ||
     !int(c.friendshipMax, 1) ||

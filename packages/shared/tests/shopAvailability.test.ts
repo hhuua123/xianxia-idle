@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  COMMERCE_CONFIG, CYCLE_CONFIG, MAP_CONFIG, SECTS,
+  COMMERCE_CONFIG, clientActionSchema, MAP_CONFIG, SECTS,
   addItem, applyDailyStaminaReset, buyWandererTrade, createInitialPlayerState,
   getCommerceOffer, getItemConfig, getSectShopOffer, isItemForSale,
-  prepareCloudPlayerSave, replayAction, unitsToMicros, validPlayerSaveState, validEventState,
+  prepareCloudPlayerSave, replayAction, unitsToMicros, validPlayerSaveState,
   type ClientAction,
 } from '../index';
 import file from '../config/shopAvailability.json';
@@ -16,7 +16,7 @@ describe('暂时下架的丹药与占位商品', () => {
       ...COMMERCE_CONFIG.locations.map((s) => s.goods),
       ...COMMERCE_CONFIG.floors.map((s) => s.goods),
       ...SECTS.flatMap((s) => [s.shop, s.library]),
-      MAP_CONFIG.cityShop, CYCLE_CONFIG.fairItems,
+      MAP_CONFIG.cityShop,
     ];
     for (const shelf of shelves)
       expect(shelf.every((g) => isItemForSale(g.itemId))).toBe(true);
@@ -29,7 +29,7 @@ describe('暂时下架的丹药与占位商品', () => {
     }
   });
 
-  it('旧请求无法从商盟、宗门、主城和易宝会购买，拒绝时不扣费、不发物品', () => {
+  it('旧请求无法从商盟、宗门、主城购买，拒绝时不扣费、不发物品', () => {
     const p = applyDailyStaminaReset(createInitialPlayerState(), 100);
     p.resources.spiritStone = unitsToMicros(100_000);
     p.mapProgress.currentRoomId = 'market';
@@ -45,7 +45,6 @@ describe('暂时下架的丹药与占位商品', () => {
       { kind: 'sect', command: { type: 'buy', sectId: 'qingyun', itemId: 'longevity_qi' } },
       { kind: 'sect', command: { type: 'buy', sectId: 'qingyun', itemId: 'sect_formula' } },
       { kind: 'map', command: { type: 'cityBuy', itemId: 'healing_pill' } },
-      { kind: 'world', command: { type: 'fair', itemId: 'longevity_yuanying' } },
     ];
     for (const action of actions) {
       const result = replayAction(p, action, seed);
@@ -56,19 +55,18 @@ describe('暂时下架的丹药与占位商品', () => {
     expect(getSectShopOffer(p, 'qingyun', 'healing_pill')).toBeUndefined();
   });
 
-  it('保留旧易宝会已购记录的合法性，同时仍拒绝重新购买下架商品', () => {
-    const p = applyDailyStaminaReset(createInitialPlayerState(), 100);
+  it('易宝会退场后旧订单无法提交，读档只移除限购计数且不回收物品', () => {
+    const p = addItem(applyDailyStaminaReset(createInitialPlayerState(), 100), 'refined_herb', 3).nextState;
     p.age = 33;
-    p.fairPurchases = { cycleId: 2, counts: { longevity_yuanying: 1 } };
-    expect(validEventState(p)).toBe(true);
-    expect(validPlayerSaveState(p)).toBe(true);
-    const loaded = prepareCloudPlayerSave(p).state;
-    expect(loaded.fairPurchases).toEqual(p.fairPurchases);
+    const old = { ...p, fairPurchases: { cycleId: 2, counts: { refined_herb: 1 } } };
+    const loaded = prepareCloudPlayerSave(old).state;
+    expect(loaded).not.toHaveProperty('fairPurchases');
+    expect(old.fairPurchases.counts.refined_herb).toBe(1);
+    expect(loaded.inventory).toEqual(p.inventory);
     expect(validPlayerSaveState(loaded)).toBe(true);
-    const result = replayAction(p, {kind: 'world', command: {type: 'fair', itemId: 'longevity_yuanying'}}, seed);
-    expect(result.ok).toBe(false);
-    expect(result.nextState).toBe(p);
-    expect(validEventState({...p, fairPurchases: {cycleId: 2, counts: {longevity_yuanying: 2}}})).toBe(false);
+    for (const itemId of ['refined_herb', 'longevity_yuanying', 'fair_star_chart_inheritance']) {
+      expect(clientActionSchema.safeParse({ kind: 'world', command: { type: 'fair', itemId } }).success).toBe(false);
+    }
   });
 
   it('散修不再出售疗伤丹，拒绝请求保留灵石与当日交易次数', () => {

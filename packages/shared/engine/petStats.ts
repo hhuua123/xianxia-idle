@@ -76,9 +76,9 @@ export interface PetBattleInput {
   stats: Pick<CombatStats, 'health'|'attack'|'physicalResist'|'magicResist'|'accuracy'|'crit'> & Partial<CombatStats>;
   skillSpiritCost?: number;
 }
-export function getPetBattleInput(pet: PetInstance, artifact?: import('./artifactRules').ArtifactBuild, vine = 0): PetBattleInput {
+export function getPetBattleInput(pet: PetInstance, artifact?: import('./artifactRules').ArtifactBuild, vine = 0, hp=0, atk=0): PetBattleInput {
   const stats = getPetPanel(pet);
-  if (vine) { stats.attack *= 1 + vine/100; stats.health *= 1 + vine/100; }
+  if (vine||hp||atk) { stats.attack *= 1 + (vine+atk)/100; stats.health *= 1 + (vine+hp)/100; }
   if (artifact?.passive === 10) stats.attack *= 1 + (8 + 2 * (artifact.passiveLevel - 1)) / 100;
   return {petId: pet.petId, speciesId: pet.speciesId, bloodStage: pet.bloodStage,
     ...(pet.v3?{skillSpiritCost:[60,85,120,170][PET_REALMS.indexOf(petV3Node(pet.v3.node).realmId)]}:{}),

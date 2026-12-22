@@ -29,7 +29,7 @@ import { clonePlayerState } from './state';
 import { tournamentPrizeRows } from './tournamentPrizes';
 import { addItem } from './inventory';
 import { unitsToMicros } from './precision';
-import { createPlayerCombatUnit } from './stats';
+import { createPlayerTeam } from './stats';
 
 /** 大比种子派生用途号（与其他模块的 nonce 互不相干：输入是一次性动作种子） */
 const SEED_DOMAIN = 0x54524e00;
@@ -82,13 +82,14 @@ export function enterSectTournament(
   if (!plan.ok) return rejectAction(state, plan.reason);
   if (!seed || !isValidRngKeyPart(seed.keyLow) || !isValidRngKeyPart(seed.keyHigh))
     return rejectAction(state, 'invalid_seed');
+  const [playerUnit,...playerPuppets] = createPlayerTeam(state);
   const record = runSectTournament({
     scope,
     track,
     sectId: state.sect.currentSectId!,
     seed: deriveTournamentSeed(seed),
     dayKey: state.sect.dayIndex,
-    playerUnit: createPlayerCombatUnit(state),
+    playerUnit, playerPuppets,
     ...(scope === 'chuanguo' && state.sect.tournaments?.sect ? { sectRecord: state.sect.tournaments.sect } : {}),
   }, SECT_TOURNAMENT_CONFIG);
   const basePrize = tournamentPrizeRows(scope, track, state.realm.realmId)

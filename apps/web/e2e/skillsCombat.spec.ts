@@ -75,11 +75,7 @@ for (const width of [375, 1280]) {
     const clickBookAction = async (name: string) => {
       const dialog = page.getByRole('dialog').last();
       const action = dialog.getByRole('button', { name, exact: true });
-      const next = dialog.getByRole('button', { name: /下一页/ });
-      if (width === 375) {
-        await expect(action.or(next).first()).toBeVisible();
-        while (!(await action.isVisible()) && await next.isEnabled()) await next.click();
-      }
+      await action.scrollIntoViewIfNeeded();
       await action.click();
     };
     await expect(button(page, '装配')).toHaveCount(0);

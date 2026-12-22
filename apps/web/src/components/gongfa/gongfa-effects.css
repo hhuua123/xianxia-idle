@@ -19,7 +19,7 @@
 }
 .gf-summary dt { color: var(--text-secondary); }
 .gf-summary dd { display: flex; flex-wrap: wrap; gap: 0 12px; }
-.gf-summary b { font-weight: 650; color: var(--gf-number); font-variant-numeric: tabular-nums; }
+.gf-summary b { font-weight: 650; color: var(--gf-number); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gf-summary h4 {
   display: flex;
   align-items: center;

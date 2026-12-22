@@ -862,3 +862,16 @@
 
 /* Secret portal uses the same 68px footprint as nearby realm landmarks. */
 .atlas-secret-portal {width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 2px 2px #23443866);}
+
+@media (min-width: 761px) {
+  .atlas-itinerary > .phone-pages { flex: 1; }
+  .atlas-itinerary .atlas-panel-actions { margin: 0 0 8px; }
+  .atlas-itinerary .phone-sheet { padding-inline: 2px; }
+}
+
+@media (min-width: 761px) and (max-width: 1000px) {
+  .atlas-shell .atlas-content.is-atlas { display: flex; flex-direction: column; }
+  .atlas-content.is-atlas .atlas-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .atlas-layout .atlas-scroll { grid-template-rows: minmax(0,1fr) auto; height: 100%; }
+  .atlas-layout .atlas-itinerary { margin: 0; min-height: 0; }
+}

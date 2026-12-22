@@ -1,10 +1,11 @@
-import { fateItem } from '@xianxia/shared';
+import { SpiritPool } from '../components/spirit-pool/SpiritPool';
+import { injuryMs, spiritPoolState, fateItem, streetTokenOffer } from '@xianxia/shared';
 import { PavilionPets } from '../components/pet/PavilionPets';
 import {MifaShop} from '../components/gongfa/Mifa';
 import { PurchaseControl } from '../components/game/PurchaseControl';
 import { GameButton } from '../components/game/GameButton';
 import { PhonePanel } from '../components/phone/PhonePanel';
-import { PhonePages, usePhone, usePhoneList } from '../components/phone/PhonePages';
+import { ScrollArea, usePhone } from '../components/phone/PhonePages';
 import {SectRelations} from './SectRelations';
 import {EstateEntry} from '../components/cave/Estate';
 import { SumeruGame } from '../components/sumeru/SumeruGame';
@@ -22,7 +23,6 @@ import {
   getGearConfig,
   getItemConfig,
   getGongfaByBook,
-  getWorldCycleStatus,
   resourceUnits,
   unitsToMicros,
   SKILL_CONFIG,
@@ -34,7 +34,6 @@ import {
 import { settledLocalAction, useGameStore, type CommerceCommand } from '../stores/gameStore';
 import { useBattleScene } from '../services/receiptClaims';
 import { syncClient } from '../services/syncClient';
-import { FairPanel } from '../components/events/WorldPanels';
 import {
   BattleReportModal,
   GameBackButton,
@@ -74,9 +73,8 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const selectedLocation = locations.find((entry) => entry.id === locationId) ?? gate;
   const location = canEnterCommerceLocation(player.realm.realmId, selectedLocation) ? selectedLocation : gate;
   const floor = floors[Math.min(selectedFloor, Math.max(1, unlockedFloor)) - 1];
+  const tokens = streetTokenOffer(player);
   const atGate = location.id === gate.id;
-  const fairActive =
-    atGate && getWorldCycleStatus(player.age).type === 'tianchuan_fair';
   const lastFloor = useRef(unlockedFloor);
   useEffect(() => {
     if (mode === 'pavilion' && unlockedFloor > lastFloor.current)
@@ -100,6 +98,12 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     else setNotice(result.message);
     return result.ok;
   };
+  if (injuryMs(player)) return <main className="sp-ritual">
+    <header>重伤未愈 · 坊市暂闭</header>
+    <span>战斗属性降低 90%，暂时无法渡劫。</span>
+    <span>还需静养 {Math.ceil(injuryMs(player)/1000)} 秒</span>
+    <SealButton ref={backRef} onClick={()=>openLobby('cultivate')}>返回大厅</SealButton>
+  </main>;
   const battleName = battle ? getCommerceGolem(battle.golemId)?.name : undefined;
 
   return (
@@ -168,6 +172,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             ))}
           </nav>
         )}
+        {outer && location.id==='spirit_pool' ? <SpiritPool key={sync.generation+':'+spiritPoolState(player).day} intro={location.intro} player={player} blocked={unavailable}/> :
         <div className="commerce-core" key={outer ? locationId : floor.id}>
           <aside className="commerce-people" aria-label={outer ? '在场人物' : '主阁楼层'}>
             {outer ? (
@@ -202,7 +207,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             ) : (
               <>
                 <h3>登阁阶梯</h3>
-                <PhonePages label="主阁楼层"><ol className="commerce-stairs">
+                <ScrollArea label="主阁楼层"><ol className="commerce-stairs">
                   {floors.map((entry) => {
                     const accessible = unlockedFloor >= entry.level;
                     const next = unlockedFloor + 1 === entry.level;
@@ -245,11 +250,11 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                       </li>
                     );
                   })}
-                </ol></PhonePages>
+                </ol></ScrollArea>
               </>
             )}
           </aside>
-          <section className="commerce-work" aria-label="商盟事务"><PhonePages label="商盟事务">
+          <section className="commerce-work" aria-label="商盟事务"><ScrollArea label="商盟事务" key={outer ? location.id : floor.id}>
             {outer ? (
               <Merchant person={location.npc} />
             ) : floor.npc ? (
@@ -289,6 +294,17 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                 )}
               </div>
             )}
+            {outer && atGate && (
+              <section className="daily-map-shop" aria-label="地图扫荡令">
+                <img src={getItemConfig('map_token')!.icon} width="40" height="40" alt="" />
+                <div>
+                  <h3>地图扫荡令</h3>
+                  <p>{tokens.price} 灵石 / 枚 · 今日余 {tokens.remaining}/{tokens.limit}</p>
+                </div>
+                <PurchaseControl source={{ type: 'street' }} itemId="map_token" price={tokens.price}
+                  remaining={tokens.remaining} disabled={unavailable} />
+              </section>
+            )}
             {outer && location.id==='qixian' && <FateShelf player={player}/>}
             {outer && location.goods.length > 0 && (
               <Shelf
@@ -301,11 +317,6 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             {outer && location.id === 'ferry' ? <section className="commerce-preview"><h3>镇住渡口异兽</h3><p>携九位灵宠合力镇压，抓住破绽出剑。每日每只异兽可挑战一次，按伤害获得弟子招募卷。</p><SealButton onClick={() => setSumeruOpen(true)}>{player.sumeru?.session ? '继续镇压' : '镇压异兽'}</SealButton></section> : null}
             {outer && location.preview && location.id !== 'ferry' && (
               <section className="commerce-preview"><h3>{location.preview.title}</h3><p>{location.preview.description}</p></section>
-            )}
-            {outer && atGate && (
-              <div className="commerce-fair" data-active={fairActive}>
-                <FairPanel />
-              </div>
             )}
             {!outer && !floor.preview &&
               (
@@ -325,8 +336,8 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                   />
                 </>
               )}
-          </PhonePages></section>
-        </div>
+          </ScrollArea></section>
+        </div>}
       </main>
       <ScrollModal
         open={bribeOpen && unlockedFloor === 0}
@@ -461,14 +472,13 @@ function FateShelf({player}:{player:PlayerState}){
   const [category,change]=useState('物资');
   const groups=['物资','道具','强化','系统','秘法'];
   const goods=FATE_GOODS.filter(g=>(!g.pool||g===nextFragment(player)) && (g.resource?'物资':g.pool?'系统':g.item?.startsWith('secret_')?'强化':'道具')===category);
-  const list=usePhoneList(goods,2,"货架");
   return <PhonePanel title="祈仙阶" trigger="仙缘货架" className="phone-market">
     <section className="commerce-shelf fate-shelf" aria-label="仙缘货架">
-      <nav aria-label="仙缘品类">{groups.map(label=><GameButton key={label} skin="tab" fit aria-pressed={label===category} onClick={()=>{change(label);list.reset();}}>{label}</GameButton>)}</nav>
+      <nav aria-label="仙缘品类">{groups.map(label=><GameButton key={label} skin="tab" fit aria-pressed={label===category} onClick={()=>{change(label);}}>{label}</GameButton>)}</nav>
       {category==="秘法"?<MifaShop player={player}/>:<>
       <p>持有 {player.immortalFate.toLocaleString('zh-CN')} 仙缘 · {category==='物资'?'仓满余量存入洞府对应仓库暂存':category==='系统'?'系统碎片 · 永久限购一枚':'每日限购于零时重置'}</p>
       {!goods.length && <p>已集齐全部系统碎片</p>}
-      <ul>{list.visible.map(g=>{
+      <ul>{goods.map(g=>{
         const {available,description,remaining}=fateOffer(player,g.id)!;
         const item=g.item?getItemConfig(g.item):null;
         return <li key={g.id}>
@@ -485,7 +495,7 @@ function FateShelf({player}:{player:PlayerState}){
               remaining={remaining} disabled={!available||!remaining} text={!remaining?'已购完':!available?'暂未开放':'购入'}/>
           </div>
         </li>;
-      })}</ul>{list.controls}
+      })}</ul>
     </>}</section>
   </PhonePanel>;
 }

@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "attackHealthBp": { "qi": 7900, "foundation": 8800, "jindan": 8400, "yuanying": 8600 },
-  "note": "宗门普通弟子的战斗属性。基准 = 同境界节点的境界基础属性 + 本宗功法（按期数折算层数）+ 商盟同境界整套装备 × 期数折算；再乘宗门底蕴（npcRoster.json tiers.heritageBp）、个人天资浮动与出招风格倾斜。",
+  "attackHealthBp": { "qi": 8900, "foundation": 9950, "jindan": 12700, "yuanying": 14800 },
+  "note": "宗门普通弟子的战斗属性。基准 = 同境界节点的境界基础属性 + 本宗功法（按期数折算层数）+ 商盟同境界整套装备 × 期数折算；再乘宗门底蕴（npcRoster.json tiers.heritageBp）、个人天资浮动与出招风格倾斜，最终按境界校准攻血，补足高阶养成差距。",
   "talentSpreadBp": 800,
   "scaledStats": ["health", "attack", "spirit", "physicalResist", "magicResist"],
   "gongfaLevelBpByPeriod": {

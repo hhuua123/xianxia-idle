@@ -40,6 +40,7 @@ export interface BreakthroughStatus {
 
 /** 判定当前是否可手动破境及类型（供 UI 点亮破境按钮） */
 export function getBreakthroughStatus(state: PlayerState): BreakthroughStatus {
+  if (state.spiritEyes?.remainingMs) return {ready:false,kind:'realm-tribulation',reason:'tribulation_weakness'};
   const plan = getTribulationPlan(state);
   if (plan) {
     if (plan.weaknessRemainingMs > 0) return {ready:false,kind:'realm-tribulation',reason:'tribulation_weakness'};
@@ -185,6 +186,7 @@ export interface RealmBreakthroughDetail {
   /** 成功时消耗的满层修为（微修为）；失败时为 0 */
   consumedCultivationMicro: number | string;
   /** 结算后的渡劫失败计数（成功恒为 0） */
+  escaped?: boolean;
   failCountAfter: number;
   pillUsedId?: string;
   /** 本次服下的破境丹颗数 */

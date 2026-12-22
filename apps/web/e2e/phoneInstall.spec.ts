@@ -26,9 +26,7 @@ test('安装包使用 COS 展示首页，手动预存后只恢复缓存', async 
   const section = page.getByRole('region',{name:'素材下载'});
   const showDownloads = async () => {
     await button('设置').click();
-    const next = page.getByRole('navigation',{name:'系统设置翻页'}).getByRole('button',{name:/下一页/});
-    await expect(next).toBeVisible();
-    if (!(await section.isVisible())) await next.click();
+    await section.scrollIntoViewIfNeeded();
     await expect(section).toBeVisible();
   };
   await showDownloads();

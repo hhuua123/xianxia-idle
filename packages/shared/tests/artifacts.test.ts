@@ -12,7 +12,7 @@ import {
   createInitialPlayerState,
   unitsToMicros,
   addItem,
-  selectArtifactMaterials,
+  artifactStrengthMaterials,
   freeWashes,
   getRealmBaseAttributes,
   getRealmConfig,
@@ -28,7 +28,7 @@ const seed = { keyLow: 101, keyHigh: 32 };
 const base = { form: 0, prefix: 0, middle: 21, skill: 0, passive: 0, trigger: 1, branch: -1 };
 const make = { type: 'craft' as const, form: 0, prefix: 0, middle: 21 };
 const wash = { type: 'wash' as const, id: 1, count: 1, target: -1, minimum: 0, locks: [], budget: 0 };
-function init(count = 60) {
+function init(count = 300) {
   let p = createInitialPlayerState();
   p.realm = { ...p.realm, realmId: 'jindan' };
   p.lifespan.base = getRealmConfig('jindan').baseLifespan;
@@ -47,7 +47,7 @@ function run(p: PlayerState, intent: ArtifactIntent, now = 1000) {
 function full() {
   let p = run(init(), make);
   for (let n = 1; n <= 10; n++)
-    p = run(p, { type: 'strength', id: 1, raw: selectArtifactMaterials(p, n <= 5 ? 1 : 2) });
+    p = run(p, { type: 'strength', id: 1, raw: artifactStrengthMaterials(p.artifacts.list[0]) });
   return p;
 }
 function purple() {
@@ -93,22 +93,58 @@ describe('本命法宝', () => {
       new Set(ART.forms.flatMap((f) => ART.prefix.flatMap((a) => ART.middle.map((b) => a + b + f)))).size,
     ).toBe(40800);
   });
+  it('四料逐级等量增长，错配、过期报价或任一不足均不扣费', () => {
+    expect(ART.strengthSets.flat()).toEqual(Array.from({ length: 20 }, (_, i) => i + 3));
+    const p = run(init(6), make);
+    const strengthen = (raw: number[]) => executeArtifact(p, 2, { type: 'strength', id: 1, raw }, seed, 1);
+    for (const wrong of [[1, 0, 0, 0], [2, 3, 3, 4], [4, 4, 4, 4]]) {
+      expect(strengthen(wrong).ok).toBe(false);
+    }
+    p.inventory.find((i) => i.itemId === ART.raw[3])!.locked = true;
+    const snapshot = structuredClone(p);
+    expect(strengthen([3, 3, 3, 3]).ok).toBe(false);
+    expect(p).toEqual(snapshot);
+    p.inventory.find((i) => i.itemId === ART.raw[3])!.locked = false;
+    const q = run(p, { type: 'strength', id: 1, raw: [3, 3, 3, 3] });
+    expect(artifactStock(q)).toEqual([0, 0, 0, 0]);
+    expect(q.artifacts.list[0].paid).toEqual([6, 6, 6, 6]);
+  });
+  it('旧蓝阶和紫阶沿用历史实付，后续按新级别扣费，分解不虚增', () => {
+    for (const p of [full(), purple()]) {
+      const x = p.artifacts.list[0];
+      x.plus = 6;
+      x.paid = x.grade ? [13, 13, 13, 12] : [10, 3, 3, 3];
+      x.paidSpirit[1] = x.grade ? 6 : 0;
+      if (x.grade) p.artifacts.spirits[1] = 1;
+      expect(validArtifacts(p)).toBe(true);
+      const saved = prepareCloudPlayerSave(p).state;
+      const raw = ART.raw.map(() => x.grade ? 19 : 9);
+      const q = run(saved, { type: 'strength', id: 1, raw });
+      const y = q.artifacts.list[0];
+      expect(y.paid).toEqual(x.grade ? [32, 32, 32, 31] : [19, 12, 12, 12]);
+      expect(artifactRefund(y).raw).toEqual(x.grade ? [25, 25, 25, 24] : [15, 9, 9, 9]);
+      expect(prepareCloudPlayerSave(q).state.artifacts.list[0]).toEqual(y);
+      y.paid[0] += 10;
+      y.paid[1] -= 10;
+      expect(validArtifacts(q)).toBe(false);
+    }
+  });
   it('蓝紫全流程对账、开炉、跨档、返还', () => {
     let p = purple();
     expect(p.resources.spiritStone).toBe(unitsToMicros(300000 - 22500 - 5000));
-    expect(artifactStock(p, ART.fuel)).toEqual([55, 55, 55, 55]);
+    expect(artifactStock(p, ART.fuel)).toEqual([295, 295, 295, 295]);
     expect(p.artifacts.list[0].runes[0]).toEqual(full().artifacts.list[0].runes[0]);
     p = run(p, { type: 'forge', grade: 1, count: 10 });
     advanceArtifactTime(p, 4999);
     expect(p.artifacts.spirits[1]).toBe(0);
     advanceArtifactTime(p, 45001);
     expect(p.artifacts.spirits[1]).toBe(10);
-    for (let i = 0; i < 10; i++) p = run(p, { type: 'strength', id: 1, raw: [0, 0, 0, 0] });
+    for (let i = 0; i < 10; i++) p = run(p, { type: 'strength', id: 1, raw: artifactStrengthMaterials(p.artifacts.list[0]) });
     expect(p.resources.spiritStone).toBe(unitsToMicros(300000 - 44500));
-    expect(artifactStock(p)).toEqual([37, 37, 37, 38]);
-    expect(artifactRefund(p.artifacts.list[0]).raw).toEqual([10, 10, 10, 9]);
+    expect(artifactStock(p)).toEqual([31, 31, 31, 31]);
+    expect(artifactRefund(p.artifacts.list[0]).raw).toEqual([207, 207, 207, 207]);
     p = run(p, { type: 'salvage', id: 1 });
-    expect(artifactStock(p)).toEqual([47, 47, 47, 47]);
+    expect(artifactStock(p)).toEqual([238, 238, 238, 238]);
     expect(p.artifacts.spirits[1]).toBe(8);
     expect(executeArtifact(p, p.artifacts.serial + 1, { type: 'salvage', id: 1 }, seed, 2).ok).toBe(false);
   });
@@ -162,7 +198,7 @@ describe('本命法宝', () => {
       for (let i = 1; i <= 8; i++) {
         deny({ ...skill, id });
         if (i <= 5) deny({ ...passive, id });
-        p = run(p, { type: 'strength', id, raw: selectArtifactMaterials(p, i <= 5 ? 1 : 2) });
+        p = run(p, { type: 'strength', id, raw: artifactStrengthMaterials(p.artifacts.list[id - 1]) });
         expect(p.artifacts.list[id - 1].runes.length).toBe(Number(i >= 3));
         if (i === 5) {
           deny({ ...passive, id, choice: 16 });
@@ -232,7 +268,7 @@ describe('本命法宝', () => {
     p = run(p, { type: 'forge', grade: 1, count: 10 });
     advanceArtifactTime(p, 50000);
     for (let i = 1; i <= 10; i++) {
-      p = run(p, { type: 'strength', id: 1, raw: [0, 0, 0, 0] });
+      p = run(p, { type: 'strength', id: 1, raw: artifactStrengthMaterials(p.artifacts.list[0]) });
       if (i === 5 || i === 10) p = train(p);
       capped();
     }
@@ -243,7 +279,7 @@ describe('本命法宝', () => {
       level: 5,
       passiveLevel: 5,
       branch: 1,
-      paid: [13, 13, 13, 12],
+      paid: [259, 259, 259, 259],
     });
   });
   it('洗炼次数、预览、锁定、保底和跨日', () => {
@@ -293,7 +329,7 @@ describe('本命法宝', () => {
     expect(p.artifacts.list[0]).toMatchObject({ skill: 13, trigger: -1, freeReshape: false, level: 1 });
     p = run(p, make);
     for (let i = 1; i <= 8; i++)
-      p = run(p, { type: 'strength', id: 2, raw: selectArtifactMaterials(p, i <= 5 ? 1 : 2) });
+      p = run(p, { type: 'strength', id: 2, raw: artifactStrengthMaterials(p.artifacts.list[1]) });
     expect(executeArtifact(p, p.artifacts.serial + 1, { ...learn, id: 2 }, seed, 1).ok).toBe(false);
     p = run(p, { ...learn, id: 2, choice: 14 });
     expect(p.artifacts.list[1]).toMatchObject({ skill: 14, trigger: -1, level: 1 });

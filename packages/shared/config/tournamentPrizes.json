@@ -2,13 +2,13 @@
   "version": 1,
   "tracks": {
     "sect": {
-      "qi":         { "stoneScale": 1, "tokenRanks": [0, 1, 8] },
-      "foundation": { "stoneScale": 2, "tokenRanks": [1, 3, 10] }
+      "qi":         { "stoneScale": 3, "tokenRanks": [0, 1, 8] },
+      "foundation": { "stoneScale": 12, "tokenRanks": [1, 3, 10] }
     },
     "chuanguo": {
-      "qi":         { "stoneScale": 1.5, "tokenRanks": [1, 3, 10] },
-      "foundation": { "stoneScale": 3, "tokenRanks": [2, 8, 16] },
-      "jindan":     { "stoneScale": 6, "tokenRanks": [3, 10, 16] }
+      "qi":         { "stoneScale": 5, "tokenRanks": [1, 3, 10] },
+      "foundation": { "stoneScale": 20, "tokenRanks": [2, 8, 16] },
+      "jindan":     { "stoneScale": 100, "tokenRanks": [3, 10, 16] }
     }
   },
   "tokens": ["retreat_2h", "retreat_1h", "retreat_30m"],

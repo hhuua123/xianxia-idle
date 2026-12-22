@@ -1,3 +1,4 @@
+import { SoulEntry } from '../components/soul/Soul';
 import {GuestEntry} from '../components/renown/Visitors';
 import {EstateEntry} from '../components/cave/Estate';
 import { ConfirmDialog } from '../components/game/ConfirmButton';
@@ -6,7 +7,7 @@ import { ActionStatus } from '../components/game/ActionStatus';
 import { usePhone } from '../components/phone/PhonePages';
 import { PhonePanel } from '../components/phone/PhonePanel';
 import { ActionNotice, useActionNotice } from '../components/game/ActionNotice';
-import { estates, caveV2Capacity, CAVE_WAREHOUSES, getCaveV2Forecast, getCaveServantTotal, type CaveWarehouse } from '@xianxia/shared';
+import { soulCount, estates, caveV2Capacity, CAVE_WAREHOUSES, getCaveV2Forecast, getCaveServantTotal, type CaveWarehouse } from '@xianxia/shared';
 import { CaveResourceIcon } from '../components/cave/CaveResourceIcon';
 import { CaveIncomeFloat, CaveEconomyFacility, CaveEconomyPayroll, CaveRecruit, caveEtaText } from '../components/cave/CaveEconomy';
 import {
@@ -223,6 +224,7 @@ function FacilityPanel({
 
 export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonElement>; returnAlchemy?: () => void }) {
   const player = useGameStore((s) => s.player);
+  const night = !!player.estate?.soul && soulCount(player.estate.soul) === 60;
   const setTab = useGameStore((s) => s.setActiveTab);
   const dispatch = useGameStore((s) => s.dispatchServants);
   const syncStatus = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
@@ -343,7 +345,7 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
           ))}
         </dl>
         {player.qiV2 && <CaveEconomyPayroll player={player}/>}
-        {view==='estate'&&<EstateEntry/>}
+        <EstateEntry/>
       </header>
       <div className="cave-main" ref={main}>
         {view === 'estate' ? (
@@ -351,11 +353,12 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
             <div className="cave-stage" aria-label="洞府实景">
               <div className="cave-estate-art">
                 <img
-                  src="/assets/ui/cave_estate.webp"
-                  alt="洞府山景，灵田、药园与崖壁矿洞环绕山居"
+                  src={night ? '/assets/soul/cave-night.webp' : '/assets/ui/cave_estate.webp'}
+                  alt={night ? '洞府渡灯，月下莲灯沿溪而行' : '洞府山景，灵田、药园与崖壁矿洞环绕山居'}
                   width="1600"
                   height="1100"
                 />
+                <SoulEntry p={player} home/>
                 {player.estate?.rank===2&&<EstateEntry start="药圃" label="药圃"/>}
                 {CAVE_FACILITIES.map(({ id, name }) => {
                   const [x, y] = landmarks[id];

@@ -11,6 +11,7 @@ import {
   treeLevel,
   cropEffect,
   cropTime,
+  soulTimeRemaining,
   firstTrees,
   immortalHerbs,
   getEstate,
@@ -273,7 +274,7 @@ export function Garden({ p, close }: { p: PlayerState; close: () => void }) {
                   ? '播种'
                   : progress >= 1
                     ? '可采收'
-                    : time(cropTime(id) - field.elapsed);
+                    : time(i<12?soulTimeRemaining(p,cropTime(id)-field.elapsed,'plot'):cropTime(id)-field.elapsed);
               return (
                 <Button
                   skin="custom"
@@ -447,7 +448,8 @@ function Field({
       </>
     );
   }
-  const left = cropTime(crop) - field.elapsed;
+  const work=cropTime(crop)-field.elapsed;
+  const left=slot<12?soulTimeRemaining(p,work,'plot'):work;
   const manage = (repeat: boolean, fertilize: boolean) =>
     act({ op: 'manage', slot, repeat, fertilize }, repeat ? '傀儡会在采收后补种' : '已改为亲自采收');
   return (
@@ -677,7 +679,7 @@ function TreeHouse({ p, act }: Props) {
   const active = g.active === id,
     canChoose = !t && !g.chosen && firstTrees.includes(id),
     fruit = goods[tree.fruit],
-    left = tree.hours * HOUR - (t?.fruitMs ?? 0);
+    left = soulTimeRemaining(p,tree.hours * HOUR - (t?.fruitMs ?? 0),'fruit');
   return (
     <>
       <Pick

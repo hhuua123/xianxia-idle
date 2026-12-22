@@ -44,8 +44,8 @@ function BattlePlayback({
     <div className="battle-report">
       <XingluoBattle dockLog continueInBackground={continueInBackground} report={report} scene={view} onDone={onDone} logFooter={done && (
         <div className="battle-settlement" role="status">
-          <h3>{won ? '胜出 · 收势' : lost ? '惜败 · 再整招式' : '平局 · 收势'}</h3>
-          {lost && (self || leader === 'player') && <DefeatAdvice />}
+          <h3>{scene?.id==='cloud_beast'?'吞天噬界 · 重伤':won ? '胜出 · 收势' : lost ? '惜败 · 再整招式' : '平局 · 收势'}</h3>
+          {lost && scene?.id !== 'cloud_beast' && scene?.id !== 'heart_barrier' && (self || leader === 'player') && <DefeatAdvice />}
           <p className="battle-round-note">
             共 {report.totalRounds} 回合 · 上限 {SKILL_CONFIG.battle.maxRounds} 回合{settlementNote ? ` · ${settlementNote}` : ''}
           </p>

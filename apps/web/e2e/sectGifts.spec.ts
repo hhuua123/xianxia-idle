@@ -17,10 +17,7 @@ for(const [width,height] of [[375,667],[1280,800]])test(`multi gift compact ${wi
  await expect(modal.locator('.sect-conversation-actions')).toHaveCount(0);
  const names=['lingcao_1','jingpo_1'].map(id=>g.getItemConfig(id)!.name);
  await modal.getByRole('checkbox',{name:new RegExp(names[0])}).check();
- const turns=modal.getByRole('navigation',{name:'备礼翻页'});
- if(width===375)await turns.getByRole('button',{name:/下一页/}).click();
  await modal.getByRole('checkbox',{name:new RegExp(names[1])}).check();
- if(width===375)await turns.getByRole('button',{name:/上一页/}).click();
  await modal.getByRole('spinbutton',{name:`${names[0]}赠礼数量`}).fill('3');
  await expect(modal.locator('.sect-conversation-offer')).toContainText('已选 2 种 · 4 份');
  await expect(modal.getByRole('button',{name:/确认赠与/})).toBeInViewport({ratio:1});
@@ -100,7 +97,7 @@ for(const profession of ['alchemy','forging'] as const) test(`学艺 · ${profes
   }else{
     await button('确认').click();
     await button('请授心得').click();
-    await button('确认').click();
+    await expect(button('请授心得')).toHaveText('已研习');
     await button('确认晋级').click();
     await button('确认').click();
   }

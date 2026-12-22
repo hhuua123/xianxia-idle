@@ -1,3 +1,4 @@
+import {soulBonus} from './soulEffects';
 import {vesselTier} from './workshopTools';
 import { grantRenown } from './renown';
 import { RENOWN } from '../config/renown';
@@ -21,7 +22,7 @@ export function getCurrentSectBounties(p: PlayerState) {
   return SECT_PROGRESSION.bounties.filter((b) => b.realmId === p.realm.realmId).map((b) => {
     const costs = b.costItems.map((c) => ({...c, held: countUnlockedItem(p, c.itemId)}));
     const done = p.sect.bountyDay === p.sect.dayIndex && p.sect.completedBountyIds.includes(b.id);
-    return {...b, reputationReward: RENOWN.bounties[b.realmId as keyof typeof RENOWN.bounties] ?? 0, costs, done, eligible: !!p.sect.currentSectId && !done && costs.every((c) => c.held >= c.quantity)};
+    return {...b, reputationReward: (RENOWN.bounties[b.realmId as keyof typeof RENOWN.bounties] ?? 0) + (p.sect.bountyDay!==p.sect.dayIndex||!p.sect.completedBountyIds.length?soulBonus(p,'bounty'):0), costs, done, eligible: !!p.sect.currentSectId && !done && costs.every((c) => c.held >= c.quantity)};
   });
 }
 /** Called after the common sect-state validation. Costs and every reward commit as one immutable action. */

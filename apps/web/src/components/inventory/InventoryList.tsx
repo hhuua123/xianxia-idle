@@ -59,7 +59,7 @@ export function InventoryList({ rows, listRef, activeId, selectedIds, batch, blo
                 </span>
                 <span className="inventory-row-quality"><ItemGrade itemId={item.id} />{!item.manualTier && <small>{qualityName(item.quality)}</small>}</span>
                 {stat ? (
-                  <span className="inventory-row-stat">{stat.id === 'crit' ? '暴击几率' : stat.name} <AttributeNumber value={getEquipmentStatContribution(item.id, entry.enhanceLevel, entry.forgedRolls).total[stat.id]!} signed suffix={stat.percent ? '%' : ''} /></span>
+                  <span className="inventory-row-stat">{stat.id === 'crit' ? '暴击几率' : stat.name} <AttributeNumber value={getEquipmentStatContribution(item.id, entry.enhanceLevel, entry.forgedRolls, entry.soulMix).total[stat.id]!} signed suffix={stat.percent ? '%' : ''} /></span>
                 ) : null}
                 <span className="inventory-row-state">
                   {entry.enhanceLevel > 0

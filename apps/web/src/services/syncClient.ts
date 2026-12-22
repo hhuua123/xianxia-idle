@@ -156,6 +156,14 @@ function validBattleReport(report: unknown) {
 function validBattleReceipts(actions: ClientAction[], results: unknown[]) {
   return actions.every((action, i) => {
     const value = results[i];
+    if (action.kind === 'dailyRealm' && action.command.type === 'sweep') {
+      const c = action.command;
+      return !!value && typeof value === 'object' && 'realmId' in value && value.realmId === c.realmId &&
+        'floor' in value && value.floor === c.floor && 'sweepFrom' in value && value.sweepFrom === c.from &&
+        'won' in value && value.won === true && 'reward' in value && !!value.reward && typeof value.reward === 'object' &&
+        'items' in value.reward && Array.isArray(value.reward.items) && 'spiritStones' in value.reward &&
+        Number.isSafeInteger(value.reward.spiritStones);
+    }
     if (action.kind === 'dailyRealm' && action.command.type === 'challenge') {
       const c = action.command;
       return !!value && typeof value === 'object' && 'realmId' in value && value.realmId === c.realmId &&
@@ -175,6 +183,8 @@ function validBattleReceipts(actions: ClientAction[], results: unknown[]) {
   });
 }
 
+const isWorkshopAction = (a: ClientAction) =>
+  a.kind === 'growth' && (a.command.type === 'alchemy' || a.command.type === 'forging');
 const ordinaryQueue = (session: Session) =>
   !session.qiRequestId && !session.qiQuoteRefreshNeeded && !session.pendingActions.some(requiresImmediateSync);
 const REVIEW_QUEUE = '云端进度已更新，未核对的操作已备份，请按最新状态重新确认';
@@ -644,7 +654,7 @@ export class SyncClient {
         s.pendingActions.length > 100 ||
         (s.pendingQueueId !== undefined && !qiRequestIdSchema.safeParse(s.pendingQueueId).success) ||
         (s.qiRequestId !== undefined && !qiRequestIdSchema.safeParse(s.qiRequestId).success) ||
-        (s.alchemySent !== undefined && (s.alchemySent !== true || !s.pendingActions.some(a=>a.kind==='growth'&&['alchemy','forging'].includes(a.command.type)))) ||
+        (s.alchemySent !== undefined && (s.alchemySent !== true || !s.pendingActions.some(isWorkshopAction))) ||
         (s.petReceiptVersion !== undefined && (
           (s.petReceiptVersion !== null && (!Number.isSafeInteger(s.petReceiptVersion) || s.petReceiptVersion <= s.version)) ||
           !s.pendingActions.some(action => action.kind === 'pet'))) ||
@@ -954,7 +964,10 @@ export class SyncClient {
     const immediate = actions.some(requiresImmediateSync);
     if (!actions.length || (immediate && actions.length !== 1))
       return { ok: false, message: '操作参数无效' };
-    if (this.flight || this.session.qiQuoteRefreshNeeded || this.hasUnsettledAction() ||
+    // 丹器按独立请求号结算。换装等普通操作不锁开炉按钮，提交时先保存前序，
+    // 避免开炉被拒时一并回滚换装。复用下方的等待、去重和账号切换保护。
+    const saveBeforeWorkshop = this.session.pendingActions.length > 0 && actions.some(isWorkshopAction);
+    if (saveBeforeWorkshop || this.flight || this.session.qiQuoteRefreshNeeded || this.hasUnsettledAction() ||
         this.session.petReceiptVersion !== undefined) {
       const session = this.session, epoch = this.generation;
       const key = JSON.stringify([epoch, actions]);
@@ -1053,7 +1066,7 @@ export class SyncClient {
     const previousConfirmation = this.session.qiSpiritConfirmation;
     this.session.pendingQueueId = requestId();
     if (quoted || actions.some(requiresProgressionReceipt) || actions.some(action =>
-      action.kind === 'pet' || (action.kind === 'growth' && ['alchemy', 'forging'].includes(action.command.type))
+      action.kind === 'pet' || isWorkshopAction(action)
     )) {
       const id = this.session.pendingQueueId;
       this.session.qiRequestId = id;
@@ -1169,7 +1182,7 @@ export class SyncClient {
         const spiritIntent = this.spiritIntent;
         const spiritIndex = spiritIntent ? sent.indexOf(spiritIntent.action) : -1;
         const sentSpirit = sent.some(isSpiritAction);
-        const alchemyIndex=sent.findIndex(a=>a.kind==='growth'&&['alchemy','forging'].includes(a.command.type));
+        const alchemyIndex=sent.findIndex(isWorkshopAction);
         const alchemyAction=sent[alchemyIndex];
         const previouslySentAlchemy=session.alchemySent===true;
         if(alchemyAction && !previouslySentAlchemy) {
@@ -1333,9 +1346,9 @@ export class SyncClient {
           this.holdForUpdate();
           return;
         }
-        const forgingUncommitted=alchemyAction?.kind==='growth'&&alchemyAction.command.type==='forging'&&
-          r.status===409&&data.version===baseVersion&&!data.qiActionCommit;
-        if(alchemyAction && previouslySentAlchemy && !r.ok && !forgingUncommitted)
+        // 同版本、无提交回执的权威拒绝证明未扣费，首次响应丢失后也可以结束等待。
+        const workshopRejected = r.status === 409 && data.version === baseVersion && !data.qiActionCommit;
+        if(alchemyAction && previouslySentAlchemy && !r.ok && !workshopRejected)
           throw new Error('丹器原请求结果仍待核对，已保留原操作');
         if(r.ok && alchemyAction?.kind==='growth' && alchemyAction.command.type==='alchemy') {
           const command=alchemyAction.command;

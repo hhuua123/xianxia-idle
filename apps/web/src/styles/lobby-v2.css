@@ -406,6 +406,21 @@
   z-index: 2;
   filter: drop-shadow(0 calc(7 * var(--u)) calc(8 * var(--u)) rgb(74 66 48 / 0.14));
 }
+/* 只让打坐人物接收点击，放大的透明画布与灵光不遮住周围建筑。 */
+.lv2-inspect {
+  position: absolute;
+  inset: 0 4% 4%;
+  clip-path: polygon(38% 0, 62% 0, 64% 25%, 76% 35%, 85% 69%, 100% 82%, 100% 100%, 0 100%, 0 82%, 15% 69%, 24% 35%, 36% 25%);
+  z-index: 3;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.lv2-inspect:focus-visible {
+  background: radial-gradient(ellipse, transparent 34%, rgb(251 222 156 / .5));
+}
 /* 境界抠图画幅留白多：放大到与大厅人物同一足底与身高 */
 .lv2-actor.is-cutout .lv2-actor-img {
   transform: scale(1.8);

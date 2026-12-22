@@ -1,11 +1,13 @@
 import { GameButton } from './GameButton';
-import { PhonePages, usePhone } from '../phone/PhonePages';
+import { ScrollArea, usePhone } from '../phone/PhonePages';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { SealButton } from './SealButton';
 import { createPortal } from 'react-dom';
 export interface ScrollModalProps {
   open: boolean;
   scene?: boolean;
+  /** 固定标题和关闭按钮，宽屏也让正文独立滚动。 */
+  scrollBody?: boolean;
   title: string;
   titleContent?: ReactNode;
   children: ReactNode;
@@ -16,7 +18,7 @@ export interface ScrollModalProps {
   focusTitle?: boolean;
   titleClassName?: string;
   titleAdornment?: ReactNode;
-  /** 保持主操作在翻页正文之外，逐页查看资料时仍可直接操作。 */
+  /** 主操作放在正文滚动区域之外，查看长列表时仍可直接操作。 */
   footer?: ReactNode;
   restoreFocus?: () => void;
 }
@@ -29,6 +31,7 @@ export function ScrollModal({
   onClose,
   className = '',
   scene = false,
+  scrollBody = false,
   closeLabel = '关闭',
   closePosition = 'bottom',
   focusTitle = false,
@@ -60,6 +63,7 @@ export function ScrollModal({
     <dialog
       ref={ref}
       aria-label={title}
+      data-scroll-dialog={scrollBody && !compact || undefined}
       data-phone-dialog={compact || undefined}
       className={`scroll-modal ${className}`}
       onCancel={(event) => { event.preventDefault(); event.stopPropagation(); onClose(); }}
@@ -81,7 +85,7 @@ export function ScrollModal({
           {titleContent ?? title}{titleAdornment}
         </h2>
         {closeTop && <GameButton skin="custom" type="button" className="scroll-modal-close" aria-label={closeLabel} onClick={onClose}>×</GameButton>}
-        {open && (compact ? <PhonePages label={title}>{children}</PhonePages> : children)}
+        {open && (compact || scrollBody ? <ScrollArea label={title}>{children}</ScrollArea> : children)}
         {open && footer}
         {!closeTop && <SealButton variant="ink" onClick={onClose} className="mt-5 w-full">
           {closeLabel}

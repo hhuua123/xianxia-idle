@@ -46,7 +46,7 @@ function preview(player: PlayerState, slot: EquipmentSlot, canAdvance: boolean) 
     next = clonePlayerState(player);
   if (canAdvance) next.equipmentSlots[slot]!.enhanceLevel++;
   const after = canAdvance ? computeCombatStats(next) : current;
-  const carried = getEquipmentStatContribution(item.itemId, item.enhanceLevel, item.forgedRolls).base;
+  const carried = getEquipmentStatContribution(item.itemId, item.enhanceLevel, item.forgedRolls, item.soulMix).base;
   const stats = SKILL_CONFIG.statMeta.filter(({ id }) => carried[id] || current[id] !== after[id]);
   return { current, after, stats, res: gearResonance(next) };
 }

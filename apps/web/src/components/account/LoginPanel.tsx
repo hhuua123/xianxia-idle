@@ -1,3 +1,4 @@
+import { MuteButton } from './AudioControls';
 import { GameChoice, GameInput } from '../game/GameFields';
 import { GameButton } from '../game/GameButton';
 import { PhonePanel } from '../phone/PhonePanel';
@@ -95,6 +96,7 @@ export function LoginPanel() {
   return (
     <div className="gate-stage">
       <header className="gate-title">
+        <MuteButton />
         <span className="gate-seal" aria-hidden="true">凡</span>
         <h1>凡人修行路</h1>
         <p>登入云籍，续写仙途</p>

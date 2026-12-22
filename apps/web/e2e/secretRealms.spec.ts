@@ -25,8 +25,8 @@ test('自动挑战逐层播放战斗，演出结束后续层，六层后停止',
   if(floor<6)await expect(battle.locator('.scroll-modal-title')).toContainText(`第${floor+1}层`,{timeout:10000});
  }
  await battle.getByRole('button',{name:'关闭',exact:true}).click();
- await expect(page.getByRole('button',{name:'今日已通关',exact:true})).toBeDisabled();
- await page.getByRole('button',{name:'返回秘境地图'}).click();await page.getByRole('button',{name:/冰凤岛/}).click();await expect(page.getByRole('button',{name:'今日已通关',exact:true})).toBeDisabled();
+ await expect(page.getByRole('button',{name:'本轮已通关',exact:true})).toBeDisabled();
+ await page.getByRole('button',{name:'返回秘境地图'}).click();await page.getByRole('button',{name:/冰凤岛/}).click();await expect(page.getByRole('button',{name:'本轮已通关',exact:true})).toBeDisabled();
 });
 test('关闭自动战斗会停止续层，手动挑战也播放战斗',async({page})=>{
  await page.goto('/?secretRealmsPreview=ice');await page.getByRole('button',{name:'自动挑战',exact:true}).click();
@@ -42,4 +42,47 @@ test('大地图入口在筑基后期与金丹前期之间上方，可进入专�
  const pos=await page.locator('.atlas-daily-entrance').evaluate(e=>({left:(e as HTMLElement).style.left,top:(e as HTMLElement).style.top}));expect(pos).toEqual({left:'3455px',top:'320px'});
  await expect(page.locator('.atlas-secret-portal')).toHaveCSS('width','68px');await page.locator('.atlas-secret-portal').evaluate(async e=>{await (e as HTMLImageElement).decode();});await page.evaluate(()=>Promise.all(Array.from(document.images).map(i=>i.decode().catch(()=>{}))));await page.screenshot({path:'../../docs/secret-realms-v2/entrance-1280.png'});
  await page.getByRole('button',{name:'进入秘境地图'}).click();await expect(page.getByRole('heading',{name:'七境洞天'})).toBeVisible();
+});
+
+for (const width of [375,1280]) test('法宝秘境逐次确认重置 '+width, async ({page},info)=>{
+  await page.setViewportSize({width,height:width===375?667:800});
+  await page.goto('/?secretRealmsPreview=ice');
+  const reset=page.locator('.secret-reset');
+  await expect(reset).toBeDisabled();
+  const sweep=page.locator('.secret-sweep');
+  await expect(sweep).toBeDisabled();
+  for(let n=1;n<=3;n++){
+    await page.getByRole('button',{name:'挑战第'+n+'层'}).click();
+    const battle=page.getByRole('dialog',{name:'秘境守关战报',exact:true});
+    await battle.getByRole('button',{name:'跳过直达结算'}).click();
+    await battle.getByRole('button',{name:'关闭',exact:true}).click();
+  }
+  for(const cost of ['2000 灵石','5 仙缘']){
+    await expect(reset).toBeInViewport({ratio:1});
+    await expect(reset).toContainText(cost);
+    await page.screenshot({path:info.outputPath('reset.png')});
+    await reset.click();
+    const dialog=page.getByRole('dialog',{name:'重置秘境'});
+    await expect(dialog).toContainText(cost);
+    await dialog.getByRole('button',{name:'取消'}).click();
+    await expect(page.locator('.secret-progress')).toContainText('3/6');
+    await reset.click();
+    await page.screenshot({path:info.outputPath('confirm.png')});
+    await dialog.getByRole('button',{name:'确认重置'}).click();
+    await expect(page.locator('.secret-progress')).toContainText('0/6');
+    await expect(sweep).toBeInViewport({ratio:1});
+    await expect(sweep).toContainText('第1～3层');
+    await page.screenshot({path:info.outputPath('sweep-'+cost.slice(0,1)+'.png')});
+    await sweep.click();
+    const loot=page.getByRole('dialog',{name:'扫荡完成'});
+    await expect(loot).toContainText('400');
+    await expect(loot).toContainText('玄冰魄');
+    await page.screenshot({path:info.outputPath('loot.png')});
+    await loot.getByRole('button',{name:'收下'}).click();
+    await expect(sweep).toBeDisabled();
+    await expect(page.getByRole('button',{name:'挑战第4层'})).toBeEnabled();
+    await expect(page.getByRole('dialog',{name:'秘境守关战报'})).toHaveCount(0);
+  }
+  await expect(reset).toHaveText('今日重置已用尽');
+  await expect(reset).toBeDisabled();
 });

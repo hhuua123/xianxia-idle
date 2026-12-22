@@ -38,7 +38,7 @@
 .alch-shop-detail-action {
   flex-wrap: wrap;
 }
-:is(.sect-goods-list, .map-city-goods, .event-goods, .progression-offers, .pet-src-controls)
+:is(.sect-goods-list, .map-city-goods, .progression-offers, .pet-src-controls)
   .purchase-control {
   width: 120px;
   flex: 0 0 120px;

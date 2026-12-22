@@ -110,7 +110,7 @@ describe('炼丹与丹纹统一1.3倍', () => {
     expect(
       craftPill(p, 'craft_healing_pill', true, { keyLow: NaN, keyHigh: 2 }).nextState,
     ).toBe(p);
-    const full = item(p, 'gift_sword', 37),
+    const full = item(p, 'gift_sword', 47),
       key = craftSeed(p, 'plain');
     expect(craftPill(full, 'craft_healing_pill', true, key).nextState).toBe(full);
     p.resources.herb = 0;
@@ -202,20 +202,22 @@ describe('强化继承与本命温养', () => {
     expect(enhanceEquipment(p, 'weapon', seed).nextState).toBe(p);
   });
 });
-describe('满重道藏与老物资', () => {
-  it('新功法满层只入收藏，叛门只移除本门收藏', () => {
+describe('功法圆满与老物资', () => {
+  it('满层保留功法，叛门只移除本门功法', () => {
     let p = ready();
     p.skills.learned.gf_common_origin.level = 2;
     p = upgradeSkill(p, 'gf_common_origin').nextState;
-    expect(p.daoCodex).toEqual(['gf_common_origin:white']);
+    expect(p.skills.learned.gf_common_origin.level).toBe(3);
     p = equipOriginSkill(p, null).nextState;
-    expect(computeCombatStats(p)).toEqual(computeCombatStats({...p, daoCodex: []}));
+    const legacy = { ...p, daoCodex: ['gf_common_origin:white'], legacyCodexGrants: { old: { health: 10 } } };
+    expect(computeCombatStats(legacy)).toEqual(computeCombatStats(p));
     p.skills.learned.gf_qingyun_origin_green.level = 8;
     p.sect.manuals.gf_qingyun_origin_green.level = 8;
     p = upgradeSkill(p, 'gf_qingyun_origin_green').nextState;
-    expect(p.daoCodex).toEqual(['gf_common_origin:white', 'gf_qingyun_origin_green:green']);
+    expect(p.skills.learned.gf_qingyun_origin_green.level).toBe(9);
+    expect(p).not.toHaveProperty('daoCodex');
     const left = betraySect(p).nextState;
-    expect(left.daoCodex).toEqual(['gf_common_origin:white']);
+    expect(left.skills.learned.gf_common_origin.level).toBe(3);
     expect(left.skills.learned.gf_qingyun_origin_green).toBeUndefined();
     expect(validLoadoutState(left)).toBe(true);
   });

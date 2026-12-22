@@ -86,6 +86,7 @@ export function previewEquipmentSale(player: PlayerState, ids: readonly number[]
     return {
       instanceId: id, itemId: entry.itemId, name: config.name, price: config.sellPrice,
       locked: entry.locked, quantity: entry.quantity, enhanceLevel: entry.enhanceLevel,
+      soulMix: entry.soulMix,
       forgedRolls: Object.entries(entry.forgedRolls ?? {}).sort(([a],[b]) => a.localeCompare(b)),
     };
   });

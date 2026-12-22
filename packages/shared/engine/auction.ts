@@ -1,15 +1,16 @@
+import { eyeValue } from './spiritEyeRules';
 import {AUCTION_PRIVILEGES,RENOWN} from '../config/renown';
 import {puppetRules} from '../config/puppet';
 import {getPuppet} from './puppet';
 import type {PlayerState} from '../types/player';
 import type {BattleSeed} from '../types/combat';
-import {type AuctionBook,type AuctionIntent,type AuctionLot,nextBid,directPrice} from '../types/auction';
+import {type AuctionBook,type AuctionIntent,type AuctionLot,nextBid,directPrice,auctionPrice} from '../types/auction';
 import {earthheart} from '../types/estate';
 import {getAlchemy,getAlchemyShop,knowsAlchemyRecipe} from './alchemy';
 import {canViewRealmGoods} from './shopVisibility';
 import {getItemConfig} from './itemConfig';
 import {FORGING,getForging} from './forging';
-import {dailyRealmState,SECRET_REALM_DAILY} from './secretRealms';
+import {ARTIFACT_REALM_IDS,dailyRealmState,SECRET_REALM_DAILY} from './secretRealms';
 import {keyedUniform} from './prng';
 import {addItem} from './inventory';
 import {unitsToMicros} from './precision';
@@ -21,7 +22,15 @@ const interest:Record<AuctionLot['kind'],number[]>={
   灵材:[0,4,2,3,5],法宝材料:[8,7,1,2,4],洞府信物:[0,1,8,2,5],机关图谱:[5,8,1,4,2],破境丹:[2,5,4,7,8],
 };
 export const auctionSeats=(lot:AuctionLot)=>interest[lot.kind];
-export const auctionCost=(l:AuctionLot)=>l.bidders.length===2?directPrice(l):nextBid(l);
+export function auctionQuote(l:AuctionLot,p?:PlayerState) {
+ const discount=l.paid ? l.settledDiscount??0 : p ? eyeValue(p,'auction') : 0;
+ const next=nextBid(l,discount),buy=directPrice(l,discount);
+ const at=(units:number)=>auctionPrice(l.step*units,discount);
+ const lead=at(7+2*l.bidders.length);
+ return {discount,buy,next,lead,increment:next-lead,ceiling:at(20),at,
+   estimate:l.paid || (l.bidders.length===2?buy:next)};
+}
+export const auctionCost=(l:AuctionLot,p?:PlayerState)=>auctionQuote(l,p).estimate;
 export function auctionName(l:AuctionLot,p:PlayerState){
  if(l.kind==='机关图谱')return puppetRules.drawing.name;
  if(l.kind==='炼器图纸')return getItemConfig(l.id)!.name+'图纸';
@@ -48,10 +57,14 @@ export function needsAuction(p:PlayerState){
  const b=p.estate?.auction;
  return !b||b.day!==p.sect.dayIndex||missingBenefits(b,p)||eligible(p)&&!hasStone(b)||!b.drawing&&getPuppet(p).drawing==='missing';
 }
-function passLot(b:AuctionBook,l:AuctionLot){
+function passLot(b:AuctionBook,l:AuctionLot,p:PlayerState){
  if(l.id==='earthheart'){
    l.status='held';l.spend??=Array.from({length:9},(_,id)=>auctionSpend(b,id));
- }else{l.status='passed';l.paid=nextBid(l)-l.step;}
+ }else{
+   const {lead,discount}=auctionQuote(l,p);
+   l.status='passed';l.paid=lead;
+   if(discount)l.settledDiscount=discount;
+ }
 }
 // The catalogue contains only lots the character is currently entitled to buy.
 // Never generate hidden bids or future prices on the client.
@@ -82,8 +95,8 @@ function availableLots(p:PlayerState,day:number,random:(i:number)=>number,all:bo
    if(canViewRealmGoods(p,r.realmId) && !knowsBlueprint(p,r.id) && !p.inventory.some(i=>i.itemId===r.planId))
      candidates.push(make(day,'炼器图纸',r.id,r.step));
  }
- const cleared=dailyRealmState(p).cleared;
- const sources=(['ice','fire','dragon','shadow'] as const).filter(id=>(cleared[id]??0)>=3);
+ const {cleared,best}=dailyRealmState(p);
+ const sources=ARTIFACT_REALM_IDS.filter(id=>Math.max(cleared[id]??0,best?.[id]??0)>=3);
  if(grade>=3&&sources.length&&day-(p.estate?.auction?.iceDay??-7)>=7){
    for(const source of all?sources:[sources[Math.floor(random(5)*sources.length)]])
      item('法宝材料',SECRET_REALM_DAILY.realms.find(r=>r.id===source)!.material3,48);
@@ -128,7 +141,7 @@ function prepare(p:PlayerState,seed:BattleSeed):AuctionBook{
    return specialLots(p,old,seed);
  }
  const reserve=old?.reserve?.status==='held'?old.reserve:old?.lots.find(l=>l.id==='earthheart'&&l.status!=='sold');
- if(old&&reserve)passLot(old,reserve);
+ if(old&&reserve)passLot(old,reserve,p);
  const random=(n:number)=>keyedUniform(seed.keyLow,seed.keyHigh,day*100+n);
  const candidates=availableLots(p,day,random,false);
  // A weekly material may occupy only one slot, including the VIP lot.
@@ -163,7 +176,8 @@ export function auctionSpend(b:AuctionBook,id:number){
 }
 // Hidden willingness is derived only on the server. A retained lot keeps its
 // original day and the price already reached, even after the public sale ends.
-function rival(b:AuctionBook,l:AuctionLot,seed:BattleSeed){
+function rival(b:AuctionBook,l:AuctionLot,seed:BattleSeed,discount:number){
+ // 跟价意愿仍按原价阶梯与折后心理上限比较，避免同步下调门槛抵消灵目的劝退效果。
  const ask=nextBid(l)+l.step;
  if(ask>20*l.step)return;
  const seats=auctionSeats(l);
@@ -173,7 +187,7 @@ function rival(b:AuctionBook,l:AuctionLot,seed:BattleSeed){
    const spent=l.spend?.[id]??auctionSpend(b,id);
    const roll=keyedUniform(seed.keyLow,seed.keyHigh,l.day*1000+(l.id==='earthheart'?90:l.id==='artisan'?80:l===b.vip?60:l===b.rare?70:b.lots.indexOf(l)*10)+id);
    const cap=l.step*(11+Math.floor(roll*(id===seats[2]?(l.eager?11:7):id===seats[1]?(l.eager?8:5):4)));
-   if(ask<=cap-spent)return id;
+   if(ask<=cap*(100-discount)/100-spent)return id;
  }
 }
 export function runAuction(next:PlayerState,a:AuctionIntent,seed:BattleSeed):PlayerState|string{
@@ -201,18 +215,19 @@ export function runAuction(next:PlayerState,a:AuctionIntent,seed:BattleSeed):Pla
  if(l.kind==='机关图谱'&&(getPuppet(next).drawing!=='missing'||a.op==='skip'))return 'auction_changed';
  if(a.op==='star'){l.star=!l.star;return next;}
  if(l.status==='open'&&b.lots.find(x=>x.status==='open')!==l)return 'auction_order';
- const cost=a.op==='buy'?directPrice(l):nextBid(l);
+ const quote=auctionQuote(l,next);
+ const cost=a.op==='buy'?quote.buy:quote.next;
  if(a.price!==cost)return 'auction_changed';
  if(a.op==='batch'){
    if(l.status!=='open'||l.star)return 'auction_changed';
    for(const entry of b.lots.slice(a.index)){
      if(entry.status!=='open'||entry.star)break;
-     passLot(b,entry);
+     passLot(b,entry,next);
    }
    return next;
  }
  if(a.op==='skip'){
-   passLot(b,l);
+   passLot(b,l,next);
    return next;
  }
  if(a.op==='buy'&&l.bidders.length!==2)return 'auction_changed';
@@ -223,10 +238,11 @@ export function runAuction(next:PlayerState,a:AuctionIntent,seed:BattleSeed):Pla
  if(l.kind==='丹方'&&knowsAlchemyRecipe(next,l.id))return 'alchemy_recipe_known';
  if(l.kind==='炼器心得'&&(!next.sect.currentSectId||!next.forging?.apprenticed||next.forging.manualRanks.includes(Number(l.id))))return 'forging_manual_unavailable';
  if(a.op==='bid'){
-   const who=rival(b,l,seed);
+   const who=rival(b,l,seed,quote.discount);
    if(who!==undefined){l.bidders.push(who);return next;}
  }
  l.status='sold';l.paid=cost;
+ if(quote.discount)l.settledDiscount=quote.discount;
  next.resources.spiritStone-=unitsToMicros(cost);
  if(l.id==='earthheart'){s.paid=cost;s.outbid=null;}
  else if(l.kind==='机关图谱'||recipe){

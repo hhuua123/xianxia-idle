@@ -1,5 +1,7 @@
 {
   "version": 1,
+  "enemyStrengthBp": 10500,
+  "mapMonsterStrengthBp": 10200,
   "note": "多敌人编组。scaleBp 同时作用于气血与攻击（其余属性不变）；每组气血、攻击总量约等于原单体（1.0–1.02 倍），奖励按场次不变。数值待策划复核。",
   "playerPortrait": "player_wuming",
   "groupScaleBp": {
@@ -30,7 +32,7 @@
       "escortScaleBp": 2000
     },
     "elite": {
-      "leaderScaleBp": 6500,
+      "leaderScaleBp": 6900,
       "escortScaleBp": 2500
     }
   },

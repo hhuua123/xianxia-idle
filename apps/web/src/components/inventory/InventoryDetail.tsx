@@ -3,8 +3,8 @@ import { ConfirmDialog } from '../game/ConfirmButton';
 import { GameInput } from '../game/GameInput';
 import { GameButton } from '../game/GameButton';
 import { PhonePanel } from '../phone/PhonePanel';
-import {PetBloodCombine} from '../../pages/PetV3Page';
-import {PET_SPECIES} from '@xianxia/shared';
+import { UnboundPetActions } from './UnboundPets';
+import {PET_SPECIES, queryPetOffer, unboundPetSpecies, type PetAction} from '@xianxia/shared';
 import { GongfaArtwork } from '../gongfa/GongfaArtwork';
 import { AttributeNumber } from '../game/AttributeNumber';
 import { EquipmentAttributes } from '../game/EquipmentAttributes';
@@ -94,7 +94,7 @@ function GearComparison({ comparison }: { comparison: NonNullable<ReturnType<typ
   );
 }
 
-export function InventoryDetail({ entry, player, blocked, saleBlocked = blocked, onClose, onNotice, onSell, docked, onLearn }: {
+export function InventoryDetail({ entry, player, blocked, saleBlocked = blocked, onClose, onNotice, onSell, docked, onLearn, submitPet, onDissolve }: {
   entry: InventoryEntry;
   player: PlayerState;
   blocked: boolean;
@@ -104,6 +104,8 @@ export function InventoryDetail({ entry, player, blocked, saleBlocked = blocked,
   onSell: () => void;
   docked: boolean;
   onLearn?: (id: string) => void;
+  submitPet: (action: PetAction) => void;
+  onDissolve: () => void;
 }) {
   const skillAction = useGameStore((s) => s.skillAction);
   const growthAction = useGameStore((s) => s.growthAction);
@@ -129,6 +131,9 @@ export function InventoryDetail({ entry, player, blocked, saleBlocked = blocked,
   const retreat = retreatSeconds ? useRetreatToken(player, entry.instanceId, quantity) : null;
   const petMaterial=player.pets?.rulesVersion===3 && (item.id.startsWith('pet_')||item.id.endsWith('_pet'));
   const bloodSpecies=PET_SPECIES.find(s=>item.id===`pet_blood_${s}_wisp`);
+  const unbound = unboundPetSpecies(item.id);
+  const combine = player.pets?.rulesVersion === 3 && bloodSpecies &&
+    queryPetOffer(player, {type:'v3Combine', speciesId:bloodSpecies, quantity:1});
   const usablePill = item.category === 'pill' && !breakthrough && !paused && !petMaterial;
   const artwork = getInventoryArtwork(item);
   const bag=BAG_RECIPES.find(r=>r.id===item.id);
@@ -204,10 +209,13 @@ export function InventoryDetail({ entry, player, blocked, saleBlocked = blocked,
       {oldManual && !book && <p className="inventory-hint">拜入符合资格的宗门后可参悟传承。</p>}
       {item.exclusiveSectId && <p className="inventory-alert">叛离所属宗门时收回专属秘籍，锁定不能免除断承。</p>}
       {breakthrough && <p className="inventory-hint">{petMaterial?'此丹药在灵兽修炼破境时使用。':'此丹药可在渡劫准备台选用。'}</p>}
-      {player.pets?.rulesVersion===3&&bloodSpecies&&<PetBloodCombine speciesId={bloodSpecies}/>}
-      {petMaterial&&<GameButton skin="secondary" fit type="button" className="pet-btn" onClick={()=>{useGameStore.getState().setActiveTab('beasts');onClose();}}>前往灵兽苑培养</GameButton>}
+      {unbound && <UnboundPetActions entry={entry} player={player} blocked={blocked} submit={submitPet} onDissolve={onDissolve}/>}
+      {combine && <div className="pv-combine"><p>10 缕合成 1 滴 · 无额外费用</p>
+        <GameButton skin="secondary" fit className="pet-btn" disabled={blocked || entry.locked || !combine.count}
+          onClick={() => submitPet(combine.action)}>合成一滴精血</GameButton></div>}
+      {petMaterial&&!unbound&&<GameButton skin="secondary" fit type="button" className="pet-btn" onClick={()=>{useGameStore.getState().setActiveTab('beasts');onClose();}}>前往灵兽苑培养</GameButton>}
       {compare && <>
-        <EquipmentAttributes itemId={entry.itemId} level={entry.enhanceLevel} rolls={entry.forgedRolls} />
+        <EquipmentAttributes itemId={entry.itemId} level={entry.enhanceLevel} rolls={entry.forgedRolls} mix={entry.soulMix} />
         <PhonePanel title="同部位比较" className="phone-comparison" trigger={<>
           同部位比较{compare.after && <> · 战力 <AttributeNumber value={compare.after.power - compare.before.power} signed /></>} ›
         </>}>

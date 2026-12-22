@@ -5,9 +5,14 @@ import type { PlayerState } from '../types/player';
 import type { CombatStats, StatBonuses } from '../types/combat';
 
 export const ART = deepFreeze(config);
+const strengthSets = ART.strengthSets.flat();
 export const starterSkills = ART.skills.flatMap((s, id) => (s.source === 0 ? [id] : []));
 if (
   starterSkills.length !== 4 ||
+  ART.raw.length !== 4 ||
+  ART.strengthSets.length !== ART.realms.length ||
+  ART.strengthSets.some((row) => row.length !== 10) ||
+  strengthSets.some((n, i) => !Number.isSafeInteger(n) || n <= (strengthSets[i - 1] ?? 0)) ||
   ART.skills.some((s) => s.source < 0 || s.source > 7) ||
   ART.progression.blueTriggers[0] !== 0 ||
   ART.progression.blueTriggers.some((id) => !ART.triggers[id]) ||
@@ -97,7 +102,7 @@ export const artifactIntentSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('craft'), ...appearance }),
   z.strictObject({ type: z.literal('awaken'), id, slot: z.enum(['skill', 'passive']), choice: idx(24) }),
   z.strictObject({ type: z.literal('reshape'), id, ...appearance, ...build, raw }),
-  z.strictObject({ type: z.literal('strength'), id, raw }),
+  z.strictObject({ type: z.literal('strength'), id, raw: nat.max(strengthSets.at(-1)!).array().length(4) }),
   z.strictObject({ type: z.literal('forge'), grade, count: id.max(99) }),
   z.strictObject({ type: z.literal('learn'), skill: idx(20) }),
   z.strictObject({ type: z.enum(['fire', 'resumeForge', 'cancelForge']) }),
@@ -214,6 +219,23 @@ export function insightSource(p: PlayerState, id: number) {
   if (source === 6) return { label: '炼器二品', ready: (p.forging?.rank ?? 0) >= gate.professionRank };
   return { label: '聚灵阵 ' + gate.arrayLevel + ' 级', ready: p.spiritArrayLevel >= gate.arrayLevel };
 }
+export function artifactStrengthMaterials(x: Pick<ArtifactInstance, 'grade' | 'plus'>) {
+  return ART.raw.map(() => ART.strengthSets[x.grade][x.plus] ?? 0);
+}
+
+// 旧档可能在任一级切换规则。倒推新规下逐级等量的支出，余下部分只能来自旧蓝阶的任意原料。
+function validMaterialLedger(x: ArtifactInstance) {
+  const total = x.paid.reduce((a, b) => a + b, 0);
+  let fixed = ART.craftSets + ART.ascendSets.slice(0, x.grade).reduce((a, b) => a + b, 0);
+  for (let legacy = x.grade * 10 + x.plus; legacy >= 0; legacy--) {
+    const blue = Math.min(legacy, 10);
+    const flexible = blue + Math.max(0, blue - 5);
+    if (total === fixed * ART.raw.length + flexible) return x.paid.every((n) => n >= fixed);
+    if (legacy > 0) fixed += strengthSets[legacy - 1];
+  }
+  return false;
+}
+
 export function validArtifacts(p: PlayerState) {
   const a = p.artifacts,
     realm = artifactRealm(p);
@@ -238,7 +260,6 @@ export function validArtifacts(p: PlayerState) {
       new Set(r.map((t) => t.id)).size === r.length &&
       r.every((t) => t.grade <= x.grade && (t.id < 18 || t.grade >= 2)) &&
       r.filter((t) => t.id >= 18).length <= 1;
-    const expected = ART.craftSets * 4 + (x.grade ? 15 + 24 : x.plus + Math.max(0, x.plus - 5));
     return (
       x.grade <= realm &&
       x.grade <= a.fire &&
@@ -261,8 +282,7 @@ export function validArtifacts(p: PlayerState) {
       ) &&
       validSlots(x.runes) &&
       (!x.candidate || (stage.runeCount > 0 && validSlots(x.candidate))) &&
-      x.paid.every((n) => n >= ART.craftSets + (x.grade ? 6 : 0)) &&
-      x.paid.reduce((a, b) => a + b, 0) === expected &&
+      validMaterialLedger(x) &&
       x.paidSpirit.every((n, i) => n === (i === 1 && x.grade === 1 ? x.plus : 0))
     );
   });

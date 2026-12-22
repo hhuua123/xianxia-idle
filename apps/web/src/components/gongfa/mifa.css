@@ -390,3 +390,16 @@
   .mf-passive img { grid-row: span 2; }
   .mf-passive b { margin-left: 0; font-size: 14px; }
 }
+
+@media (max-width: 760px) {
+  .mf.mf-gate { padding-block: 8px; }
+  .mf-gate .mf-vista { padding: clamp(10px,2.4dvh,24px) 12px; margin-block: 6px; }
+  .mf-gate .mf-paths { gap: 6px; }
+  .mf-gate .mf-paths img { max-height: 16dvh; object-fit: contain; }
+  .mf-gate button.mf-inner { padding: 12px; margin-top: 8px; }
+}
+
+@media (max-width: 760px) and (max-height: 600px) {
+  .mf-gate .mf-paths img { max-height: 14dvh; }
+  .mf-gate .mf-vista { padding-block: 8px; }
+}

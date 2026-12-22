@@ -71,7 +71,7 @@ describe('妖兽掉落表（D2）', () => {
     expect(a.detail!.reward.spiritStones).toBeLessThanOrEqual(30 * d.spiritStoneMax);
   });
 
-  it('大样本下每次期望接近设计值：灵草 1.375、精魄 0.25、妖骨 0.48、妖丹 0.11、妖兽肉 1.24、装备 5%', () => {
+  it('大样本下每次期望接近设计值：灵草 1.375、精魄 0.25、妖骨 0.58、妖丹 0.21（含每十次加赠）、妖兽肉 1.24、装备 5%', () => {
     const total: Record<string, number> = {};
     let runs = 0;
     for (let k = 0; k < 60; k++) {
@@ -88,10 +88,10 @@ describe('妖兽掉落表（D2）', () => {
     expect(per('lingcao_1')).toBeLessThan(1.46);
     expect(per('jingpo_1')).toBeGreaterThan(0.21);
     expect(per('jingpo_1')).toBeLessThan(0.29);
-    expect(per('yaogu_1')).toBeGreaterThan(0.39);
-    expect(per('yaogu_1')).toBeLessThan(0.56);
-    expect(per('yaodan_1')).toBeGreaterThan(0.065);
-    expect(per('yaodan_1')).toBeLessThan(0.145);
+    expect(per('yaogu_1')).toBeGreaterThan(0.49);
+    expect(per('yaogu_1')).toBeLessThan(0.66);
+    expect(per('yaodan_1')).toBeGreaterThan(0.165);
+    expect(per('yaodan_1')).toBeLessThan(0.245);
     expect(per('yaorou_1')).toBeGreaterThan(1.1);
     expect(per('yaorou_1')).toBeLessThan(1.35);
     expect(per('gear')).toBeGreaterThan(0.035);

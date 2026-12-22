@@ -1,5 +1,5 @@
 import {
-  alchemyQuote, fateOffer,
+  alchemyQuote, fateOffer, streetTokenOffer,
   forgingQuote,
   getAlchemy,
   getForging,
@@ -16,8 +16,8 @@ import { syncClient } from './syncClient';
 export type MarketSource =
   | { type: 'commerce'; locationId: string }
   | { type: 'sect'; sectId: SectId }
-  | { type: 'city' | 'fair'; inheritance?: GongfaOfferQuote }
-  | { type: 'supply' | 'pill' }
+  | { type: 'city'; inheritance?: GongfaOfferQuote }
+  | { type: 'supply' | 'street' | 'pill' }
   | { type: 'recipe'; recipeId: string }
   | { type: 'tool'; profession: 'alchemy' | 'forging' }
   | { type: 'forging'; rank: number };
@@ -49,8 +49,9 @@ function actionFor(p: PlayerState, order: MarketOrder): ClientAction | undefined
     }
     case 'city':
       return { kind: 'map', command: { type: 'cityBuy', itemId, inheritance: source.inheritance, quantity } };
-    case 'fair':
-      return { kind: 'world', command: { type: 'fair', itemId, inheritance: source.inheritance, quantity } };
+    case 'street':
+      if (itemId !== 'map_token' || order.contribution || streetTokenOffer(p).price !== order.price) return;
+      return { kind: 'growth', command: {type:'buySupply',street:true,itemId,quantity} };
     case 'supply':
       return { kind: 'growth', command: { type: 'buySupply', itemId, quantity } };
     case 'tool':

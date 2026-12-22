@@ -1,10 +1,12 @@
+import { mapSandItems, SAND_YIELD } from '@xianxia/shared';
+import { useMusicScene } from '../music/backgroundMusic';
 import { syncClient } from '../services/syncClient';
 import { confirmProgressionAction } from '../services/confirmedProgression';
 import { explorationSettlement } from '../lib/battleSettlement';
 import { GameChoice, GameSelect } from '../components/game/GameFields';
 import { GameButton } from '../components/game/GameButton';
 import { TravelEntry } from '../components/travel/CloudTravel';
-import { PhonePages, usePhone } from '../components/phone/PhonePages';
+import { PhoneScrollArea, DesktopScrollArea, usePhone } from '../components/phone/PhonePages';
 import { PhonePanel } from '../components/phone/PhonePanel';
 import {Tianchuan} from '../components/map/Tianchuan';
 import {SecretRealms} from '../components/secret-realms/SecretRealms';
@@ -32,7 +34,7 @@ import {
   getMapNodeConfig,
   getRealmNodeStatus,
   getVisibleRealmNodes,
-  getRemainingRealmRuns, getRemainingRealmSweeps, countUnlockedItem, PROGRESSION,
+  getRemainingRealmRuns, getSweepBonus, getRemainingRealmSweeps, countUnlockedItem, PROGRESSION,
   meetsRealmNodeRequirement,
   isRealmNodeCleared,
   getSectConfig,
@@ -131,6 +133,7 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
     [battleDetail, setBattleDetail] = useState<ExploreDetail | null>(null);
   const battles = battleDetail?.battles ?? [];
   const finalBattle = battles.length === 1 ? battleDetail : null;
+  useMusicScene(view !== 'atlas' && view !== 'city' && 'battle');
   useBattleScene(`${view}:${expeditionId}:${selected}`);
   const currentStatus = getRealmNodeStatus(player, current);
   const activeId =
@@ -379,6 +382,7 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
               </div>}
               <PhonePanel title={node.name+' · 行程笺'} className="phone-atlas" open={itinerary} onOpenChange={setItinerary}>
               <ScrollCard className="atlas-itinerary" variant="jade">
+                <DesktopScrollArea label="行程笺" key={node.id}>
                 <p className="atlas-kicker">行程笺</p>
                 <div className="atlas-itinerary-heading">
                   <div>
@@ -432,15 +436,16 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
                     </div>
                   </>
                 )}
+                </DesktopScrollArea>
               </ScrollCard>
               </PhonePanel>
             </div>
           </>
         )}
-        {view === 'city' && <PhonePages label="天川主城">
+        {view === 'city' && <PhoneScrollArea label="天川主城">
           <div className="game-page-title"><h2>天川主城</h2></div>
           <Tianchuan />
-        </PhonePages>}
+        </PhoneScrollArea>}
         <ExpeditionModal
           cfg={expeditionId ? getSecretRealmConfig(expeditionId) ?? null : null}
           player={player} onClose={() => setExpeditionId(null)} onAction={run}
@@ -500,11 +505,16 @@ function ItineraryRealm({
   const maximum = MAP_CONFIG.explorationMax;
   const cost = MAP_CONFIG.exploreCost;
   const remaining = getRemainingRealmRuns(player, id);
-  const sweepRemaining=getRemainingRealmSweeps(player,id);
+  const sweepRemaining = getRemainingRealmSweeps(player, id);
+  const bonus = getSweepBonus(cfg);
+  const used = PROGRESSION.mapSweepDailyLimit - sweepRemaining;
+  const interval = PROGRESSION.sweepBonusInterval;
+  const nextBonus = used + interval - (used % interval);
   const [autoSellEquipment, setAutoSellEquipment] = useState(false);
   const staminaRuns = Math.floor((player.stamina.current + player.stamina.reserve) / cost);
   const availableRuns = Math.min(sweepRemaining, countUnlockedItem(player, 'map_token'), staminaRuns);
-  const drops = [...new Set(cfg.drops.items.map(({ itemId }) => itemId))].slice(0, 3);
+  const sand = mapSandItems(cfg.id, cfg.requiredRealm);
+  const drops = [...new Set(cfg.drops.items.map(({ itemId }) => itemId))];
   const chapters = [
     ...(previous
       ? [
@@ -582,13 +592,14 @@ function ItineraryRealm({
   );
   return (
     <>
+      {showActionsFirst && actions}
       <div className="atlas-tags">
         <SealBadge variant="ink"><RealmLabel realmId={cfg.requiredRealm}>{requirementLabel(cfg)}</RealmLabel></SealBadge>
         <SealBadge variant={locked ? 'ink' : 'jade'}>
           {locked ? '尚未解锁' : atDestination ? '当前所在' : '已解锁'}
         </SealBadge>
       </div>
-      {showActionsFirst && actions}
+      {!phone && actions}
       {!phone && <p className="mud-flavor">{cfg.text}</p>}
       <div className="atlas-progress">
         {cleared ? (
@@ -606,15 +617,24 @@ function ItineraryRealm({
             : '三段开荒：每段末有精英或守关拦路，段内气血不回满；败退或回城都回到段首。'}
         </p>
         <p className="atlas-daily">
-          <strong>{cleared?'今日扫荡':'今日开荒'}</strong>
+          <strong>{cleared?'今日历练':'今日开荒'}</strong>
           <span>
-            今日 {cleared?PROGRESSION.mapSweepDailyLimit-sweepRemaining:MAP_CONFIG.dailyRunLimit-remaining} / {cleared?PROGRESSION.mapSweepDailyLimit:MAP_CONFIG.dailyRunLimit} 次
+            今日 {cleared?used:MAP_CONFIG.dailyRunLimit-remaining} / {cleared?PROGRESSION.mapSweepDailyLimit:MAP_CONFIG.dailyRunLimit} 次
           </span>
         </p>
+        {cleared && bonus.length > 0 && (
+          <p className="sect-intro atlas-bonus">
+            {sweepRemaining > 0 ? `每 ${interval} 次加赠 · 第 ${nextBonus} 次可得` : '今日历练次数已用尽'}
+            {sweepRemaining > 0 && bonus.map(({ itemId, quantity }) =>
+              <span key={itemId}> · <ItemName itemId={itemId} /> ×{quantity}</span>)}
+            {sweepRemaining > 0 && '（自动历练需获胜）'}
+          </p>
+        )}
         <p className="sect-intro atlas-loot">
           主要产出 · <GameNumber value={cfg.drops.spiritStoneMin} />–
           <GameNumber value={cfg.drops.spiritStoneMax} suffix=" 灵石" />
           {drops.map((itemId, index) => <span key={itemId}>{index === 0 ? ' · ' : '、'}<ItemName itemId={itemId} /></span>)}
+          {sand.length>0&&<span style={{display:'block'}}>胜场另得 {sand.map(({itemId},i)=><span key={itemId}>{i?' 或 ':''}<ItemName itemId={itemId}/></span>)} ×{SAND_YIELD.min}–{SAND_YIELD.max}，精英 ×{SAND_YIELD.elite}，首领 ×{SAND_YIELD.boss}。</span>}
         </p>
       </div>
       {phone && !showActionsFirst && actions}
@@ -670,7 +690,7 @@ function ItineraryRealm({
       {phone ? <details className="atlas-story">
         <summary>当地风物</summary>
         <p className="mud-flavor">{cfg.text}</p>
-      </details> : actions}
+      </details> : null}
     </>
   );
 }

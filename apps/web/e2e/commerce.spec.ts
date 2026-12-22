@@ -18,7 +18,7 @@ async function seed(page: Page, player: PlayerState) {
 }
 
 for (const width of [375, 1280]) {
-  test(`商盟外苑、易宝会、门仪与六件货架 ${width}px`, async ({ page }) => {
+  test(`商盟外苑、扫荡令、门仪与六件货架 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     const player = g.testSpiritRoots(g.createInitialPlayerState(),7,19).nextState;
     player.age = 33;
@@ -39,10 +39,11 @@ for (const width of [375, 1280]) {
     if (width === 375) await button(page, '炼气器铺 · 6 件').click();
     await expect(shelf.getByRole('listitem',{includeHidden:true})).toHaveCount(6);
     if (width === 375) {
-      const first = await shelf.getByRole('listitem').count();
-      await shop.getByRole('button',{name:/下一页/}).click();
-      await expect(shelf.getByRole('listitem')).toHaveCount(6 - first);
-      await shop.getByRole('button',{name:/上一页/}).click();
+      const items = shelf.getByRole('listitem');
+      await expect(items).toHaveCount(6);
+      await items.last().scrollIntoViewIfNeeded();
+      await expect(items.last()).toBeInViewport();
+      await items.first().scrollIntoViewIfNeeded();
     }
     const registered = g.ITEMS.filter(i=>i.id.startsWith('commerce_qi_')&&i.group==='equipment');
     expect(registered).toHaveLength(6);
@@ -68,10 +69,8 @@ for (const width of [375, 1280]) {
       page.getByRole('status').filter({ hasText: '需击败木甲人' }),
     ).toBeVisible();
 
-    await expect(
-      page.getByRole('heading', { name: '天川易宝会', exact: true }),
-    ).toBeVisible();
-    await expect(page.getByText('商盟开库', { exact: true })).toBeVisible();
+    await expect(page.getByText(/天川易宝会|商盟开库/)).toHaveCount(0);
+    await expect(button(page, '购买地图扫荡令')).toBeVisible();
     await expect(button(page, '购入秘境残图')).toHaveCount(0);
     await expect(button(page, '购入须弥渡引')).toHaveCount(0);
     await expect(button(page, '购入元婴阶延寿丹')).toHaveCount(0);
@@ -111,10 +110,8 @@ for (const width of [375, 1280]) {
     await expect(page.getByRole('region', { name: '筑基毕业器物' }).getByRole('listitem',{includeHidden:true})).toHaveCount(6);
     if (width === 375) await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: /二层 · 金丹阁/ })).toBeEnabled();
-    const floors = page.getByRole('navigation',{name:'主阁楼层翻页'});
-    if (width === 375) await floors.getByRole('button',{name:/下一页/}).click();
+    await page.getByRole('button', { name: /三层 · 元婴阁/ }).scrollIntoViewIfNeeded();
     await expect(page.getByRole('button', { name: /三层 · 元婴阁/ })).toBeDisabled();
-    if (width === 375) await floors.getByRole('button',{name:/上一页/}).click();
     await expect
       .poll(() =>
         page
@@ -176,7 +173,6 @@ test('真实战报依次击败四甲，第四层保留守卫但隐藏预告', as
     const form = skill.forms.at(-1)!;
     player.skills.learned[id] = { level: form.maxLevel, manualTier: form.tier };
     player.sect.manuals[id].level = form.maxLevel;
-    for (const ranked of skill.forms) player.daoCodex.push(id + ':' + ranked.tier);
   }
   player.skills.originSkillId = 'gf_yuling_origin_purple';
   player.skills.activeSkillIds = ['gf_yuling_attack_green','gf_yuling_attack_blue_a','gf_yuling_attack_blue_b'];
@@ -307,7 +303,7 @@ for (const width of [375, 1280]) test('慢网多件购入，其他商品可继�
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
 });
 
-for (const width of [375,1280]) test('天川易宝会按份结算 ' + width, async ({page})=>{
+for (const width of [375,1280]) test('商盟大门直接购买扫荡令，切换地点隐藏且保留限额 ' + width, async ({page})=>{
   await page.setViewportSize({width,height:width===375?667:800});
   const p=g.testSpiritRoots(g.createInitialPlayerState(),7,19).nextState;
   p.age=33;
@@ -316,22 +312,25 @@ for (const width of [375,1280]) test('天川易宝会按份结算 ' + width, asy
   await navigateTo(page,'坊市');
   await expect(button(page,'百宝商盟')).toHaveCount(0);
   const after=await saved(page);
-  const bundle=page.locator('.event-goods li').filter({hasText:g.getItemConfig('refined_herb')!.name});
-  if (width===375) {
-    const next=page.getByRole('navigation',{name:'商盟事务翻页'}).getByRole('button',{name:/下一页/});
-    await expect(next).toBeVisible();
-    for(let n=0;n<g.CYCLE_CONFIG.fairItems.length && !await bundle.getByRole('spinbutton').isVisible() && await next.isEnabled();n++)
-      await next.click();
-  }
-  await bundle.getByRole('spinbutton').fill('3');
-  await bundle.locator('.seal-button').scrollIntoViewIfNeeded();
-  await page.screenshot({path:test.info().outputPath('fair.png')});
-  await bundle.locator('.seal-button').click();
-  await expect(bundle).toContainText('已购 3');
-  await expect(bundle.getByRole('spinbutton')).toHaveAttribute('max','2');
+  const shop = page.getByRole('region', { name: '商盟事务' }).getByRole('region', {name: '地图扫荡令'});
+  const buy = shop.getByRole('button', {name: '购买地图扫荡令'});
+  await expect(page.locator('.commerce-banner')).not.toContainText('地图扫荡令');
+  await expect(shop).toContainText('今日余 100/100');
+  await shop.getByRole('spinbutton').fill('3');
+  await expect(buy).toBeInViewport();
+  await page.screenshot({path:test.info().outputPath('gate.png')});
+  await buy.click();
+  await expect(shop).toContainText('今日余 97/100');
   const last=await saved(page);
-  expect(g.countUnlockedItem(last,'refined_herb')).toBe(g.countUnlockedItem(after,'refined_herb')+9);
-  expect(after.resources.spiritStone-last.resources.spiritStone).toBe(unitsToMicros(300));
+  expect(g.countUnlockedItem(last,'map_token')).toBe(g.countUnlockedItem(after,'map_token')+3);
+  expect(after.resources.spiritStone-last.resources.spiritStone).toBe(unitsToMicros(30));
+  const top = await page.locator('.commerce-banner').boundingBox();
+  await button(page,'祈仙阶').click();
+  await expect(shop).toHaveCount(0);
+  await button(page,'商盟大门').click();
+  await expect(shop).toContainText('今日余 97/100');
+  expect(await page.locator('.commerce-banner').boundingBox()).toEqual(top);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 });
 
 for(const width of [375,1280])test('祈仙阶全境界选购和落档 '+width,async({page},info)=>{
@@ -348,12 +347,10 @@ for(const width of [375,1280])test('祈仙阶全境界选购和落档 '+width,as
   await shop.getByRole('button',{name:'购买大袋灵谷'}).click();
   await expect(shop).toContainText('今日剩余 98 / 99');
   await shop.getByRole('button',{name:'道具',exact:true}).click();
-  if(width===375)await page.getByRole('navigation',{name:'货架翻页'}).getByRole('button',{name:/下一页/}).click();
   await shop.getByRole('button',{name:'购买次元芥子袋'}).click();
   await expect(shop).toContainText('永久剩余 3 / 4');
   await shop.getByRole('button',{name:'强化',exact:true}).click();
   await page.screenshot({path:info.outputPath('enhance.png')});
-  if(width===375)await page.getByRole('navigation',{name:'货架翻页'}).getByRole('button',{name:/下一页/}).click();
   await shop.getByRole('button',{name:'购买五彩石'}).click();
   await expect(shop).toContainText('今日剩余 199 / 200');
   await shop.getByRole('button',{name:'系统',exact:true}).click();
@@ -363,7 +360,7 @@ for(const width of [375,1280])test('祈仙阶全境界选购和落档 '+width,as
   await page.screenshot({path:info.outputPath('systems.png')});
   const s=await saved(page);
   expect(s.immortalFate).toBe(999);
-  expect(g.inventoryCapacity(s)).toBe(43);
+  expect(g.inventoryCapacity(s)).toBe(53);
   expect(g.countUnlockedItem(s,'secret_rainbow_stone')).toBe(1);
   expect(s.commerce.qixian!.lifetime.fragment_iron).toBe(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
@@ -381,19 +378,17 @@ for(const width of [375,1280])test('祈仙阶商品配图 '+width,async({page},i
   const sources = new Set<string>();
   for (const [tab, count] of Object.entries({物资: 5, 道具: 4, 强化: 4, 系统: 1})) {
     await shop.getByRole('button',{name:tab,exact:true}).click();
-    const size = width === 375 ? 2 : count;
-    for (let offset = 0; offset < count; offset += size) {
-      if (offset) await shop.getByRole('button',{name:/下一页/}).click();
-      const icons = shop.locator('.commerce-product img');
-      await expect(icons).toHaveCount(Math.min(size, count - offset));
-      const urls = await icons.evaluateAll(async images => Promise.all(images.map(async image => {
-        const icon = image as HTMLImageElement;
-        await icon.decode();
-        return icon.currentSrc;
-      })));
-      urls.forEach(url => sources.add(url));
-      await page.screenshot({path:info.outputPath(tab + offset + '.png')});
-    }
+    const icons = shop.locator('.commerce-product img');
+    await expect(icons).toHaveCount(count);
+    const urls = await icons.evaluateAll(async images => Promise.all(images.map(async image => {
+      const icon = image as HTMLImageElement;
+      await icon.decode();
+      return icon.currentSrc;
+    })));
+    urls.forEach(url => sources.add(url));
+    await icons.last().scrollIntoViewIfNeeded();
+    await expect(icons.last()).toBeInViewport();
+    await page.screenshot({path:info.outputPath(tab + '.png')});
   }
   expect(sources.size).toBe(14);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);

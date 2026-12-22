@@ -1,3 +1,4 @@
+import { rollSand } from './soulSand';
 import { grantRenown } from './renown';
 import { RENOWN } from '../config/renown';
 import { isStoryCompleted } from './story';
@@ -77,7 +78,7 @@ export interface ExploreDetail {
   setback?: { toExploration: number };
   /** 奇遇链：本次接续到第几节；completed 表示走完并领取了链奖励。 */
   chain?: { step: number; completed?: true; closed?: true };
-  /** 扫荡：本次扫荡次数（每次消耗一枚地图扫荡令，不耗精力）。 */
+  /** 每次扫荡消耗一枚地图扫荡令和一轮精力。 */
   times?: number;
 }
 const emptyReward = (): MapReward => ({ spiritStones: 0, items: [] });
@@ -171,7 +172,7 @@ const NEUTRAL_RULE: ExpeditionPathRule = {
 };
 const itemFamily = (itemId: string) => itemId.replace(/_\d+$/, '');
 /** 掉落表：灵石必得；每种材料独立判定；入门装备单独判定后从部位池取一件。
- * 开荒路口按 rule 缩放命中率与灵石并可多掷；扫荡用中性规则，结果与原掉落表逐位一致。 */
+ * 开荒路口按 rule 缩放命中率与灵石并可多掷；扫荡的额外材料单独结算，不占随机通道。 */
 function rollDrops(
   cfg: SecretRealmConfig,
   random: ReturnType<typeof rng>,
@@ -300,6 +301,7 @@ function battle(
         return rejectAction(next, 'resource_overflow');
     }
     d.reward=petBloodMapReward(next,cfg,random,d.reward,kind==='boss');
+    d.reward={...d.reward,items:[...d.reward.items,...rollSand(cfg.id,cfg.requiredRealm,kind,random.drop)]};
     const granted = grantMapReward(next, d.reward);
     if (!granted.ok) return granted;
     next = granted.nextState;
@@ -686,6 +688,33 @@ export function claimMilestoneChest(
     reward: chest.reward,
   });
 }
+/** 按副本自身品阶给材料，跨境界回刷也不会产出高阶材料。 */
+export function getSweepBonus(cfg: SecretRealmConfig) {
+  const tier = PROGRESSION.sweepBonuses.find(row => row.realmId === cfg.requiredRealm);
+  if (!tier) return [];
+  return cfg.drops.items.flatMap(({ itemId }) => {
+    const family = itemFamily(itemId);
+    const quantity = family === 'yaogu' ? tier.bone : family === 'yaodan' ? tier.core : 0;
+    return quantity ? [{ itemId, quantity }] : [];
+  });
+}
+
+/** 同一副本当天已用的第几次额度，从 1 开始。扫荡、自动历练和驻守共用。 */
+function repeatDrops(
+  state: PlayerState, cfg: SecretRealmConfig, random: ReturnType<typeof rng>, dailyRun: number,
+) {
+  const reward = petBloodMapReward(state, cfg, random, rollDrops(cfg, random));
+  reward.items.push(...rollSand(cfg.id,cfg.requiredRealm,'normal',random.drop));
+  if (dailyRun % PROGRESSION.sweepBonusInterval === 0) {
+    for (const extra of getSweepBonus(cfg)) {
+      const row = reward.items.find(item => item.itemId === extra.itemId);
+      if (row) row.quantity += extra.quantity;
+      else reward.items.push(extra);
+    }
+  }
+  return reward;
+}
+
 export function sweepSecretRealm(
   state: PlayerState,
   realmId: string,
@@ -720,7 +749,8 @@ export function sweepSecretRealm(
   const spent = consumeStamina(tokens.nextState, cost);
   if (!spent.ok) return rejectAction(state, spent.reason);
   let next = spent.nextState;
-  next.mapProgress.dailySweepsByRealm={...next.mapProgress.dailySweepsByRealm,[cfg.id]:(state.mapProgress.dailySweepsByRealm?.[cfg.id]??0)+times};
+  const used = state.mapProgress.dailySweepsByRealm?.[cfg.id] ?? 0;
+  spendRealmRuns(next,cfg.id,times);
   const d = detail('sweep', `扫荡 ${times} 次，山河已入行囊。`);
   const encountered:string[]=[];
   d.staminaSpent = cost;
@@ -729,7 +759,7 @@ export function sweepSecretRealm(
     next.mapProgress.actionNonce++;
     // 劫修玩法待定：扫荡不触发伏击，每次都按妖兽掉落结算。
     const sweepRandom=rng(seed,next.mapProgress.actionNonce);
-    const rolled = petBloodMapReward(next,cfg,sweepRandom,rollDrops(cfg,sweepRandom));
+    const rolled = repeatDrops(next, cfg, sweepRandom, used + i + 1);
     const reward: MapReward = { spiritStones: rolled.spiritStones, items: [] };
     for (const drop of rolled.items) {
       const item = getItemConfig(drop.itemId);
@@ -751,26 +781,43 @@ export function sweepSecretRealm(
   return succeedAction(next, d);
 }
 
+export function spendRealmRuns(p:PlayerState,id:string,n:number){
+  const counts=p.mapProgress.dailySweepsByRealm??={};
+  counts[id]=(counts[id]??0)+n;
+}
 export function getRemainingRealmSweeps(state:PlayerState,realmId:string) {
   return PROGRESSION.mapSweepDailyLimit-(state.mapProgress.dailySweepsByRealm?.[realmId]??0);
 }
-/** One real repeat battle. Auto-loop is a UI convenience; each transaction is authoritative. */
+/** 道徒驻守与普通扫荡调用同一掉落表，结算后暂存在门下。 */
+export function stationedDrops(
+  state: PlayerState, cfg: SecretRealmConfig, seed: BattleSeed, nonce: number, dailyRun: number,
+) {
+  return repeatDrops(state, cfg, rng(seed, nonce), dailyRun);
+}
 export function autoRunSecretRealm(state:PlayerState,realmId:string,seed:BattleSeed):GameActionResult<ExploreDetail> {
   if(!ready(state)||!validSeed(seed))return rejectAction(state,'invalid_map_state');
   const cfg=getSecretRealmConfig(realmId);
   if(!cfg)return rejectAction(state,'unknown_secret_realm');
   if(getRealmNodeStatus(state,cfg.id)!=='unlocked')return rejectAction(state,'secret_realm_locked');
   if(!isRealmNodeCleared(state,cfg.id))return rejectAction(state,'sweep_not_unlocked');
+  if(getRemainingRealmSweeps(state,realmId)<1)return rejectAction(state,'realm_daily_limit');
   if(state.mapProgress.currentMapNodeId!==cfg.id)return rejectAction(state,'map_travel_required');
   if(state.mapProgress.pendingSecretEncounter)return rejectAction(state,'secret_encounter_pending');
   if(state.mapProgress.actionNonce>=MAX_MAP_ACTION_NONCE)return rejectAction(state,'map_nonce_overflow');
   const spent=consumeStamina(state,MAP_CONFIG.exploreCost);if(!spent.ok)return spent;
   let next=spent.nextState;next.mapProgress.actionNonce++;
+  spendRealmRuns(next,realmId,1);
   const random=rng(seed,next.mapProgress.actionNonce),enemy=cfg.enemies[Math.floor(random.roll(8)*cfg.enemies.length)];
   const report=runTeamBattle({allies:createPlayerTeam(next),enemies:[createEnemyUnit(enemy,0,{scaleBp:10000})]},random.battleSeed);
   const won=report.winner==='player',d=detail('autoRun',won?'自动历练获胜，战利品已入纳戒。':'自动历练失利，已停止。');
   d.staminaSpent=MAP_CONFIG.exploreCost;d.battles=[{kind:'battle',title:cfg.name+' · 自动历练',report,realmId:cfg.id}];
-  if(won){d.reward=petBloodMapReward(next,cfg,random,rollDrops(cfg,random));const grant=grantMapReward(next,d.reward);if(!grant.ok)return rejectAction(state,grant.reason);next=grant.nextState;}
+  if (won) {
+    const dailyRun = PROGRESSION.mapSweepDailyLimit - getRemainingRealmSweeps(next, realmId);
+    d.reward = repeatDrops(next, cfg, random, dailyRun);
+    const grant = grantMapReward(next, d.reward);
+    if (!grant.ok) return rejectAction(state, grant.reason);
+    next = grant.nextState;
+  }
   const ids=getBattleMonsterIds(report);d.bestiarySightings=bestiarySightings(next,ids);next=recordBestiarySightings(next,ids);
   return succeedAction(next,d);
 }

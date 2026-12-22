@@ -24,14 +24,25 @@ describe('每日物资限购与存档',()=>{
   p.sect.currentSectId='qingyun';expect(g.validPlayerSaveState(g.prepareCloudPlayerSave(p).state)).toBe(true);
  });
  it('满包、负数量、余额不足均原子拒绝，篡改计数不能加载',()=>{
-  const p=player();const full=g.addItem(p,'gift_sword',38-p.inventory.length).nextState;
+  const p=player();p.sect.contribution=20;const full=g.addItem(p,'gift_sword',48-p.inventory.length).nextState;
   expect(g.buyProgressionSupply(full,'map_token',1)).toMatchObject({ok:false,nextState:full});
   expect(g.buyProgressionSupply(p,'map_token',-1).ok).toBe(false);p.resources.spiritStone=0;
-  expect(g.buyProgressionSupply(p,'map_token',1).reason).toBe('insufficient_spirit_stone');
+  p.sect.contribution=0;
+  expect(g.buyProgressionSupply(p,'map_token',1).reason).toBe('insufficient_contribution');
   p.dailySupplies={dayKey:100,counts:{tower_token:101}};expect(g.validPlayerSaveState(p)).toBe(false);
  });
 });
 describe('99层每日问鼎',()=>{
+ it('金丹守关层的每日灵石从180递增至372，扫荡按相同标准结算',()=>{
+  let p=player('yuanying');
+  p.trials.wendingMaxFloor=99;
+  p.trials.wendingDayKey=100;
+  p.trials.wendingDailyFloor=50;
+  p=g.addItem(p,'tower_token',49).nextState;
+  expect(g.TRIAL_CONFIG.tower.floors.slice(50).map(f=>f.dailyReward!.spiritStones))
+    .toEqual(Array.from({length:49},(_,i)=>180+4*i));
+  expect(g.sweepWendingTower(p,49).detail!.reward.spiritStones).toBe(13524);
+ });
  it('筑基开放、每日进度与历史最高独立，扫荡一次每层一令、不可重复领奖',()=>{
   expect(g.TRIAL_CONFIG.tower.floors).toHaveLength(99);expect(g.TRIAL_CONFIG.tower.requiredRealm).toBe('foundation');
   let p=player();p.trials.wendingMaxFloor=20;p=g.addItem(p,'tower_token',20).nextState;
@@ -85,12 +96,13 @@ describe('打造浮动与洗练',()=>{
  });
 });
 describe('地图扫荡与自动战斗',()=>{
- it('地图扫荡每日每图30、每次一令一点精力；自动历练真实战斗只耗精力，不吃令和扫荡额度',()=>{
+ it('地图扫荡每日每图50、每次一令一点精力；自动历练真实战斗只耗精力，不吃令但共享额度',()=>{
   let p=player('yuanying');p.mapProgress.currentMapNodeId='qingshilin';p.mapProgress.realms.qingshilin={exploration:30,bossDefeated:true,claimedMilestones:[]};p=g.addItem(p,'map_token',31).nextState;
   const r=g.sweepSecretRealm(p,'qingshilin',30,seed);expect(r.ok).toBe(true);expect(r.nextState.stamina.current).toBe(p.stamina.current-30);expect(g.countUnlockedItem(r.nextState,'map_token')).toBe(1);
-  expect(g.sweepSecretRealm(r.nextState,'qingshilin',1,seed).reason).toBe('realm_daily_limit');
+  expect(g.getRemainingRealmSweeps(r.nextState,'qingshilin')).toBe(20);
   const auto=g.autoRunSecretRealm(r.nextState,'qingshilin',seed);expect(auto.ok).toBe(true);expect(auto.detail!.battles).toHaveLength(1);expect(auto.nextState.stamina.current).toBe(r.nextState.stamina.current-1);expect(g.countUnlockedItem(auto.nextState,'map_token')).toBe(1);
-  expect(g.getRemainingRealmSweeps(g.applyDailyStaminaReset(r.nextState,101),'qingshilin')).toBe(30);
+  expect(g.getRemainingRealmSweeps(auto.nextState,'qingshilin')).toBe(19);
+  expect(g.getRemainingRealmSweeps(g.applyDailyStaminaReset(r.nextState,101),'qingshilin')).toBe(50);
  });
 });
 describe('先天亲和永久培养减耗',()=>{
@@ -131,7 +143,7 @@ it('扫荡自动出售只折算本次装备，按商店售价入账并保持原�
  const action={kind:'map',command:{type:'sweep',realmId:'qingshilin',times:30,autoSellEquipment:true}} as const;
  expect(g.clientActionSchema.safeParse(action).success).toBe(true);
  expect(g.replayAction(p,action,seed)).toEqual(sold);
- expect(g.sweepSecretRealm(p,'qingshilin',31,seed,true).nextState).toBe(p);
+ expect(g.sweepSecretRealm(p,'qingshilin',51,seed,true).nextState).toBe(p);
  }
  expect(totalGear).toBeGreaterThan(0);
 });

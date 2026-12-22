@@ -154,9 +154,7 @@ for (const width of [375, 1280]) {
   test(`叛门确认、拜访无坊市、洗白、跨派防重领 ${width}px`, async ({ page }) => {
     async function showDelivery() {
       if (width !== 375) return;
-      const next = page.getByRole('navigation', {name: '今日悬赏翻页'}).getByRole('button', {name: /下一页/});
-      await expect(next).toBeVisible();
-      while (!await button(page, '交付丹堂济急·练气').isVisible() && await next.isEnabled()) await next.click();
+      await button(page, '交付丹堂济急·练气').scrollIntoViewIfNeeded();
     }
     await page.setViewportSize({ width, height: 900 });
     await seed(page, addItem(ready(), 'pojing_pill_1', 3).nextState);

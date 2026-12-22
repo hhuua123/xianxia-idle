@@ -68,7 +68,7 @@ export function CaveEconomyFacility({player,id,pending,onJump,onNotice}:{
       <div><dt>每轮毛产<InfoPopover label={facilityName(id)+'每轮毛产详情'}>
           <strong>{facilityName(id)} · 每轮 {QI_V2.cave.roundMs/1000} 秒</strong>
           <p>基础产量 {warehouse.perWorker} × {warehouse.workers} 人 = {+warehouse.base.toFixed(4)}</p>
-          <p>系统加成 +{warehouse.systemPct}% · 法宝加成 +{warehouse.artifactPct}%</p>
+          <p>系统加成 +{warehouse.systemPct}% · 法宝加成 +{warehouse.artifactPct}%{!!warehouse.collectionPct&&<> · 仙鉴 +{warehouse.collectionPct}%</>}</p>
           <p>毛产 {warehouse.output} · 预计入仓 {+warehouse.received.toFixed(4)} {CAVE_RESOURCE_NAMES[warehouse.key]}</p>
           <p>本处应付 {warehouse.wages} 灵粮 · 全府应付 {getCavePayroll(player).wages}</p>
           {warehouse.overflow>0&&<p>满仓溢出 {+warehouse.overflow.toFixed(4)}</p>}

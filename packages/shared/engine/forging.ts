@@ -1,3 +1,4 @@
+import { sandPlan, validSoulMix } from './soulSand';
 import { artifactForging } from './artifactLife';
 import { PROGRESSION, consumeProgressionItem } from './progressionSupplies';
 import { keyedUniform, isValidRngKeyPart } from './prng';
@@ -67,6 +68,7 @@ export function validForging(p:PlayerState) {
   if(s.job!==undefined&&s.job!==null&&(typeof s.job!=='object'||Array.isArray(s.job)))return false;
   const job=s.job,recipe=job&&forgingRecipes.find(r=>r.id===job.recipeId);
   if(job && (!recipe ||
+    (job.soulMix !== undefined && (!recipe.slot || recipe.realmId!=='yuanying' || !validSoulMix(job.soulMix))) ||
     (job.ironRefund !== undefined && (!natural(job.ironRefund) || job.ironRefund > Math.floor(recipe.iron/10))) ||
     (job.rentRefund !== undefined && (!natural(job.rentRefund) || job.rentRefund > Math.floor(FORGING.ranks.find(r => r.rank === recipe.rank)!.rent/10))) ||s.lastReceipt?.command!=='craft'||s.lastReceipt.timed!==true||s.lastReceipt.instanceId!==job.instanceId||s.lastReceipt.itemId!==recipe.itemId||!natural(job.remainingMs)||job.remainingMs>forgingDurationMs(job.recipeId)||!natural(job.instanceId)||job.instanceId<1||job.instanceId>=p.inventoryNextId||p.inventory.some(i=>i.instanceId===job.instanceId)||Object.values(p.equipmentSlots).some(i=>i?.instanceId===job.instanceId)||!job.rolls||typeof job.rolls!=='object'||Array.isArray(job.rolls)||Object.keys(job.rolls).length!==Object.keys(getGearConfig(recipe.itemId)?.statBonuses??{}).length||Object.entries(job.rolls).some(([id,value])=>!COMBAT_STAT_IDS.some(stat=>stat===id&&getGearConfig(recipe.itemId)?.statBonuses[stat]!==undefined)||!natural(value)||value<PROGRESSION.forgedMinBp||value>PROGRESSION.forgedMaxBp)))return false;
   if(s.completedInstanceId!==undefined&&(!natural(s.completedInstanceId)||s.completedInstanceId<1||s.completedInstanceId>=p.inventoryNextId||s.completedInstanceId===s.job?.instanceId))return false;
@@ -86,11 +88,12 @@ export function forgingPromotion(p:PlayerState) {
     !realmEligible(p,next.realmId)?'forging_realm_required':!s.manualRanks.includes(next.rank)?'forging_manual_required':missing.length?'forging_set_required':null;
   return {next,missing,reason,ready:reason===null};
 }
-export function getForgingPlan(p:PlayerState,id:string) {
+export function getForgingPlan(p:PlayerState,id:string,selection?:number[]) {
   const base=forgingRecipes.find(r=>r.id===id);if(!base)return null;
   const rent=workshopSpiritStoneCost(p,'forging',FORGING.ranks.find(r=>r.rank===base.rank)!.rent);
   const price=artifactForging(p,base.iron,rent);
   const recipe={...base,iron:price.iron.paid};
+  const sand=recipe.slot&&recipe.realmId==='yuanying'?sandPlan(p,selection):null;
   const vesselReason=recipe.slot?vesselBlock(p,'forging',recipe.realmId):null;
   const materials=recipe.materials.map(m=>({...m,held:countUnlockedItem(p,m.itemId)}));
   const reason=(p.artifacts?.job||getForging(p).job)?'forging_busy':!p.sect.currentSectId?'sect_required':!realmEligible(p,recipe.realmId)?'forging_realm_required':getForging(p).rank<recipe.rank?'forging_rank_required':
@@ -98,8 +101,9 @@ export function getForgingPlan(p:PlayerState,id:string) {
     !recipe.slot&&!knowsBlueprint(p,id)?'blueprint_required':
     !recipe.slot&&(getForging(p).bagsUsed?.[id]??0)+p.inventory.filter(i=>i.itemId===id).reduce((sum,i)=>sum+i.quantity,0)>=RING_BAGS.limit?'ring_bag_limit':
     p.resources.iron<unitsToMicros(recipe.iron)?'forging_ore_missing':materials.some(m=>m.held<m.quantity)?'forging_material_missing':
+      sand&&!sand.valid?'forging_sand_missing':
       p.resources.spiritStone<unitsToMicros(rent)?'forging_rent_missing':recipe.slot&&!addItem(p,recipe.itemId).ok?'inventory_full':null;
-  return {recipe,materials,rent,reason,price};
+  return {recipe,materials,rent,reason,price,sand};
 }
 export const forgingQuote=(p:PlayerState,intent:ForgingIntent)=>JSON.stringify([FORGING.version,p.sect.currentSectId,getForging(p).rank,intent,
   ...(intent.type==='craft'?[getForgingPlan(p,intent.recipeId)?.price]:[])]);
@@ -157,8 +161,9 @@ export function executeForging(p:PlayerState,c:{intent:ForgingIntent;actionId:nu
     receipt.itemId=gear.itemId;receipt.instanceId=gear.instanceId;
   } else {
     if(!seed||!isValidRngKeyPart(seed.keyLow)||!isValidRngKeyPart(seed.keyHigh))return rejectAction(p,'invalid_seed');
-    const plan=getForgingPlan(p,intent.recipeId);if(!plan||plan.reason)return rejectAction(p,plan?.reason??'unknown_recipe');
-    for(const material of plan.materials) {
+    const plan=getForgingPlan(p,intent.recipeId,intent.sand);if(!plan||plan.reason)return rejectAction(p,plan?.reason??'unknown_recipe');
+    if(!!plan.sand !== !!intent.sand)return rejectAction(p,'invalid_forging_action');
+    for(const material of [...plan.materials,...(plan.sand?.consumed??[])]) {
       let left=material.quantity;
       for(const item of next.inventory.filter(i=>!i.locked&&i.itemId===material.itemId)) {
         const n=Math.min(left,item.quantity);if(!n)break;
@@ -170,6 +175,7 @@ export function executeForging(p:PlayerState,c:{intent:ForgingIntent;actionId:nu
     receipt.instanceId=instanceId;receipt.timed=true;
     const rolls=Object.fromEntries(COMBAT_STAT_IDS.filter(id=>getGearConfig(plan.recipe.itemId)?.statBonuses[id]!==undefined).map((id,i)=>[id,PROGRESSION.forgedMinBp+Math.floor(keyedUniform(seed.keyLow,seed.keyHigh,c.actionId*32+i)*(PROGRESSION.forgedMaxBp-PROGRESSION.forgedMinBp+1))]));
     next.forging!.job={recipeId:plan.recipe.id,instanceId,remainingMs:forgingDurationMs(plan.recipe.id),rolls,
+      ...(plan.sand && {soulMix:plan.sand.mix}),
       ...(plan.price.iron.refund && {ironRefund:plan.price.iron.refund}),
       ...(plan.price.rent.refund && {rentRefund:plan.price.rent.refund})};
     next.resources.iron-=unitsToMicros(plan.recipe.iron);next.resources.spiritStone-=unitsToMicros(plan.rent);
@@ -201,7 +207,7 @@ export function advanceForgingTime(p:PlayerState,elapsedMs:number):PlayerState {
   // Blueprints occupy the furnace until the owner collects the finished bag.
   if(!recipe.slot)return next;
   if(occupiedSlots(next)>=inventoryCapacity(next))return next;
-  next.inventory.push({instanceId:job.instanceId,itemId:recipe.itemId,quantity:1,locked:false,enhanceLevel:0,forgedRolls:{...job.rolls}});
+  next.inventory.push({instanceId:job.instanceId,itemId:recipe.itemId,quantity:1,locked:false,enhanceLevel:0,forgedRolls:{...job.rolls},...(job.soulMix && {soulMix:[...job.soulMix]})});
   const key=String(recipe.rank);next.forging!.crafted[key]=[...new Set([...(next.forging!.crafted[key]??[]),recipe.slot])];
   next.forging!.completedInstanceId=job.instanceId;
   next.forging!.job=null;

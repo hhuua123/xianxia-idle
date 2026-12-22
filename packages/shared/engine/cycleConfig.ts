@@ -1,8 +1,5 @@
-import { isItemForSale } from './shopAvailability';
 import file from '../config/cycles.json';
 import { deepFreeze } from './configValidate';
-import { getItemConfig } from './itemConfig';
-import { getGongfaSource } from './gongfaConfig';
 import { TIME } from './config';
 import type { WorldCycleKind } from '../types/events';
 export type CycleConfig = Omit<typeof file, 'order'> & {
@@ -17,31 +14,15 @@ export function validateCycleFile(raw: unknown): Readonly<CycleConfig> {
     c.alchemyPatternedBonus !== 0.15 ||
     c.spiritTideMultiplier !== 2 ||
     !Array.isArray(c.order) ||
-    c.order.length !== 3 ||
-    new Set(c.order.map((e) => e.id)).size !== 3 ||
-    !['alchemy_day', 'spirit_tide', 'tianchuan_fair'].every((id) =>
-      c.order.some((e) => e.id === id && e.name && e.description),
-    ) ||
-    !Array.isArray(c.fairItems) ||
-    !c.fairItems.length ||
-    new Set(c.fairItems.map((e) => e.itemId)).size !== c.fairItems.length ||
-    !c.fairItems.every(
-      (e) =>
-        (getItemConfig(e.itemId) || getGongfaSource(e.itemId)?.file === 'packages/shared/config/cycles.json') &&
-        [e.price, e.limit, e.quantity].every(
-          (n) => Number.isSafeInteger(n) && n > 0 && n < 1e6,
-        ),
+    c.order.length !== 2 ||
+    !['alchemy_day', 'spirit_tide'].every((id, i) =>
+      c.order[i]?.id === id && c.order[i].name && c.order[i].description,
     )
   )
     throw new Error('[cycles.json] invalid cycle configuration');
   return deepFreeze(c);
 }
-// 历史限购次数仍按完整目录校验，暂停销售不影响旧存档合法性。
-export const FAIR_ITEM_CATALOGUE = validateCycleFile(file).fairItems;
-export const CYCLE_CONFIG = validateCycleFile({
-  ...file,
-  fairItems: FAIR_ITEM_CATALOGUE.filter((g) => isItemForSale(g.itemId)),
-});
+export const CYCLE_CONFIG = validateCycleFile(file);
 /** 消除整数秒推演累计年龄的浮点尘埃；不把真实的分数秒提前到下一周期。 */
 export function gameAgeSeconds(years: number) {
   const seconds = years * TIME.realSecondsPerGameYear;
@@ -73,15 +54,4 @@ export function getWorldCycleStatus(gameAgeYears: number) {
     nextEvent,
     untilNextEventYears: active ? remainingYears + CYCLE_CONFIG.calmYears : remainingYears,
   };
-}
-export function getNextFairYears(age: number) {
-  const s = getWorldCycleStatus(age);
-  if (s.type === 'tianchuan_fair') return 0;
-  let id = s.cycleId;
-  while (CYCLE_CONFIG.order[id % CYCLE_CONFIG.order.length].id !== 'tianchuan_fair') id++;
-  return (
-    id * CYCLE_CONFIG.periodYears +
-    CYCLE_CONFIG.calmYears -
-    gameAgeSeconds(age) / TIME.realSecondsPerGameYear
-  );
 }

@@ -73,7 +73,7 @@ export async function confirmProgressionAction(
           : requestId && status.pending && syncClient.getPendingRequestId() === requestId
             ? '网络波动，正在自动同步，请勿重复操作。'
             : '未收到匹配的操作回执，请稍后查看存档进度。';
-    return { feedback: { ok: false, message }, confirmed: false, response: undefined };
+    return { feedback: { ok: false, message }, confirmed: false, response: undefined, reason: rejection?.message };
   } finally {
     window.removeEventListener('xianxia-sync-results', receive);
   }

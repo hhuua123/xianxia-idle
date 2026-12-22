@@ -31,7 +31,7 @@
       "realmId": "foundation",
       "periodIndex": 0,
       "layer": 1,
-      "scaleBp": 6580,
+      "scaleBp": 7600,
       "coreChanceBp": 2750,
       "basicMax": 1,
       "activeSkillIds": [
@@ -45,7 +45,7 @@
       "realmId": "foundation",
       "periodIndex": 0,
       "layer": 5,
-      "scaleBp": 7990,
+      "scaleBp": 8900,
       "coreChanceBp": 3000,
       "basicMax": 1,
       "activeSkillIds": [
@@ -59,7 +59,7 @@
       "realmId": "foundation",
       "periodIndex": 0,
       "layer": 10,
-      "scaleBp": 9400,
+      "scaleBp": 10100,
       "coreChanceBp": 3250,
       "basicMax": 1,
       "activeSkillIds": [
@@ -73,7 +73,7 @@
       "realmId": "foundation",
       "periodIndex": 1,
       "layer": 1,
-      "scaleBp": 9400,
+      "scaleBp": 10500,
       "coreChanceBp": 3500,
       "basicMax": 1,
       "activeSkillIds": [
@@ -87,7 +87,7 @@
       "realmId": "foundation",
       "periodIndex": 1,
       "layer": 5,
-      "scaleBp": 9870,
+      "scaleBp": 11000,
       "coreChanceBp": 3750,
       "basicMax": 2,
       "activeSkillIds": [
@@ -101,7 +101,7 @@
       "realmId": "foundation",
       "periodIndex": 1,
       "layer": 10,
-      "scaleBp": 10340,
+      "scaleBp": 11100,
       "coreChanceBp": 4000,
       "basicMax": 2,
       "activeSkillIds": [
@@ -115,7 +115,7 @@
       "realmId": "foundation",
       "periodIndex": 2,
       "layer": 1,
-      "scaleBp": 10340,
+      "scaleBp": 11200,
       "coreChanceBp": 4250,
       "basicMax": 2,
       "activeSkillIds": [
@@ -129,7 +129,7 @@
       "realmId": "foundation",
       "periodIndex": 2,
       "layer": 5,
-      "scaleBp": 10810,
+      "scaleBp": 11400,
       "coreChanceBp": 4500,
       "basicMax": 2,
       "activeSkillIds": [
@@ -143,7 +143,7 @@
       "realmId": "foundation",
       "periodIndex": 2,
       "layer": 10,
-      "scaleBp": 11280,
+      "scaleBp": 11600,
       "coreChanceBp": 4750,
       "basicMax": 3,
       "activeSkillIds": [
@@ -157,7 +157,7 @@
       "realmId": "jindan",
       "periodIndex": 0,
       "layer": 1,
-      "scaleBp": 9400,
+      "scaleBp": 11900,
       "coreChanceBp": 5000,
       "basicMax": 3,
       "activeSkillIds": [
@@ -171,7 +171,7 @@
       "realmId": "jindan",
       "periodIndex": 0,
       "layer": 5,
-      "scaleBp": 10340,
+      "scaleBp": 12700,
       "coreChanceBp": 5250,
       "basicMax": 3,
       "activeSkillIds": [
@@ -185,7 +185,7 @@
       "realmId": "jindan",
       "periodIndex": 1,
       "layer": 1,
-      "scaleBp": 11750,
+      "scaleBp": 13300,
       "coreChanceBp": 5500,
       "basicMax": 3,
       "activeSkillIds": [

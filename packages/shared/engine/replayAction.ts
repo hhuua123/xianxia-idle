@@ -12,7 +12,7 @@ import {sweepWendingTower} from './trial';
 import {challengeXuanlu,sweepXuanlu} from './xuanlu';
 import { learnModule } from './guide';
 import {fightTianchuan, autoRunSecretRealm} from './explore';
-import { doDailySectRetreat } from './retreat';
+import { doDailySectRetreat, challengeHeartBarrier } from './retreat';
 import { buyWorkshopTool } from './sectProgression';
 import { getServantRecruitPlan, recruitCaveServant } from './caveV2';
 import { getQiPoolExchangePlan, exchangeQiPool } from './qiV2';
@@ -22,6 +22,9 @@ import { completeStory } from './story';
 // index.ts 在本文件之后才导出以下模块；经 CJS 加载时 g.* 尚未就绪（循环引用），故直接引入。
 import { equipTitle } from './title';
 import { executeDailyRealm } from './secretRealms';
+import {executeDisciples} from './disciples';
+import { executeSpiritPool } from './spiritEyes';
+import { injuryMs, MARKET_INJURY_MESSAGE } from './spiritEyeRules';
 import { executeSumeru } from './sumeru';
 import { executeSystem } from './system';
 import * as g from '../index';
@@ -106,6 +109,13 @@ export function replayAction(
     nextState: p,
     reason,
   });
+  if (injuryMs(p) && (a.kind==='commerce' || a.kind==='spiritPool' ||
+      a.kind==='sumeru' && a.command.type==='start' ||
+      a.kind==='world' && a.command.type==='mifaBuy' ||
+      a.kind==='pet' && a.command.type==='buyPet' ||
+      a.kind==='growth' && a.command.type==='buySupply' && a.command.street ||
+      a.kind==='growth' && a.command.type==='estate' && a.command.intent.type==='auction'))
+    return reject(MARKET_INJURY_MESSAGE);
   const expectedQuote = qiActionQuote(p, a);
   const receivedQuote = a.kind === 'skill'
     ? ('quote' in a.command ? a.command.quote : undefined)
@@ -115,6 +125,8 @@ export function replayAction(
     case 'travel': return executeTravel(p,a.seq,a.command,seed,authoritativeNowMs);
     case 'artifact': return executeArtifact(p,a.serial,a.intent,seed,authoritativeNowMs);
     case 'dailyRealm': return executeDailyRealm(p,a.command,seed);
+    case 'disciples': return executeDisciples(p,a.command,a.serial,a.day,seed,authoritativeNowMs);
+    case 'spiritPool': return executeSpiritPool(p,a,seed);
     case 'sumeru': return executeSumeru(p,a.command,seed,authoritativeNowMs);
     case 'system': return executeSystem(p,a.command,seed);
     case 'pet': return executePetAction(p, a, {}, seed);
@@ -132,6 +144,7 @@ export function replayAction(
           return g.claimSectSalary(p);
         case 'bounty':
           return g.completeSectBounty(p, c.bountyId, seed);
+        case 'deepRetreat': return challengeHeartBarrier(p, c.day, c.floor, seed);
         case 'retreat': return doDailySectRetreat(p,c.tier);
         case 'buyWorkshopTool': return buyWorkshopTool(p, c.profession, c.itemId);
         case 'preach':
@@ -178,7 +191,7 @@ export function replayAction(
     case 'growth': {
       const c = a.command;
       switch (c.type) {
-        case 'buySupply': return buyProgressionSupply(p,c.itemId,c.quantity);
+        case 'buySupply': return buyProgressionSupply(p,c.itemId,c.quantity,c.street);
         case 'forging': return executeForging(p,c,seed);
         case 'readWorldLetter': return readWorldLetter(p,c.id);
         case 'estate': return executeEstate(p,c.intent,c.revision,seed);
@@ -255,8 +268,6 @@ export function replayAction(
           return g.challengeWendingTower(p, c.floor, seed);
         case 'arena':
           return g.challengeSwordArena(p, c.sectId, seed, c.realmId);
-        case 'fair':
-          return g.buyTianchuanFairItem(p, c.itemId, c.inheritance, c.quantity);
         case 'towerSweep': return sweepWendingTower(p,c.floors);
         case 'towerSalary':
           return g.claimWendingDailyReward(p, p.stamina.lastResetDayKey);

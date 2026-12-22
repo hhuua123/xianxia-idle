@@ -799,3 +799,10 @@
     padding-top: 8px;
   }
 }
+
+@media (max-width: 760px) and (max-height: 615px) {
+  .fd-ritual[data-step='form'] .fd-showcase .fd-vessel { height: 64px; --orbit-size: 60px; }
+  .fd-ritual .fd-gallery { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .fd-ritual .fd-gallery img { width: 30px; }
+  .fd-ritual .fd-path { margin-block: 2px; }
+}

@@ -101,3 +101,23 @@ it('大比发奖后同一报名请求重试只返回原回执，不重发灵石�
   expect(repeat.status).toBe(422);
   expect(await db.getSave(userId)).toEqual(committed);
 });
+
+it('深度闭关由服务器结算，断线重取首战，同一层换请求号也不能重打',async()=>{
+  const save=await db.getSave(userId);
+  save.state.realm.realmId='jindan';
+  save.state.lifespan.base=g.getRealmConfig('jindan').baseLifespan;
+  save.state=g.advanceSectDay(save.state,stamp/1000);
+  db.saves.set(userId,save);
+  const action={kind:'sect',command:{type:'deepRetreat',day:save.state.sect.dayIndex,floor:1}} as const;
+  const id='a'.repeat(32);
+  const first=await send(save.version,action,id);
+  expect(first.status,JSON.stringify(first.body).slice(0,200)).toBe(200);
+  const stored=await db.getSave(userId);
+  expect(stored.state.sect.deepRetreat?.floor).toBe(1);
+  expect(stored.state.sect.deepRetreat?.report.roster).toHaveLength(2);
+  const retry=await send(save.version,action,id);
+  expect(retry.status).toBe(200);
+  expect(retry.body.state.sect.deepRetreat).toEqual(stored.state.sect.deepRetreat);
+  expect((await send(stored.version,action,'b'.repeat(32))).status).toBe(409);
+  expect((await db.getSave(userId)).state).toEqual(stored.state);
+});

@@ -1,3 +1,4 @@
+import {soulCapacity,soulCapacityNeeded} from './soulEffects';
 import { artifactGongfa } from './artifactLife';
 import { qiV2GongfaPrice, qiV2MinArray } from './qiV2Config';
 import { minimumQiArrayLevel } from './qiConfig';
@@ -53,22 +54,11 @@ export function validLoadoutState(state: PlayerState): boolean {
             (details.skill.sectId !== state.sect.currentSectId || state.sect.manuals[id]?.level !== p.level)) ||
           (p.legacyLocked !== undefined && (p.legacyLocked !== true || p.level !== 1 ||
             p.manualTier !== details.skill.manualTier || !hasLegacyGongfaEntitlement(state, id))) ||
-          (details.skill.evolution && details.form.tier === 'purple' && !state.daoCodex.includes(`${id}:blue`)) ||
           (!meetsGongfaRealm(state.realm.realmId, details.form.realmGate) && !p.legacyLocked &&
-            !(state.realm.realmId === 'qi' && details.form.tier === 'green')) ||
-          (p.level === details.form.maxLevel && !state.daoCodex.includes(`${id}:${p.manualTier}`)))
+            !(state.realm.realmId === 'qi' && details.form.tier === 'green')))
         return false;
     }
     if (Object.keys(state.sect.manuals).some((id) => !Object.hasOwn(s.learned, id))) return false;
-    if (!Array.isArray(state.daoCodex) || new Set(state.daoCodex).size !== state.daoCodex.length ||
-        state.daoCodex.some((entry) => {
-          if (typeof entry !== 'string') return true;
-          const [id, tier, extra] = entry.split(':');
-          const details = getLearnedGongfa(state, id);
-          if (!details || extra !== undefined) return true;
-          return !(details.form.tier === tier && details.row.level === details.form.maxLevel) &&
-            !(tier === 'blue' && details.form.tier === 'purple' && details.skill.evolution);
-        })) return false;
     const validList = (ids: string[], category: GongfaCategory, max: number) =>
       Array.isArray(ids) && ids.length <= max && new Set(ids).size === ids.length &&
       ids.every((id) => canEquipGongfa(state, id, category));
@@ -108,11 +98,11 @@ export function getGongfaPayment(state: PlayerState, cost: number, upgrade = tru
   if (upgrade) cost = artifactGongfa(state, cost).paid;
   const creditSpent = Math.min(state.migrationStudyQiCredit ?? 0, cost);
   const qiSpent = cost - creditSpent;
-  const poolCapacity = getSpiritArrayLevel(state.spiritArrayLevel, state.qiEconomyRulesVersion).poolCapacity;
+  const poolCapacity = soulCapacity(state,getSpiritArrayLevel(state.spiritArrayLevel, state.qiEconomyRulesVersion).poolCapacity);
   const capacityCost = state.qiEconomyRulesVersion ? cost : qiSpent;
   const capacityBlocked = capacityCost > poolCapacity;
   return { cost, savedQi: fullCost - cost, creditSpent, qiSpent, poolCapacity, capacityBlocked,
-    requiredArrayLevel: state.qiV2 ? qiV2MinArray(cost) : state.qiEconomyRulesVersion ? minimumQiArrayLevel(cost) : null,
+    requiredArrayLevel: state.qiV2 ? qiV2MinArray(soulCapacityNeeded(state,cost)) : state.qiEconomyRulesVersion ? minimumQiArrayLevel(cost) : null,
     affordable: !capacityBlocked && state.spiritQi >= qiSpent };
 }
 
@@ -130,9 +120,6 @@ function improveGongfa(
   next.skills.learned[skillId] = { level, manualTier };
   const mirror = next.sect.manuals[skillId];
   if (mirror) mirror.level = level;
-  const collection = `${skillId}:${manualTier}`;
-  if (level === getGongfaLevel(skillId, manualTier, level)!.form.maxLevel && !next.daoCodex.includes(collection))
-    next.daoCodex.push(collection);
   return succeedAction(next, { skillId, level, manualTier, qiSpent, creditSpent, contributionSpent: contribution, ...(savedQi && {savedQi}) });
 }
 

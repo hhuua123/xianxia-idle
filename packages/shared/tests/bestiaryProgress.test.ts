@@ -35,7 +35,7 @@ describe('图鉴见闻与存档',()=>{
     expect(g.getBattleMonsterIds(report)).toEqual([]);
   });
   it('满包导致奖励拒绝时原子回滚，不能提前解锁',()=>{
-    const full=g.addItem(boss(),'gift_sword',37).nextState;deepFreeze(full);
+    const full=g.addItem(boss(),'gift_sword',47).nextState;deepFreeze(full);
     const r=g.exploreSecretRealm(full,'qingshilin',seed);expect(r.ok).toBe(false);expect(r.nextState).toBe(full);expect(r.nextState.bestiary?.seenIds).toEqual([]);
   });
   it('通关历练只录本次权威抽到的见闻，不点亮整池，奖励和精力正常',()=>{
@@ -48,7 +48,7 @@ describe('图鉴见闻与存档',()=>{
   });
   it('历练中途满包拒绝整批回滚；非法次数无解锁',()=>{
     const p=ready();p.mapProgress.realms.qingshilin={exploration:g.MAP_CONFIG.explorationMax,bossDefeated:true,claimedMilestones:[]};
-    const full=g.addItem(p,'gift_sword',38-p.inventory.length).nextState;
+    const full=g.addItem(p,'gift_sword',48-p.inventory.length).nextState;
     expect(g.sweepSecretRealm(full,'qingshilin',5,seed)).toMatchObject({ok:false,nextState:full});
     expect(g.sweepSecretRealm(p,'qingshilin',0,seed)).toMatchObject({ok:false,nextState:p});
   });

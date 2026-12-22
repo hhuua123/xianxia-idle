@@ -845,6 +845,11 @@
     }
   ],
   "retreat": {
+    "heartBarriers": [
+      { "strength": 100, "seconds": 3600 },
+      { "strength": 130, "seconds": 7200 },
+      { "strength": 160, "seconds": 10800 }
+    ],
     "dailyTokenLimit": 10,
     "dailySeconds": {
       "qi": 5400,
@@ -856,7 +861,7 @@
       "qi": "基础闭关",
       "foundation": "基础闭关",
       "jindan": "中级闭关",
-      "yuanying": "深度闭关"
+      "yuanying": "高级闭关"
     },
     "tokens": {
       "retreat_30m": 1800,

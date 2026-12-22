@@ -80,11 +80,7 @@
       "npc": {
         "name": "吞云兽",
         "role": "仙界真灵投影",
-        "dialogue": "若携惜灵铭液而来，我便以真灵灵液相酬。"
-      },
-      "preview": {
-        "title": "进献灵液 · 待开放",
-        "description": "进献惜灵铭液可换取真灵灵液，供修士洗涤灵目，激发或强化灵目效果。兑换与灵目玩法尚未开放。"
+        "dialogue": "若能辨出吾之真身，便赐你惜灵铭液。献液于池，可开灵目。"
       },
       "goods": []
     },
@@ -121,8 +117,8 @@
         "benchmark": "练气巅峰",
         "avatar": "/assets/npc/golem_wood.webp",
         "stats": {
-          "health": 860.026508,
-          "attack": 105.422604,
+          "health": 932,
+          "attack": 112,
           "spirit": 144.708791,
           "qiRecovery": 13.1098,
           "physicalResist": 28.345136,
@@ -192,8 +188,8 @@
         "benchmark": "筑基后期",
         "avatar": "/assets/npc/golem_iron.webp",
         "stats": {
-          "health": 5089.850778,
-          "attack": 567.714125,
+          "health": 5720,
+          "attack": 636,
           "spirit": 193.345404,
           "qiRecovery": 14.842948,
           "physicalResist": 39.731527,
@@ -259,22 +255,22 @@
       "guard": {
         "id": "copper",
         "name": "铜甲人",
-        "realmId": "jindan",
-        "periodIndex": 2,
-        "benchmark": "金丹后期",
+        "realmId": "yuanying",
+        "periodIndex": 0,
+        "benchmark": "元婴前期",
         "avatar": "/assets/npc/golem_copper.webp",
         "stats": {
-          "health": 36121.488844,
-          "attack": 4130.816414,
-          "spirit": 231.987692,
-          "qiRecovery": 15.786654,
-          "physicalResist": 35.594317,
-          "magicResist": 31.71545,
+          "health": 176000,
+          "attack": 20900,
+          "spirit": 339,
+          "qiRecovery": 17.5,
+          "physicalResist": 40,
+          "magicResist": 38,
           "crit": 9,
-          "accuracy": 94,
+          "accuracy": 95,
           "critResist": 6,
           "evade": 7,
-          "speed": 61.057766
+          "speed": 88
         },
         "activeSkillIds": [
           "thunder",
@@ -343,8 +339,8 @@
         "benchmark": "元婴巅峰",
         "avatar": "/assets/npc/golem_silver.webp",
         "stats": {
-          "health": 508917.581558,
-          "attack": 57760.584407,
+          "health": 551000,
+          "attack": 62100,
           "spirit": 306.140823,
           "qiRecovery": 15.361144,
           "physicalResist": 33.913038,

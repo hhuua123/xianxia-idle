@@ -1,3 +1,4 @@
+import { useMusicScene } from '../../music/backgroundMusic';
 import { GameButton } from '../game/GameButton';
 import { PhonePanel } from '../phone/PhonePanel';
 import { usePhone } from '../phone/PhonePages';
@@ -83,6 +84,7 @@ function beatSummary(t: BattleTimeline, beat: BattleBeat | undefined) {
 
 export function XingluoBattle({ report, scene, onProgress, onDone, continueInBackground = false, showFullLog = true, dockLog = false, logFooter, ended = false }: XingluoBattleProps) {
   const phone = usePhone();
+  useMusicScene(!ended && 'battle');
   const [wideLog, setWideLog] = useState(false);
   const logRef = useRef<HTMLDivElement>(null);
   const followLogRef = useRef(true);

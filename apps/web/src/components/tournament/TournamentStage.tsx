@@ -1,9 +1,10 @@
+import { useMusicScene } from '../../music/backgroundMusic';
 import { GameButton } from '../game/GameButton';
 import { PrizeReceipt } from './TournamentPrizes';
-import { PhonePages, usePhone } from '../phone/PhonePages';
+import { PhoneScrollArea, usePhone } from '../phone/PhonePages';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { replayTournamentPlayerBattle, type BattleResult, type TournamentRecord } from '@xianxia/shared';
+import { tournamentSupport, tournamentMatchPower, replayTournamentPlayerBattle, type BattleResult, type TournamentRecord } from '@xianxia/shared';
 import { BattleReportModal, SealButton } from '../game';
 import type { BattleSceneRef } from '../../lib/battleScenes';
 import { BracketMatch, TournamentBracket, type BracketReveal } from './TournamentBracket';
@@ -163,6 +164,7 @@ export function TournamentStage({
 }) {
   const wide = useWide();
   const phone = usePhone();
+  useMusicScene('battle');
   const [progress, setProgressState] = useState<PlaybackProgress>(() => readProgress(record));
   const [summaryRound, setSummaryRound] = useState<number | null>(null);
   const [waveRound, setWaveRound] = useState<number | undefined>();
@@ -278,6 +280,9 @@ export function TournamentStage({
     );
   } else if (!finished && myMatch && !progress.playerDone) {
     const foe = describeEntrant(record, myMatch.slots.find((s) => s !== me.slot)!);
+    const support = tournamentSupport(record, myMatch.index, foe.slot);
+    const names = [support.pet?.name, support.puppet && '营造傀儡'].filter(Boolean);
+    foe.power = tournamentMatchPower(record, myMatch.index, foe.slot);
     panel = (
       <div className="ts-panel">
         <span className="ts-panel-kicker">
@@ -289,9 +294,10 @@ export function TournamentStage({
             <strong>{foe.name}</strong>
             <small>{foe.sectName} · {foe.realm}</small>
             {foe.style && <small>出招 · {foe.style}</small>}
+            <small className="ts-support">随行 · {names.join('、')}</small>
           </div>
         </div>
-        <PowerBar me={me} foe={foe} />
+        <PowerBar me={{...me,power:tournamentMatchPower(record,myMatch.index,me.slot)}} foe={foe} />
         <SealButton variant="gold" onClick={() => setFaceoff(true)}>登台</SealButton>
       </div>
     );
@@ -351,11 +357,11 @@ export function TournamentStage({
       {!progress.drawn ? (
         <DrawIntro record={record} onDone={() => setProgress({ ...progress, drawn: true })} />
       ) : finished ? (
-        <PhonePages label="颁奖"><Awards record={record} onQualify={onQualify} onClose={onClose} /></PhonePages>
+        <PhoneScrollArea label="颁奖"><Awards record={record} onQualify={onQualify} onClose={onClose} /></PhoneScrollArea>
       ) : (
         <div className={`ts-body${wide ? ' is-wide' : ''}`}>
           <aside className="ts-side">
-            <PhonePages label="我的赛程"><div className="ts-me">
+            <PhoneScrollArea label="我的赛程"><div className="ts-me">
               <span>你的赛程</span>
               <strong>
                 {!myMatch
@@ -363,20 +369,20 @@ export function TournamentStage({
                   : `进行中 · ${roundName(size, progress.resolvedRounds)}`}
               </strong>
             </div>
-            {panel}</PhonePages>
+            {panel}</PhoneScrollArea>
           </aside>
           <div className="ts-main">
             {wide || mapOpen ? (
               <>
                 {!wide && <SealButton variant="ink" onClick={() => setMapOpen(false)}>收起全图</SealButton>}
-                {phone ? <PhonePages label="全部对阵">
+                {phone ? <PhoneScrollArea label="全部对阵">
                   <section aria-label="对阵图">
                     {rounds.map((_, round) => <section key={round}>
                       <h3>{roundName(size, round)}</h3>
                       {roundList(round)}
                     </section>)}
                   </section>
-                </PhonePages> : <div className="ts-scroll"><TournamentBracket record={record} reveal={reveal} /></div>}
+                </PhoneScrollArea> : <div className="ts-scroll"><TournamentBracket record={record} reveal={reveal} /></div>}
               </>
             ) : (
               <>
@@ -394,7 +400,7 @@ export function TournamentStage({
                   ))}
                   <GameButton skin="custom" type="button" onClick={() => setMapOpen(true)}>全图</GameButton>
                 </nav>
-                <PhonePages label={roundName(size, shownRound)}>{roundList(shownRound)}</PhonePages>
+                <PhoneScrollArea label={roundName(size, shownRound)}>{roundList(shownRound)}</PhoneScrollArea>
               </>
             )}
           </div>

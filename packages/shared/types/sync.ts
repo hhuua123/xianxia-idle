@@ -1,3 +1,5 @@
+import progression from '../config/progression.json';
+import { discipleCommand } from './disciples';
 import { ADVANCED_ENHANCE_MATERIALS } from '../config/enhancement';
 import { PURCHASE_LIMIT } from '../engine/purchase';
 import { artifactIntentSchema } from '../engine/artifactRules';
@@ -35,6 +37,7 @@ const sect = z.discriminatedUnion('type', [
   action('salary', {}),
   action('bounty', { bountyId: id }),
   action('preach', {}),
+  action('deepRetreat', { day: int, floor: int.min(1).max(3) }),
   action('retreat', {tier:z.enum(['foundation','jindan','yuanying']).optional()}),
   action('buyWorkshopTool', {profession: z.enum(['alchemy','forging']), itemId: id}),
   action('buy', { sectId, itemId: id, quantity }),
@@ -63,7 +66,7 @@ const skill = z.discriminatedUnion('type', [
   action('unequip', { slot }),
 ]);
 const growth = z.discriminatedUnion('type', [
-  action('buySupply', {itemId:id, quantity:int.min(1).max(1000)}),
+  action('buySupply', {itemId:id, street:z.literal(true).optional(), quantity:int.min(1).max(1000)}),
   action('forging',{intent:forgingIntentSchema,actionId:z.number().int().min(1).max(100000000),quote:z.string().min(1).max(1000)}),
   action('readWorldLetter',{id:worldLetterId}),
   action('estate', {intent:estateIntent,revision:z.number().int().nonnegative().safe()}),
@@ -89,7 +92,7 @@ const map = z.discriminatedUnion('type', [
   action('retreat', { realmId: id }),
   action('choice', { choiceIndex: int.max(1) }),
   action('chest', { realmId: id, milestone: int }),
-  action('sweep', { realmId: id, times: int.min(1).max(30), autoSellEquipment: z.boolean().optional() }),
+  action('sweep', { realmId: id, times: int.min(1).max(progression.mapSweepDailyLimit), autoSellEquipment: z.boolean().optional() }),
   action('autoRun', {realmId:id}),
   action('cityBuy', { itemId: id, inheritance, quantity }),
   action('appease', { sectId, method }),
@@ -112,7 +115,6 @@ const world = z.discriminatedUnion('type', [
   action('forbidden', { floor: int.min(1).max(6), inheritance }),
   action('tower', { floor: int.min(1).max(99) }),
   action('arena', { sectId, realmId: z.enum(ARENA_REALMS) }),
-  action('fair', { itemId: id, inheritance, quantity }),
   action('towerSalary', {}),
   action('towerSweep', {floors:int.min(1).max(99)}),
   action('portal', {}),
@@ -123,12 +125,19 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
   z.strictObject({kind:z.literal('travel'),seq:z.number().int().nonnegative(),command:travelCommand}),
   z.strictObject({kind:z.literal('artifact'),serial:z.int().positive(),intent:artifactIntentSchema}),
   z.strictObject({kind:z.literal('dailyRealm'),command:z.discriminatedUnion('type',[
+    action('sweep',{realmId:z.enum(['ice','fire','dragon','shadow']),day:int,serial:instance,from:int.min(1).max(6),floor:int.min(1).max(6)}),
+    action('reset',{realmId:z.enum(['ice','fire','dragon','shadow']),day:int,serial:instance,resetNo:int.min(1).max(2)}),
     action('challenge',{realmId:z.enum(['ice','fire','dragon','shadow','sha','fu']),floor:int.min(1).max(6),day:int,serial:instance,choice:z.enum(ADVANCED_ENHANCE_MATERIALS).optional()}),
     action('towerStart',{floor:int.min(1).max(4),day:int,serial:instance}),
     action('reveal',{cell:int.max(48),day:int,serial:instance}),
     action('flag',{cell:int.max(48),day:int,serial:instance}),
     action('chord',{cell:int.max(48),day:int,serial:instance}),
   ])}),
+  z.strictObject({kind:z.literal('disciples'),serial:int.min(0),day:int.min(0),command:discipleCommand}),
+  z.strictObject({kind:z.literal('spiritPool'), day:z.int().nonnegative(), serial:instance,
+    command:z.discriminatedUnion('type',[
+      action('begin',{}), action('choose',{pick:int.max(5)}), action('offer',{}), action('provoke',{}),
+    ])}),
   z.strictObject({kind:z.literal('sumeru'),command:z.discriminatedUnion('type',[
     action('start',{bossId:z.enum(['jiao','hou']),petIds:z.array(instance).max(9),serial:instance}),
     action('finish',{runId:instance,hits:z.array(int.max(45000)).max(188),elapsedMs:int.max(45000)}),
@@ -280,7 +289,7 @@ export function requiresImmediateSync(a: ClientAction): boolean {
 
 /** V4 transactions retain their request identity until the authoritative receipt is recovered. */
 export function isDailyProgressionAction(a:ClientAction):boolean {
-  return (a.kind==='commerce'&&a.command.type==='buy'&&a.command.locationId==='qixian')||a.kind==='artifact'||a.kind==='travel'||a.kind==='system'||a.kind==='dailyRealm'||a.kind==='growth'&&a.command.type==='enhance'||a.kind==='sumeru'||a.kind==='growth'&&a.command.type==='buySupply'||a.kind==='world'&&['arena','tower','towerSweep','xuanluChallenge','xuanluSweep','foundry'].includes(a.command.type)||a.kind==='map'&&['sweep','autoRun','streetFight'].includes(a.command.type);
+  return a.kind==='spiritPool'||(a.kind==='commerce'&&a.command.type==='buy'&&a.command.locationId==='qixian')||a.kind==='artifact'||a.kind==='travel'||a.kind==='system'||a.kind==='dailyRealm'||a.kind==='growth'&&a.command.type==='enhance'||a.kind==='disciples'||a.kind==='sumeru'||a.kind==='growth'&&a.command.type==='buySupply'||a.kind==='world'&&['arena','tower','towerSweep','xuanluChallenge','xuanluSweep','foundry'].includes(a.command.type)||a.kind==='map'&&['sweep','autoRun','streetFight'].includes(a.command.type);
 }
 
 /** 客户端和服务端共同决定哪些操作可按原请求号取回结果。保留各玩法原有的拒绝与回滚规则。 */
@@ -292,7 +301,7 @@ export function requiresProgressionReceipt(action: ClientAction) {
       return isDailyProgressionAction(action) ||
         ['estate','readWorldLetter','usePill','learnBlueprint','useRingBag','discardConsumable'].includes(action.command.type);
     case 'sect':
-      return ['retreat','buyWorkshopTool','bounty','tournament'].includes(action.command.type);
+      return ['retreat','deepRetreat','buyWorkshopTool','bounty','tournament'].includes(action.command.type);
     default:
       return isDailyProgressionAction(action);
   }

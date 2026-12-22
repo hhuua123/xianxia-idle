@@ -151,7 +151,7 @@ describe('配置与十一属性', () => {
       Math.round(SKILL_CONFIG.statMeta.reduce((n, m) => n + weakened[m.id] * m.weight, 0)),
     );
     const bare = createInitialPlayerState();
-    expect(computeCombatStats(bare).health).toBe((getRealmBaseAttributes(bare.realm).health + 0.5) * 1.01);
+    expect(computeCombatStats(bare).health).toBe((getRealmBaseAttributes(bare.realm).health + 8) * 1.01);
   });
 });
 describe('功法与装备原子操作', () => {
@@ -246,11 +246,11 @@ describe('功法与装备原子操作', () => {
     expect(equipped.equipmentSlots.weapon?.instanceId).toBe(id);
     expect(batchSellByQuality(equipped, 'legendary').ok).toBe(false);
     expect(unequipGear(equipped, 'weapon').nextState.inventory[0].locked).toBe(true);
-    const full = addItem(equipped, 'gift_saber', 38).nextState;
+    const full = addItem(equipped, 'gift_saber', 48).nextState;
     expect(unequipGear(full, 'weapon').nextState).toBe(full);
     const switched = equipGear(full, full.inventory[0].instanceId);
     expect(switched.ok).toBe(true);
-    expect(switched.nextState.inventory).toHaveLength(38);
+    expect(switched.nextState.inventory).toHaveLength(48);
     expect(validLoadoutState(switched.nextState)).toBe(true);
     const duplicate = clonePlayerState(switched.nextState);
     duplicate.inventory[0] = { ...duplicate.equipmentSlots.weapon! };

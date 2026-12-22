@@ -40,9 +40,7 @@ const noOverflow = async (page: Page) =>
 
 async function checkPrizes(page: Page, width: number) {
   const entry = page.getByRole('button', { name: '查看名次奖励' });
-  if (width === 375 && !await entry.isVisible()) {
-    await page.getByRole('navigation', { name: '执法堂翻页' }).getByRole('button', { name: /下一页/ }).click();
-  }
+  await entry.scrollIntoViewIfNeeded();
   await shot(page, 'desk-prize-' + width);
   await entry.click();
   const sheet = page.getByRole('dialog', { name: '名次奖励' });
@@ -75,6 +73,7 @@ test('执法堂报名内部大比：抽签、登台、揭晓、颁奖、榜单 1
   await expect(stage.getByLabel('对阵图')).toBeVisible();
   await expect(stage.locator('.tb-seat.is-player')).toHaveCount(1);
   await expect(stage.locator('.tb-match')).toHaveCount(64);
+  await expect(stage.locator('.ts-support')).toHaveText(/随行 · .+/);
   await shot(page, 'bracket-1280');
 
   await stage.getByRole('button', { name: '登台' }).click();
@@ -128,13 +127,11 @@ test('大比舞台在 375 竖屏：轮次页签、全图与颁奖不横向溢出
   await expect(stage.locator('.ts-roundlist .tb-match')).toHaveCount(32);
   await expect(stage.locator('.ts-roundlist .tb-match').first().locator('.is-player')).toHaveCount(1);
   await noOverflow(page);
-  const rounds = stage.getByRole('navigation', { name: '64 强翻页' });
-  await expect(rounds).toBeVisible();
-  await expect.poll(() => stage.locator('.ts-main .phone-sheet').evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
-  await rounds.getByRole('button', { name: /下一页/ }).click();
-  await expect(rounds).toContainText('2 /');
-  await expect.poll(() => stage.locator('.ts-main .phone-sheet').evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
-  await rounds.getByRole('button', { name: /上一页/ }).click();
+  const rounds = stage.locator('.ts-main .phone-sheet');
+  await stage.locator('.ts-roundlist .tb-match').last().scrollIntoViewIfNeeded();
+  expect(await rounds.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+  await rounds.evaluate(el => el.scrollTop = 0);
+  await expect(stage.locator('.ts-support')).toBeInViewport();
   await shot(page, 'stage-375');
 
   await tabs.getByRole('button', { name: '全图' }).click();

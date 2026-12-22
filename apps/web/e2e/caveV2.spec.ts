@@ -211,7 +211,6 @@ for (const width of [375,1280]) for (const retry of [false, true]) {
     await dispatch.click();
     await modal.getByRole('button', { name: '全速采药' }).click();
     const apply = modal.getByRole('button', { name: '应用调配方案' });
-    if (!await apply.isVisible()) await modal.getByRole('button', { name: /下一页/ }).click();
     await apply.click();
     await expect(dispatch).toBeDisabled();
     await expect(page.getByText(/灵仆调配中|处理中|正在调配/)).toHaveCount(0);

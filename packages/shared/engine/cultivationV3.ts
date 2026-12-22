@@ -1,3 +1,4 @@
+import {soulBuffs,soulFeed} from './soulEffects';
 import {gardenCultivationBp,gardenQiBp} from './gardenEffects';
 import {mifaBonus,mifaSegment} from './mifaRules';
 import { puppetUnits } from '../types/puppet';
@@ -60,12 +61,26 @@ export function getBaseV3RateMicro(state: PlayerState, basePoints: string): bigi
   return rateWithPenalty(state, basePoints, penaltyEighths(injury, decaying)) + BigInt(equippedTitlePoints(state)) * MICRO;
 }
 
+function soulIncome(state:PlayerState,basePoints:string){
+ const injured = state.injury.active && cultivationAgeMs(state.age)<cultivationAgeMs(state.injury.healAtAge);
+ const fading = cultivationAgeMs(state.age)>=cultivationAgeMs(state.lifespan.base+state.lifespan.bonusYears);
+ const multiplier=penaltyEighths(injured,fading);
+ const buffs=soulBuffs(state.estate?.soul);
+ const perPercent=baseCultivationMicro(state,basePoints)*multiplier/800n;
+ const feed=perPercent*BigInt(soulFeed(state));
+ const fixed=BigInt(buffs.xp??0)*MICRO*multiplier/8n;
+ const book=perPercent*BigInt((buffs.base??0)*2)/2n+fixed;
+ return {book,feed,fixed}
+}
+export function soulFixedMicro(state:PlayerState){return soulIncome(state,'0').fixed}
 export function getV3RateMicro(state: PlayerState, basePoints: string) {
-  return BigInt(mifaBonus(state,"修为"))*MICRO/10n + getBaseV3RateMicro(state,basePoints) * BigInt(10000 + artifactCultivationBp(state) + gardenCultivationBp(state)) / 10000n;
+  const {book,feed}=soulIncome(state,basePoints);
+  return book+feed+BigInt(mifaBonus(state,"修为"))*MICRO/10n + getBaseV3RateMicro(state,basePoints) * BigInt(10000 + artifactCultivationBp(state) + gardenCultivationBp(state)) / 10000n;
 }
 
 export function getNaturalQiPerRound(state: PlayerState, level = state.spiritArrayLevel) {
-  return mifaBonus(state,"灵气")/10 + qiV2Array(level).perRound * (10000 + artifactQiBp(state) + gardenQiBp(state) + systemQiBp(state)) / 10000;
+  const buffs=soulBuffs(state.estate?.soul);
+  return (buffs.qi??0) + mifaBonus(state,"灵气")/10 + qiV2Array(level).perRound * (10000 + (buffs.array??0)*100 + artifactQiBp(state) + gardenQiBp(state) + systemQiBp(state)) / 10000;
 }
 
 /** The UI reads the same exact rates as settlement; no duplicate gain formulas in React. */
@@ -79,10 +94,13 @@ export function getCultivationRateSources(state: PlayerState) {
   const effective = getBaseV3RateMicro(state, base) - title;
   const fixed=BigInt(mifaBonus(state,'修为'))*MICRO/10n;
   const garden=(effective+title)*BigInt(gardenCultivationBp(state))/10000n;
-  const bonus = getV3RateMicro(state,base) - effective - title - fixed - garden;
+  const {book,feed}=soulIncome(state,base);
+  const bonus = getV3RateMicro(state,base) - book-feed-effective - title - fixed - garden;
   return [
     { id: 'base', name: '基础修炼', micro: raw.toString() },
     { id: 'array', name: '聚灵阵加成', micro: (boosted - raw).toString() },
+    ...(feed?[{id:'soul',name:'元婴反哺',micro:String(feed)}]:[]),
+    ...(book?[{id:'collection',name:'万宝仙鉴',micro:String(book)}]:[]),
     ...(fixed?[{id:'mifa',name:'秘法',micro:String(fixed)}]:[]),
     ...(garden ? [{id:'garden',name:'清心香',micro:String(garden)}]:[]),
     ...(bonus ? [{id:'artifact',name:'道心通明', micro: String(bonus)}] : []),
@@ -270,7 +288,7 @@ export function integrateCultivationRate(rateMicro: bigint, durationMs: number):
 }
 
 const qiWorkUnit = 10000 * CULTIVATION_ROUND_MS;
-function postQiV2(state: PlayerState, rounds: number, income: QiIncome) {
+function postQiV2(state: PlayerState, rounds: number, income: QiIncome,capacity:number) {
   const row = qiV2Array(state.spiritArrayLevel);
   const q = state.qiV2!, work = q.artifactWork ?? 0;
   const produced = row.perRound * rounds + Math.floor(work / qiWorkUnit);
@@ -278,7 +296,7 @@ function postQiV2(state: PlayerState, rounds: number, income: QiIncome) {
   const priorLoss = income.lost;
   delete q.artifactWork;
   if (!Number.isSafeInteger(income.produced + produced)) throw new Error('Qi income exceeds range');
-  const base = Math.min(produced, Math.max(0,row.capacity-state.spiritQi));
+  const base = Math.min(produced, Math.max(0,capacity-state.spiritQi));
   const overflow = produced-base;
   state.spiritQi += base;
   if (row.level >= qiV2PoolUnlock(state)) {
@@ -295,7 +313,7 @@ function postQiV2(state: PlayerState, rounds: number, income: QiIncome) {
   income.base += base;
   income.produced += produced;
   if (work % qiWorkUnit && income.lost === priorLoss &&
-    (state.spiritQi < row.capacity || (row.level >= qiV2PoolUnlock(state) &&
+    (state.spiritQi < capacity || (row.level >= qiV2PoolUnlock(state) &&
       (qiV2PoolCapacity(state) === null || BigInt(q.pool) < BigInt(qiV2PoolCapacity(state)!)))))
     q.artifactWork = work % qiWorkUnit;
 }
@@ -310,7 +328,11 @@ function completeSegment(state: PlayerState, remainingMs: number, penalty: bigin
   const fixedRound = scale(integrateCultivationRate(BigInt(title) * MICRO, CULTIVATION_ROUND_MS));
   const secret=mifaBonus(state,'修为');
   const secretRound=integrateCultivationRate(BigInt(secret)*MICRO/10n,CULTIVATION_ROUND_MS);
-  const qiRate = state.qiV2 ? mifaBonus(state,'灵气')*1000+ qiV2Array(state.spiritArrayLevel).perRound * (systemQiBp(state) + (eligible ? artifactQiBp(state) + gardenQiBp(state) : 0)) : 0;
+  const soul=soulBuffs(state.estate?.soul);
+  const capacity=state.qiV2?Math.floor(qiV2Array(state.spiritArrayLevel).capacity*(100+(soul.capacity??0))/100):0;
+  const extraFixed=Number(penalty)*(soul.xp??0);
+  const fixedSoulRound=integrateCultivationRate(BigInt(extraFixed)*MICRO/8n,CULTIVATION_ROUND_MS);
+  const qiRate = state.qiV2 ? (soul.qi??0)*10000 + mifaBonus(state,'灵气')*1000+ qiV2Array(state.spiritArrayLevel).perRound * ((soul.array??0)*100+systemQiBp(state) + (eligible ? artifactQiBp(state) + gardenQiBp(state) : 0)) : 0;
   const addQiBonus = (ms: number) => {
     if (qiRate && state.qiV2) state.qiV2.artifactWork = (state.qiV2.artifactWork ?? 0) + qiRate * ms;
   };
@@ -323,12 +345,16 @@ function completeSegment(state: PlayerState, remainingMs: number, penalty: bigin
   while (remainingMs > 0) {
     const step = getCultivationLayer(state.realm, state.cultivationRulesVersion);
     const rateMicro = rateWithPenalty(state, step.basePerRoundPoints, penalty, oldPace);
+    const ratePercent = soulFeed(state) + (soul.base ?? 0);
+    const soulBase = ratePercent ? (oldPace ? BigInt(step.basePerRoundPoints)*MICRO : baseCultivationMicro(state,step.basePerRoundPoints)) : 0n;
+    const soulRate = soulBase * penalty * BigInt(2*ratePercent) / 1600n;
     const qi = state.qiEconomy;
     if (v3.phaseMs !== 0 || remainingMs < CULTIVATION_ROUND_MS) {
       const slice = Math.min(remainingMs, CULTIVATION_ROUND_MS - v3.phaseMs);
       const worn = (v3.titlePointMs ?? 0) + title * slice;
       const titleWork = (v3.artifactTitleBpMs ?? 0) + title * slice * bonus;
-      const work = BigInt(v3.work) + scale(integrateCultivationRate(rateMicro, slice));
+      const work = BigInt(v3.work) + scale(integrateCultivationRate(rateMicro, slice))+integrateCultivationRate(soulRate,slice);
+      if(extraFixed)v3.soulFixedWork=(v3.soulFixedWork??0)+extraFixed*slice;
       if(state.mifa)state.mifa.work+=secret*slice;
       addQiBonus(slice);
       const qiWork = qi ? BigInt(qi.roundWork) + qiWorkFor(state, slice, decaying) : 0n;
@@ -341,17 +367,18 @@ function completeSegment(state: PlayerState, remainingMs: number, penalty: bigin
         if (qi) qi.roundWork = Number(qiWork);
         continue;
       }
-      awardWork(state, work, roundFactor(state, seed), integrateCultivationRate(BigInt(worn * 10000 + titleWork) * MICRO, 1) / 10000n + integrateCultivationRate(BigInt(state.mifa?.work??0)*MICRO/10n,1));
+      awardWork(state, work, roundFactor(state, seed), integrateCultivationRate(BigInt(worn * 10000 + titleWork) * MICRO, 1) / 10000n + integrateCultivationRate(BigInt(state.mifa?.work??0)*MICRO/10n,1)+integrateCultivationRate(BigInt(v3.soulFixedWork??0)*MICRO/8n,1));
+      delete v3.soulFixedWork;
       if(state.mifa)state.mifa.work=0;
       delete v3.artifactTitleBpMs;
       delete v3.titlePointMs;
       if (qi) postQiWork(state, qiWork, income);
-      if (state.qiV2) postQiV2(state,1,income);
+      if (state.qiV2) postQiV2(state,1,income,capacity);
       v3.phaseMs = 0;
       v3.work = '0';
     } else {
       let rounds = state.qiV2 ? 1n : BigInt(Math.floor(remainingMs / CULTIVATION_ROUND_MS));
-      const roundWork = scale(integrateCultivationRate(rateMicro, CULTIVATION_ROUND_MS));
+      const roundWork = scale(integrateCultivationRate(rateMicro, CULTIVATION_ROUND_MS))+integrateCultivationRate(soulRate,CULTIVATION_ROUND_MS);
       if (!state.tribulation && !step.manual && step.nextCostPoints !== null) {
         const target = cultivationCostMicro(step.nextCostPoints) - parseCultivationAmount(state.realm.cultivationMicro);
         const carryDenominator = BigInt(v3.remainder.denominator);
@@ -361,11 +388,11 @@ function completeSegment(state: PlayerState, remainingMs: number, penalty: bigin
         const untilPromotion = missingWork <= 0n ? 1n : (missingWork + oneRound - 1n) / oneRound;
         if (untilPromotion < rounds) rounds = untilPromotion;
       }
-      awardWork(state, roundWork * rounds, roundFactor(state, seed), (fixedRound+secretRound) * rounds);
+      awardWork(state, roundWork * rounds, roundFactor(state, seed), (fixedRound+secretRound+fixedSoulRound) * rounds);
       const elapsed = Number(rounds) * CULTIVATION_ROUND_MS;
       if (qi) postQiWork(state, qiWorkFor(state, elapsed, decaying), income);
       addQiBonus(elapsed);
-      if (state.qiV2) postQiV2(state,Number(rounds),income);
+      if (state.qiV2) postQiV2(state,Number(rounds),income,capacity);
       remainingMs -= elapsed;
     }
     while (state.spiritQi>=nextRootCost) {
@@ -402,6 +429,7 @@ export function advanceCultivationV3(state: PlayerState, elapsedMs: number, seed
       !Number.isSafeInteger(elapsedMs) || elapsedMs < 0)
     throw new Error('Invalid cultivation v3 interval');
   const next = clonePlayerState(state);
+  if (next.spiritEyes?.remainingMs) next.spiritEyes.remainingMs = Math.max(0, next.spiritEyes.remainingMs - elapsedMs);
   if (next.tribulation) next.tribulation.weaknessRemainingMs = Math.max(0, next.tribulation.weaknessRemainingMs - elapsedMs);
   const start = cultivationAgeMs(state.age);
   const end = start + elapsedMs;

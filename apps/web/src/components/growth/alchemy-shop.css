@@ -80,3 +80,15 @@
 .alchemy-elder-shop .sect-merchant-grid article{display:flex;align-items:center;gap:20px;padding:16px 0;min-width:0}.alchemy-elder-shop .sect-merchant-grid article>img{width:84px;height:100px;object-fit:contain;flex-shrink:0}.alchemy-elder-shop .sect-merchant-grid article>div{min-width:0}
 .alchemy-elder-shop .sect-merchant-grid h4{font:600 18px/1.5 var(--font-scroll);margin:0 0 8px}.alchemy-elder-shop .sect-merchant-grid p{font-size:13px;line-height:1.7;margin:6px 0;color:var(--text-secondary)}.alchemy-elder-shop .sect-merchant-grid .seal-button{font-size:14px;min-height:44px}
 @media(max-width:700px){.alchemy-shop-tabs>button{padding-inline:12px}.alchemy-elder-shop .alchemy-shop-tabs>span{width:auto;margin-left:auto;font-size:12px}.alchemy-elder-shop .alchemy-shop-list{grid-template-columns:1fr}.alchemy-elder-shop .alchemy-shop-list article{padding-inline:4px;gap:6px}.alchemy-elder-shop .alchemy-shop-list h4{font-size:14px}.alchemy-elder-shop .alchemy-shop-list .seal-button{align-self:center;font-size:12px;padding-inline:8px}.alch-shop-select{gap:8px}.alch-shop-select img{width:36px;height:44px}.alchemy-elder-shop .sect-merchant-grid article{gap:12px}.alchemy-elder-shop .sect-merchant-grid article>img{width:64px;height:80px}}
+
+@media (min-width: 761px) {
+  .sect-conversation.sect-conversation-shop .scroll-modal-page { height: calc(100% - 40px); }
+  .sect-conversation-forging-shop .sect-conversation-body > .phone-pages { flex: 1; }
+}
+
+@media (min-width: 761px) {
+  .alch-shop-layout { grid-template-rows: minmax(0,1fr); }
+  .alch-shop-layout .phone-sheet .alchemy-shop-list { overflow: visible; }
+  .alch-shop-detail .phone-sheet { display: flex; flex-direction: column; }
+  .alch-shop-detail .phone-sheet > * { flex: none; }
+}

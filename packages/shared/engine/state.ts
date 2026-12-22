@@ -9,7 +9,7 @@ import {
 } from './numeric';
 import titleRules from '../config/titles.json';
 import trialRules from '../config/trials.json';
-import { createInitialFairPurchases, createInitialTrials } from './eventState';
+import { createInitialTrials } from './eventState';
 import { emptyArtifacts } from './artifactRules';
 import { MAP_CONFIG } from './mapConfig';
 import { MAP_START_NODE_ID, SECRET_REALM_IDS, type MapProgress } from '../types/map';
@@ -166,7 +166,6 @@ export function createInitialPlayerState(): PlayerState {
   return {
     skillSystemVersion: SKILL_SYSTEM_VERSION,
     migrationStudyQiCredit: 0,
-    legacyCodexGrants: {},
     legacyBookAllowance: {},
     version: 1,
     numericVersion: 2,
@@ -176,13 +175,11 @@ export function createInitialPlayerState(): PlayerState {
     reputation: 0,
     equippedTitleId: titleRules.defaultId,
     unlockedTitleIds: [titleRules.defaultId],
-    fairPurchases: createInitialFairPurchases(),
     trials: createInitialTrials(),
     artifacts: emptyArtifacts(),
     companions: { owned: [], activeIds: [] },
     petSystemVersion: 2,
     pets: {...freshPets(),rulesVersion:3},
-    daoCodex: [],
     bestiary: { version:1, seenIds:[], historyVersion:1 },
     craftingNonce: 0,
     stamina: createInitialStaminaState(),
@@ -300,10 +297,11 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     ...(state.resonancePeak ? {resonancePeak:{...state.resonancePeak}} : {}),
     ...(state.enhancementPity ? {enhancementPity: {...state.enhancementPity}} : {}),
     ...(state.travel ? {travel:structuredClone(state.travel)} : {}),
+    ...(state.disciples ? {disciples:structuredClone(state.disciples)} : {}),
+    ...(state.spiritEyes ? {spiritEyes: structuredClone(state.spiritEyes)} : {}),
     ...(state.sumeru ? {sumeru: structuredClone(state.sumeru)} : {}),
     ...(state.story ? {story: {...state.story, completed: {...state.story.completed}}} : {}),
     ...(state.system ? {system: copySystemState(state.system)} : {}),
-    fairPurchases: { ...state.fairPurchases, counts: { ...state.fairPurchases.counts } },
     trials: {
       ...state.trials,
       ...(state.trials.xuanlu ? {xuanlu:{...state.trials.xuanlu,lastReceipt:state.trials.xuanlu.lastReceipt ? {...state.trials.xuanlu.lastReceipt,reward:{...state.trials.xuanlu.lastReceipt.reward,items:state.trials.xuanlu.lastReceipt.reward.items.map(i=>({...i}))}} : null}} : {}),
@@ -317,21 +315,17 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     },
     ...(state.pets ? {pets: copyPetCollection(state.pets)} : {}),
     ...(state.dailySupplies ? {dailySupplies: {...state.dailySupplies, counts: {...state.dailySupplies.counts}}} : {}),
-    ...(state.forging ? {forging: {...state.forging,...(state.forging.blueprints && {blueprints:[...state.forging.blueprints]}),...(state.forging.bagsUsed && {bagsUsed:{...state.forging.bagsUsed}}),...(state.forging.job?{job:{...state.forging.job,rolls:{...state.forging.job.rolls}}}:{}),manualRanks:[...state.forging.manualRanks],crafted:Object.fromEntries(Object.entries(state.forging.crafted).map(([k,v])=>[k,[...v]])),lastReceipt:state.forging.lastReceipt?{...state.forging.lastReceipt}:null}} : {}),
+    ...(state.forging ? {forging: {...state.forging,...(state.forging.blueprints && {blueprints:[...state.forging.blueprints]}),...(state.forging.bagsUsed && {bagsUsed:{...state.forging.bagsUsed}}),...(state.forging.job?{job:{...state.forging.job,...(state.forging.job.soulMix&&{soulMix:[...state.forging.job.soulMix]}),rolls:{...state.forging.job.rolls}}}:{}),manualRanks:[...state.forging.manualRanks],crafted:Object.fromEntries(Object.entries(state.forging.crafted).map(([k,v])=>[k,[...v]])),lastReceipt:state.forging.lastReceipt?{...state.forging.lastReceipt}:null}} : {}),
     ...(state.readWorldLetters ? {readWorldLetters:[...state.readWorldLetters]} : {}),
     ...(state.foundry?{foundry:{...state.foundry,gifts:[...state.foundry.gifts],gates:[...state.foundry.gates],learned:[...state.foundry.learned],...(state.foundry.job?{job:{...state.foundry.job}}:{})}}:{}),
     ...(state.mifa?{mifa:{...state.mifa,books:state.mifa.books.map(b=>({...b})),gates:[...state.mifa.gates]}}:{}),
     ...(state.estate ? {estate: JSON.parse(JSON.stringify(state.estate))} : {}),
     ...(state.alchemy ? {alchemy: JSON.parse(JSON.stringify(state.alchemy))} : {}),
-    daoCodex: [...state.daoCodex],
     ...(state.gongfaMigration ? { gongfaMigration: {
       ...state.gongfaMigration,
       investments: { ...state.gongfaMigration.investments },
       pendingBySkill: { ...state.gongfaMigration.pendingBySkill },
     } } : {}),
-    ...(state.legacyCodexGrants ? { legacyCodexGrants: Object.fromEntries(
-      Object.entries(state.legacyCodexGrants).map(([id, grant]) => [id, { ...grant }]),
-    ) } : {}),
     ...(state.legacyBookAllowance ? { legacyBookAllowance: Object.fromEntries(
       Object.entries(state.legacyBookAllowance).map(([id, allowance]) => [id, { ...allowance }]),
     ) } : {}),
@@ -371,10 +365,10 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     equipmentSlots: Object.fromEntries(
       EQUIPMENT_SLOT_IDS.map((slot) => [
         slot,
-        state.equipmentSlots[slot] ? { ...state.equipmentSlots[slot]!, ...(state.equipmentSlots[slot]!.forgedRolls ? {forgedRolls:{...state.equipmentSlots[slot]!.forgedRolls}} : {}) } : null,
+        state.equipmentSlots[slot] ? { ...state.equipmentSlots[slot]!, ...(state.equipmentSlots[slot]!.soulMix&&{soulMix:[...state.equipmentSlots[slot]!.soulMix!]}), ...(state.equipmentSlots[slot]!.forgedRolls ? {forgedRolls:{...state.equipmentSlots[slot]!.forgedRolls}} : {}) } : null,
       ]),
     ) as PlayerState['equipmentSlots'],
-    inventory: state.inventory.map((item) => ({ ...item, ...(item.forgedRolls ? {forgedRolls: {...item.forgedRolls}} : {}) })),
+    inventory: state.inventory.map((item) => ({ ...item, ...(item.soulMix&&{soulMix:[...item.soulMix]}), ...(item.forgedRolls ? {forgedRolls: {...item.forgedRolls}} : {}) })),
     sect: {
       ...state.sect,
       activeDuty:

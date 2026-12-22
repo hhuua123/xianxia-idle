@@ -12,7 +12,7 @@
 
 .re-main { padding:14px 0; display:flex; flex-direction:column; }
 .re-layout {
-  flex:1; min-height:0; display:grid; gap:16px;
+  flex:1; min-height:100%; display:grid; gap:16px;
   grid-template-columns:minmax(0,1fr) clamp(380px,31vw,460px);
 }
 .re-roots { min-width:0; display:grid; gap:16px; grid-template-columns:minmax(0,1fr) clamp(300px,25vw,380px); }
@@ -236,7 +236,7 @@
   .re-layout { grid-template-columns:minmax(0,1fr); }
 }
 /* —— 平板（760–1099）：五行环与灵根卡并排，聚灵阵在下分两栏 —— */
-@media (min-width:760px) and (max-width:1099px) {
+@media (min-width:761px) and (max-width:1099px) {
   .re-layout { align-content:start; }
   .re-roots { grid-template-columns:minmax(0,1fr) 300px; }
   .re-orbit { min-height:380px; }
@@ -257,7 +257,7 @@
   .re-qi-read p strong { font-size:30px; }
 }
 /* —— 手机（<760）：单列，五行横排 —— */
-@media (max-width:759px) {
+@media (max-width:760px) {
   .re-header { min-height:50px; grid-template-columns:auto minmax(0,1fr) auto; gap:6px 10px; padding:2px; }
   .re-header h1 { font-size:21px; text-align:center; }
   .re-header>p { display:none; }
@@ -348,3 +348,45 @@
 
 .re-qi-read .re-income { background: transparent; border: 0; padding: 0; box-shadow: none; }
 @media (prefers-reduced-motion:reduce) { .re-qi-read .re-income { animation-name:re-income-fade; } }
+
+/* 五行切换时为亲和印和减耗说明留出同一行。 */
+@media (min-width: 761px) {
+  .re-growth-head h3 { display: flex; flex-direction: column; align-items: flex-start; min-height: 2.6em; }
+  .re-growth-head .re-tag { margin: 0; }
+  .re-growth-foot .re-cost { min-height: 60px; align-content: start; }
+}
+@media (max-width: 760px) {
+  .re-main .re-growth-head { min-height: 40px; align-items: start; }
+  .re-main .re-cost { min-height: 40px; }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .lg-shell .re-main { padding-block: 4px; }
+  .re-main .re-growth-head h3 { font-size: 21px; }
+  .re-main .re-layout, .re-main .re-roots { gap: 8px; }
+}
+
+@media (min-width: 761px) and (max-width: 1099px) {
+  .re-main .re-card { padding: 9px 12px; }
+  .re-growth-head { padding-block: 0 4px; }
+  .re-stage-line { padding-block: 5px; }
+  .re-effects li { padding-block: 3px; }
+  .re-growth-foot { padding-top: 4px; }
+  .re-growth-foot .re-cost { min-height: 65px; }
+  .re-cost strong { font-size: 26px; }
+}
+@media (min-width: 761px) and (max-width: 899px), (min-width: 900px) and (max-width: 1099px) and (orientation: portrait) {
+  .re-main .re-layout { grid-auto-rows: 1fr; }
+  .re-main .re-orbit { min-height: 316px; }
+  .re-node .lg-element-mark { width: 54px; height: 54px; }
+  .re-node-copy strong { font-size: 16px; }
+}
+@media (max-width: 360px) {
+  .lg-shell .re-header h1 { font-size: 17px; }
+  .re-header { gap: 2px; }
+  .re-header .game-back { padding-inline: 3px; }
+  .re-header .re-resonance { padding-inline: 3px; }
+  .re-main .re-node-copy small { font-size: 11px; }
+  .re-main .re-growth-head { min-height: 48px; }
+  .lg-shell .re-main .re-stage-line strong { font-size: 12px; white-space: nowrap; }
+}

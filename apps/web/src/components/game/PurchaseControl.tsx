@@ -74,7 +74,7 @@ function Purchase({
         <GameQuantity label={name + '购买数量'} value={quantity} max={max} disabled={off} change={setCount} />
       )}
       <SealButton
-        variant={source.type === 'fair' ? 'gold' : 'jade'}
+        variant="jade"
         disabled={off}
         aria-busy={pending}
         aria-label={label ?? '购买' + name}

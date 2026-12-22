@@ -803,3 +803,27 @@
 .gongfa-upgrade-button:disabled {
   filter: grayscale(1);
 }
+
+@media (min-width: 1024px) {
+  .gongfa-layout > .gongfa-summary { align-self: stretch; }
+}
+
+/* 只滚动已习功法，保留上方招谱和修行总览。 */
+@media (min-width: 761px) {
+  .gongfa-layout .gongfa-config { display: flex; flex-direction: column; min-height: 0; }
+  .gongfa-config > :not(.phone-pages) { flex: none; }
+  .gongfa-layout .gongfa-stage-origin { min-height: clamp(168px, 26dvh, 270px); }
+  .gongfa-origin-stage { align-self: center; margin-top: 0; }
+  .gongfa-origin-stage img { width: clamp(88px, 17dvh, 145px); }
+  .gongfa-config .gongfa-library-heading { margin: 10px 0 8px; }
+  .gongfa-layout .gongfa-summary { min-height: 0; }
+  .gongfa-summary .phone-sheet > h2 { font-size: 1.12rem; font-weight: 650; margin-bottom: 0.75rem; }
+}
+@media (min-width: 761px) and (max-width: 1023px) {
+  .gongfa-content .gongfa-layout { height: 100%; grid-template-rows: auto minmax(0,1fr) min(26dvh,240px); align-items: stretch; }
+}
+@media (min-width: 761px) and (max-height: 825px) {
+  .gongfa-config .gongfa-equipped-overview { margin-top: 6px; padding-block: 3px; }
+  .gongfa-config .gongfa-learned-list > li { padding: 5px; }
+  .gongfa-config .gongfa-learned-list img { height: 56px; width: 45px; }
+}
