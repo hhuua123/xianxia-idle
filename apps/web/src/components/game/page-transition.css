@@ -1,0 +1,23 @@
+/* 切页云雾：平时隐藏，只在切换的瞬间由 PageTransition 播放。 */
+.page-mist {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  background: rgb(245 242 235 / 0.22);
+}
+/* 云在原图里只占中间一块。整张放大铺开，不能靠裁切，否则移动时会露出直边。 */
+.page-mist > i {
+  position: absolute;
+  top: -80vh;
+  width: 200vw;
+  height: 260vh;
+  background: center / 100% 100% no-repeat;
+  opacity: 0.85;
+}
+.page-mist > i:first-child { left: -75vw; }
+.page-mist > i:last-child { right: -75vw; }
+.dark .page-mist { background: rgb(22 30 34 / 0.25); }
+.dark .page-mist > i { filter: brightness(0.5); opacity: 0.7; }

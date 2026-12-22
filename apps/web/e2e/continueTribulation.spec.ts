@@ -37,3 +37,42 @@ for (const fail of [false, true]) test(`continue real breakthrough, stop on ${fa
   expect(saved.realm.layer).toBe(fail?2:3);
   expect(saved.tribulation!.weaknessRemainingMs>0).toBe(fail);
 });
+
+test('连续渡劫可再选破境丹，默认沿用上一劫的颗数', async ({ page }) => {
+  const mod = await import('@xianxia/shared');
+  const g = ('default' in mod ? mod.default : mod) as typeof mod;
+  const stamp = 1800000000000;
+  await page.clock.install({time:stamp}); await page.clock.pauseAt(new Date(stamp));
+  let player = g.enableManualTribulation(g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),stamp),stamp),stamp,true));
+  // 金丹后期连过两层，每关都能服多颗。
+  player.realm = {realmId:'jindan',periodIndex:2,layer:7,cultivationMicro:'0'}; player.lifespan.base=500; player.qiV2!.rootTested=true;
+  player.mapProgress.lessons = [...g.GUIDE_MODULES];
+  player = g.addItem(player,'pojing_pill_3',3).nextState;
+  const first = g.getTribulationPlan(player,1)!;
+  expect(first.maxPills).toBeGreaterThanOrEqual(2);
+  const nextState = structuredClone(player); Object.assign(nextState.realm, first.target);
+  const second = g.getTribulationPlan(nextState,2)!;
+  player.realm.cultivationMicro = (BigInt(first.costMicro)+BigInt(second.costMicro)).toString();
+  player.cultivationV3!.ledger.openingMicro = player.realm.cultivationMicro;
+  await enterWithPlayer(page, player, [{rate:first.successRate,success:true},{rate:second.successRate,success:true}]); await page.clock.runFor(300);
+  await page.getByRole('region',{name:'修炼操作'}).getByRole('button',{name:/^渡劫/}).click();
+  const prep = page.getByRole('dialog',{name:/渡劫准备/});
+  const picker = prep.getByRole('group',{name:/^服用/});
+  await picker.getByRole('button',{name:'多服一颗',exact:true}).click();
+  await prep.getByRole('button',{name:'确认渡劫',exact:true}).click();
+  const finish = async () => { await page.clock.runFor(first.thunderCount * TRIBULATION_ROUND_MS); await page.clock.runFor(900); };
+  await finish();
+  await page.getByRole('button',{name:'继续突破',exact:true}).click();
+  await expect(prep).toBeVisible();
+  await expect(picker).toContainText('存 2');
+  await page.screenshot({path:'/private/tmp/page-transition/continue-prep.png',animations:'disabled'});
+  await expect(picker.locator('output')).toHaveText('1');
+  await picker.getByRole('button',{name:'多服一颗',exact:true}).click();
+  await expect(picker.locator('output')).toHaveText('2');
+  await prep.getByRole('button',{name:'确认渡劫',exact:true}).click();
+  await finish();
+  await expect(page.getByRole('dialog',{name:'破境成功',exact:true})).toBeVisible();
+  const saved = await storePlayer(page);
+  expect(saved.realm.layer).toBe(9);
+  expect(saved.inventory.filter(i=>i.itemId==='pojing_pill_3')).toHaveLength(0);
+});

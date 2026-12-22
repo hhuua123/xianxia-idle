@@ -98,7 +98,7 @@ for(const [width,height] of [[375,812],[1280,800]]) for(const dark of [false,tru
  });
 }
 
-test('满成功率直接渡劫，下一层继续时不重复确认',async({page})=>{
+test('满成功率直接渡劫，下一层有风险时先选丹',async({page})=>{
  const mod=await import('@xianxia/shared');const g=('default'in mod?mod.default:mod) as typeof mod;
  const now=1800000000000;
  await page.clock.install({time:now});await page.clock.pauseAt(new Date(now));
@@ -112,8 +112,12 @@ test('满成功率直接渡劫，下一层继续时不重复确认',async({page}
  await page.getByRole('region',{name:'修炼操作'}).getByRole('button',{name:/^渡劫/}).click();
  const storm=page.getByRole('dialog',{name:'渡劫天雷',exact:true});
  await expect(storm).toBeVisible();
+ await expect(page.getByRole('button',{name:'确认渡劫'})).toHaveCount(0);
  await page.clock.runFor(4000);await page.clock.runFor(950);
  await page.getByRole('button',{name:'继续突破'}).click();
- await expect(storm).toBeVisible();
- await expect(page.getByRole('button',{name:'确认渡劫'})).toHaveCount(0);
+ // 历劫底蕴已用掉，下一层不再必成，须回到渡劫准备。
+ const prep=page.getByRole('dialog',{name:/渡劫准备/});
+ await expect(prep).toBeVisible();
+ await expect(prep.getByRole('group',{name:/^服用/})).toBeVisible();
+ await expect(storm).toBeHidden();
 });

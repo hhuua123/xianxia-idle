@@ -1,3 +1,4 @@
+import { usePageScene } from '../components/game/PageTransition';
 import { mapSandItems, SAND_YIELD } from '@xianxia/shared';
 import { useMusicScene } from '../music/backgroundMusic';
 import { syncClient } from '../services/syncClient';
@@ -291,6 +292,7 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
     } else if (destination?.kind === 'sect') setTab('sect');
   };
   const sect = node.kind === 'sect' && player.mapProgress.lessons?.includes('sect') ? getSectConfig(node.id) : undefined;
+  usePageScene(view === 'atlas' ? '' : view);
   if(view==='dailyRealms')return <SecretRealms initialId={artifactSource} onBack={()=>setView('atlas')}/>;
   if(view==='arena')return <SwordArena onBack={()=>setView('atlas')}/>;
   if(view==='tower')return <TrialSanctuary kind="tower" onBack={()=>setView('atlas')}/>;

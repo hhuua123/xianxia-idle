@@ -1,3 +1,4 @@
+import { usePageScene } from '../components/game/PageTransition';
 import { ConfirmButton } from '../components/game/ConfirmButton';
 import { GameButton } from '../components/game/GameButton';
 import { ScrollArea, usePhone } from '../components/phone/PhonePages';
@@ -346,7 +347,9 @@ function SectResidence({
       npcs: { ...desk.npcs, hall: 'steward' },
       tasks: { ...desk.tasks, steward: '宗门差事' },
     });
-  if((building.id==='library'||building.id==='market') && catalogueOpen)return <main className={`sect-library-page ${building.id==='market'?'sect-market-page':''}`}>
+  const catalogue = (building.id==='library'||building.id==='market') && catalogueOpen;
+  usePageScene(catalogue ? building.id : '');
+  if(catalogue)return <main className={`sect-library-page ${building.id==='market'?'sect-market-page':''}`}>
     <header className="library-page-top"><GameBackButton label="返回宗门" onClick={()=>setCatalogueOpen(false)}/><h1>{building.name} <small>{current.name}</small></h1><span><RealmLabel realmId={player.realm.realmId}/> · 宗门贡献 <GameNumber value={sect.contribution}/></span></header>
     <header className="library-elder"><img src={npc.avatar} alt=""/><div><strong>{npc.name}</strong><small>{npc.role}</small></div><p>「{npc.dialogue}」</p><SealButton variant="ink" onClick={()=>setConversation(true)}>与其交流</SealButton></header>
 

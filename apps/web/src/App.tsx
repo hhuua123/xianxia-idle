@@ -25,6 +25,7 @@ import { StoryHost } from './components/story/StoryHost';
 import { startLobbyJournal } from './stores/lobbyJournal';
 import { configureFloatingScope, FloatingTextLayer, GameBackButton } from './components/game';
 import { useMeditationFeedback } from './components/game/useMeditationFeedback';
+import { PageTransition } from './components/game/PageTransition';
 import { OfflineReport } from './components/GameEvents';
 import { SystemBar, Lobby, LOBBY_ENTRIES } from './components/Lobby';
 import { CavePage } from './pages/CavePage';
@@ -63,6 +64,7 @@ export default function App() {
   useEffect(() => {
     if (sync.profile && selectedTab !== tab) setTab(tab);
   }, [selectedTab, tab, setTab, sync.profile]);
+  const trailDepth = useGameStore(s => s.tabTrail.length);
   const previous = useGameStore(s => s.tabTrail.at(-1));
   const previousName = previous === 'bestiary' ? '异闻录' : previous === 'system' ? '天机系统'
     : LOBBY_ENTRIES.find(entry => entry.id === previous)?.name;
@@ -114,6 +116,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', key);
   }, [tab]);
   useMeditationFeedback();
+  const sectRoom = tab !== 'sect' ? '' : forbiddenOpen ? 'forbidden' : forgingOpen ? 'forging' : alchemyJourney.open ? 'alchemy' : '';
   return (
     <AccountGate>
     <div className="lobby-shell">
@@ -164,6 +167,7 @@ export default function App() {
         </section>
         </TabBackContext.Provider>
       )}
+      <PageTransition page={`${tab}:${sectRoom}`} depth={tab === 'cultivate' ? 0 : 1 + trailDepth + (sectRoom ? 1 : 0)} />
       <OfflineReport />
       <FloatingTextLayer key={`floating-${sync.generation}-${saveEpoch}`} scope={`${sync.generation}:${saveEpoch}`} allowMeditation={tab === 'cultivate'} />
       <BreakthroughCelebrationOverlay key={`breakthrough-${saveEpoch}`} />

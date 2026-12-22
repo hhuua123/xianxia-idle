@@ -59,6 +59,7 @@ export function CultivationScene({ onInspect }: { onInspect?: () => void }) {
   const [demonWish,setDemonWish]=useState(0);
   const [showDemon,setShowDemon]=useState(false);
   const submitted = useRef(false);
+  const lastPills = useRef(0);
 
   const realm = getRealmConfig(player.realm.realmId);
   const tutorial = getCultivationTutorial(player);
@@ -97,6 +98,7 @@ export function CultivationScene({ onInspect }: { onInspect?: () => void }) {
   const runTribulation = async (pills:number, demons:number) => {
     if (submitted.current) return;
     submitted.current = true;
+    lastPills.current = pills;
     setShowTribulation(false);
     window.dispatchEvent(new CustomEvent(TRIBULATION_PROCESS_EVENT, { detail: { before: useGameStore.getState().player } }));
     const unresolved = (message: string) =>
@@ -111,13 +113,24 @@ export function CultivationScene({ onInspect }: { onInspect?: () => void }) {
     }
   };
 
+  /** 必成的小关直接引雷；有风险或须战心魔时先选丹。 */
+  const openTribulation = (pills = 0) => {
+    submitted.current = false;
+    const current = getTribulationPlan(useGameStore.getState().player);
+    if (current && current.gate !== 'realm' && current.successRate >= 1) void runTribulation(0,0);
+    else { setPillWish(pills); setShowTribulation(true); }
+  };
+
   useEffect(() => {
     const continueBreakthrough = () => {
       const current = useGameStore.getState();
       const next = getBreakthroughStatus(current.player);
       if (!next.ready) return;
       submitted.current = false;
-      if (next.kind === 'realm-tribulation') void runTribulation(0,0);
+      if (next.kind === 'realm-tribulation') {
+        // 连续渡劫沿用上一劫的服丹数，存量不足或已满成时由 pillLimit 收拢。
+        openTribulation(lastPills.current);
+      }
       else {
         const action = next.kind === 'mid-stage' ? current.midBreakthrough : current.realmBreakthrough;
         void Promise.resolve(settledLocalAction(action())).then(result => {
@@ -167,7 +180,7 @@ export function CultivationScene({ onInspect }: { onInspect?: () => void }) {
         return {
           title: '修为圆满 · 天劫将至', label: `渡劫${gateWord}`,
           note: `${plan?.thunderCount ?? 9}道天雷 · 成功率 ${fmtPercent(previewRate)}`,
-          onClick: () => { submitted.current = false; if ((basePlan?.successRate ?? previewRate) >= 1) void runTribulation(0,0); else setShowTribulation(true); },
+          onClick: () => openTribulation(),
         };
       case 'weak':
         if (player.spiritEyes?.remainingMs) return { title: '吞云兽重创 · 静养调息', label: '重伤未愈', note: '重伤剩余 '+Math.ceil(player.spiritEyes.remainingMs/1000)+'秒' };
