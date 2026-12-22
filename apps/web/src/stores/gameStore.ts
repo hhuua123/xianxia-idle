@@ -358,6 +358,8 @@ interface GameStore {
   sellEquipment: (instanceIds: readonly number[]) => ActionFeedback;
   sellManual: (instanceId: number, quantity: number) => ActionFeedback;
   artifactSource?: import('@xianxia/shared').DailyRealmId;
+  /** 从大厅直达灵溪，进入地图页后即清除。 */
+  fishingEntry?: boolean;
   inventorySaveEpoch: number;
   offlineSummary: TickSummary | null;
   clockAtMs: number;
@@ -605,7 +607,7 @@ export const useGameStore = create<GameStore>()(
         }) ?? SIGNED_OUT).message;
       },
       isDark: false,
-      setActiveTab: (activeTab) => activeTab==='market' && get().player.spiritEyes?.remainingMs ? undefined : set({ activeTab, artifactSource: undefined, tabTrail: trailTo(get(), activeTab), gearJourney: null, rootJourney: null, gongfaFocusId: null, gongfaDestination: null }),
+      setActiveTab: (activeTab) => activeTab==='market' && get().player.spiritEyes?.remainingMs ? undefined : set({ activeTab, artifactSource: undefined, fishingEntry: undefined, tabTrail: trailTo(get(), activeTab), gearJourney: null, rootJourney: null, gongfaFocusId: null, gongfaDestination: null }),
       setCultivateView: (cultivateView) => set({ cultivateView }),
       toggleTheme: () => set((s) => ({ isDark: !s.isDark })),
 
@@ -677,6 +679,6 @@ export function resetGameSession() {
     pills: {},
     clockAtMs: 0,
     pendingMs: 0,
-    artifactSource:undefined, inventorySaveEpoch: inventorySaveEpoch + 1,
+    artifactSource:undefined, fishingEntry:undefined, inventorySaveEpoch: inventorySaveEpoch + 1,
   });
 }

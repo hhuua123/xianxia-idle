@@ -8,6 +8,8 @@ import {
 } from 'react';
 import {
   dailyRealmsUnlocked,
+  fishingPaidLeft,
+  fishingUnlocked,
   getVisibleRealmNodes,
   getSecretRealmConfig,
   MAP_CONFIG, PROGRESSION,
@@ -15,6 +17,7 @@ import {
   type PlayerState,
 } from '@xianxia/shared';
 import { SealButton } from '../game';
+import { syncClient } from '../../services/syncClient';
 import { AtlasSeal } from './AtlasSeal';
 
 const { scroll } = MAP_CONFIG;
@@ -312,7 +315,8 @@ export function ScrollAtlas({
                       </>
                     ))}
                   {node.kind === 'trial' && '试炼'}
-                  {node.kind === 'leisure' && '垂钓'}
+                  {node.kind === 'leisure' && (!fishingUnlocked(player) ? '练气开放'
+                    : fishingPaidLeft(player, syncClient.now()) ? `垂钓 · 有奖 ${fishingPaidLeft(player, syncClient.now())} 竿` : '垂钓')}
                 </span>
                 {cleared && <span className="atlas-cleared">✓ 已通关</span>}
                 {here && <span className="atlas-here">◆ 当前所在</span>}

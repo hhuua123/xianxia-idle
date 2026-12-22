@@ -101,6 +101,34 @@ test('刷新后上一竿按离开结算并给保底，返回再进可继续', as
   await expect.poll(async () => (await settledPlayer(page)).fishing!.session).toBeNull();
 });
 
+for (const [width, height] of [[375, 667], [1280, 720]]) test(`大厅直达垂钓，返回仍在大厅 ${width}`, async ({ page }, info) => {
+  await page.setViewportSize({ width, height });
+  const p = hero('qi');
+  p.realm.periodIndex = 2;
+  await enterWithPlayer(page, p);
+  const entry = page.getByRole('navigation', { name: '随身玉简' }).getByRole('button', { name: '垂钓 今日有奖还剩 5 竿' });
+  await expect(entry).toBeVisible();
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: info.outputPath('lobby.png') });
+  const box = (await entry.boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(width);
+  expect(box.y + box.height).toBeLessThanOrEqual(height);
+  await entry.click();
+  await expect(page.getByRole('heading', { name: '灵溪浅滩' })).toBeVisible();
+  await page.getByRole('button', { name: '返回大厅' }).click();
+  await expect(entry).toBeVisible();
+  // 之后从地图进来，返回的仍是地图。
+  await navigateTo(page, '地图');
+  await expect(page.locator('[data-node-id="lingxi"]')).toContainText('有奖 5 竿');
+  await page.locator('[data-node-id="lingxi"]').click();
+  await expect(page.locator('.fishing-itinerary')).toContainText('鱼王大奖还剩 2 次');
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: info.outputPath('node.png') });
+  await page.getByRole('button', { name: '进入灵溪', exact: true }).click();
+  await page.getByRole('button', { name: '返回山河图' }).click();
+  await expect(page.locator('[data-node-id="lingxi"]')).toBeVisible();
+});
+
 test('断网时收竿，恢复后按原结果补交', async ({ page, context }) => {
   test.setTimeout(90000);
   await page.setViewportSize({ width: 1280, height: 720 });

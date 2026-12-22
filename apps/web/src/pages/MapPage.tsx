@@ -27,6 +27,7 @@ import { formatGameNumber } from '../utils/formatNumber';
 import { GameNumber } from '../components/game/GameNumber';
 import { SwordArena } from '../components/events/SwordArena';
 import { FishingGame } from '../components/fishing/FishingGame';
+import { FishingItinerary } from '../components/fishing/FishingItinerary';
 import { GameBackButton } from '../components/game/GameBackButton';
 import { useEffect, useRef, useState, type Ref } from 'react';
 import {
@@ -125,7 +126,9 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
   const current = player.mapProgress.currentMapNodeId;
   const [artifactSource] = useState(()=>dailyRealmsUnlocked(player) && !pending ? useGameStore.getState().artifactSource : undefined);
   useEffect(()=>{ if(artifactSource)useGameStore.setState({artifactSource:undefined}); },[artifactSource]);
-  const [view, setView] = useState<'atlas' | 'city' | 'tower' | 'arena' | 'xuanlu' | 'dailyRealms' | 'fishing'>(artifactSource?'dailyRealms':'atlas'),
+  const [fishingEntry] = useState(()=>!!useGameStore.getState().fishingEntry && fishingUnlocked(player));
+  useEffect(()=>{ if(fishingEntry)useGameStore.setState({fishingEntry:undefined}); },[fishingEntry]);
+  const [view, setView] = useState<'atlas' | 'city' | 'tower' | 'arena' | 'xuanlu' | 'dailyRealms' | 'fishing'>(artifactSource?'dailyRealms':fishingEntry?'fishing':'atlas'),
     [selected, setSelected] = useState<string>(() => pending?.realmId ?? current),
     [openedPath, setOpenedPath] = useState<SecretRealmConfig | null>(null),
     [notice, setNotice] = useActionNotice<React.ReactNode>(''),
@@ -300,7 +303,7 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
   const sect = node.kind === 'sect' && player.mapProgress.lessons?.includes('sect') ? getSectConfig(node.id) : undefined;
   usePageScene(view === 'atlas' ? '' : view);
   if(view==='dailyRealms')return <SecretRealms initialId={artifactSource} onBack={()=>setView('atlas')}/>;
-  if(view==='fishing')return <FishingGame onBack={()=>setView('atlas')}/>;
+  if(view==='fishing')return <FishingGame backLabel={fishingEntry?'返回大厅':undefined} onBack={()=>fishingEntry?setTab('cultivate'):setView('atlas')}/>;
   if(view==='arena')return <SwordArena onBack={()=>setView('atlas')}/>;
   if(view==='tower')return <TrialSanctuary kind="tower" onBack={()=>setView('atlas')}/>;
   if(view==='xuanlu')return <XuanluRealm onBack={()=>setView('atlas')}/>;
@@ -440,6 +443,7 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
                   <>
                     <p className="mud-flavor">{node.preview}</p>
                     {node.kind === 'city' && <p>已过 {cityDone} / {TIANCHUAN.stages.length} 关 · 不耗精力</p>}
+                    {node.kind === 'leisure' && <FishingItinerary player={player} />}
                     <div className="atlas-panel-actions">
                       <SealButton variant="jade" onClick={() => travel(node.id)}>
                         {`进入${node.name}`}

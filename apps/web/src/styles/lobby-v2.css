@@ -644,6 +644,19 @@
   letter-spacing: 0.13em;
   transition: color 0.2s;
 }
+.lv2-quick-badge {
+  position: absolute;
+  top: 2px;
+  left: calc(50% + 12px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font: 600 12px/18px var(--font-body, sans-serif);
+  text-align: center;
+  color: #fff;
+  background: #b8432f;
+  border-radius: 9px;
+}
 .lv2-quick-item:is(:hover, :focus-visible) .lv2-slip {
   background: #d9e6d7;
 }

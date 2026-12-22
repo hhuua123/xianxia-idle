@@ -160,7 +160,7 @@ for (const viewport of [
     p.mapProgress.lessons=[...g.GUIDE_MODULES];
     await enterWithPlayer(page,p);
     await expect(page.locator('.lv2-landmark')).toHaveCount(4);
-    await expect(page.locator('.lv2-quick-item')).toHaveCount(6);
+    await expect(page.locator('.lv2-quick-item')).toHaveCount(7);
     const navigation = page.getByRole('navigation', { name: '主导航' });
     for (const button of await navigation.getByRole('button').all()) {
       const rect = (await button.boundingBox())!;

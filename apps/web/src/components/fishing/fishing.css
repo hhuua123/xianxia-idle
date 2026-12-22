@@ -173,6 +173,12 @@
 .fishing-result .fishing-title { color: #9d3b2e; }
 .fishing-result em { font-style: normal; font-size: 14px; color: #5d5a4b; }
 
+.fishing-itinerary { display: grid; gap: 8px; margin-block: 10px; font-size: 15px; line-height: 1.6; }
+.fishing-itinerary li { padding: 6px 0; border-top: 1px solid #a78a5640; }
+.fishing-itinerary li:last-child { border-bottom: 1px solid #a78a5640; }
+.fishing-itinerary li strong { display: block; }
+.fishing-itinerary b { color: var(--accent-jade); }
+
 dialog.fish-book { width: min(820px, 96vw); max-width: 100vw; }
 .fish-totals { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; border-block: 1px solid #a78a5666; padding-block: 8px; }
 .fish-totals dt { font-size: 13px; color: var(--text-secondary); }
