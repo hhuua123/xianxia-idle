@@ -178,6 +178,8 @@ const REASONS: Record<string, string> = {
   pet_blood_bottleneck: '培养已满，需要血脉突破',
   pet_owner_phase_blocked: '灵兽等级超过本体，恐难驾驭，不可继续提升',
   pet_blood_full: '血脉已满',
+  pet_blood_same: '同种精血无需转化',
+  pet_blood_owner: '尚未拥有这种灵兽',
   pet_training_incomplete: '本境界培养尚未圆满',
   pet_blood_incomplete: '血脉未满 100',
   pet_invalid_sacrifice: '所选祭材不合法',

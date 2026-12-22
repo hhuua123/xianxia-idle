@@ -15,6 +15,7 @@ export const petCommandSchema = z.discriminatedUnion('type', [
   command('v3Train', {petId:id,quantity:units}),
   command('v3Absorb', {petId:id,quantity:units}),
   command('v3Combine', {speciesId,quantity:units}),
+  command('v3Transmute', {from:speciesId,speciesId,quantity:units}),
   command('v3Refine', {petId:id,quantity:z.number().int().min(1).max(100)}),
   command('v3Evolve', {petId:id,protection:z.enum(['king','emperor','imperial']).nullable(),keep:z.array(z.enum(COMBAT_STAT_IDS)).max(11)}),
   command('v3AptitudeLock', {petId:id,stat:z.enum(COMBAT_STAT_IDS),locked:z.boolean()}),

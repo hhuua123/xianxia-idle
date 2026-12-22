@@ -164,7 +164,9 @@ export function petBloodMapReward(state:PlayerState,cfg:SecretRealmConfig,random
  if(random.drop(5000)*10000>=PET_V3.dropBp[Math.max(0,realm)]*(boss?2:1))return reward;
  const major=PET_V3.bloodMapSpecies[cfg.id as keyof typeof PET_V3.bloodMapSpecies];
  const roll=random.drop(5001),others=PET_SPECIES.filter(id=>!major.includes(id));
- const species=roll<0.4?major[0]:roll<0.8?major[1]:others[Math.min(3,Math.floor((roll-0.8)/0.05))];
+ // 一半机会应和出战灵兽，其余按地图血脉分布，专养一只时不至于六系分散。
+ const active=state.pets.owned.find(p=>p.petId===state.pets!.activePetId);
+ const species=active&&random.drop(5003)*10000<PET_V3.bloodActiveBp?active.speciesId:roll<0.4?major[0]:roll<0.8?major[1]:others[Math.min(3,Math.floor((roll-0.8)/0.05))];
  return {...reward,items:[...reward.items,{itemId:'pet_blood_'+species+'_wisp',quantity:random.drop(5002)<0.8?1:2}]};
 }
 const NEUTRAL_RULE: ExpeditionPathRule = {

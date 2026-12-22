@@ -86,16 +86,20 @@
 .pv-blood-level{font-family:var(--font-scroll);font-size:1.2rem}
 .pv-blood-level b{color:var(--accent-jade)}
 .pv-blood-level small{display:block;font:normal .8rem var(--font-body);color:var(--text-secondary);margin-top:.5rem}
-.pv-blood-selection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin:1rem 0}
-.pv-blood-selection .pet-btn{display:flex;align-items:center;text-align:left;padding:.5rem;font-size:.85rem}
-.pv-blood-selection small{display:block;font-size:.75rem;color:var(--text-secondary)}
-.pv-blood-selection button[aria-pressed=true]{border-color:var(--accent-jade);background:color-mix(in srgb,var(--accent-jade) 10%,var(--bg-card))}
+.pv-blood-level small{font-size:.8rem;font-weight:400}
+.pv-blood{margin:.6rem 0}
+.pv-blood h3{margin:.8rem 0 .2rem;font-size:1rem}
+.pv-blood-row{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-bottom:1px dashed var(--border-subtle)}
+.pv-blood-row .pv-icon{width:40px;height:40px;flex:none}
+.pv-blood-row>span{flex:1;min-width:0;font-size:.95rem}
+.pv-blood small{display:block;font-size:.8rem;font-weight:400;color:var(--text-secondary)}
+.pv-blood-row .pet-btn{flex:none}
 .pv-dormant{text-align:center;padding:2rem .5rem;color:var(--text-secondary)}
 .pv-dormant p{font:600 1.3rem var(--font-scroll);color:var(--text-primary)}
 .pv-dormant small{display:block;margin-top:.7rem}
 .pv-potential-dialog .pv-potential b{color:var(--accent-jade)}
 .pv-potential-dialog>.pv-action{border:0}
-@media(max-width:860px){.pv-hero-cultivation>div{justify-content:center}.pv-hero-cultivation .pet-btn{flex:0 1 auto}.pv-blood-selection{grid-template-columns:1fr}.pv-refine-buttons .pet-btn{font-size:.8rem}}
+@media(max-width:860px){.pv-hero-cultivation>div{justify-content:center}.pv-hero-cultivation .pet-btn{flex:0 1 auto}.pv-refine-buttons .pet-btn{font-size:.8rem}}
 @media(prefers-reduced-motion:reduce){.pv-realm-seal{animation:none}}
 .pv-empty-yard{padding:1rem;max-width:600px;margin:auto}
 .pv-empty-yard .pet-roster{border:0}
@@ -261,13 +265,9 @@
   .pet-modal .pv-refine-panel table.pv-stats { display: block; }
   .pet-modal .pv-refine-panel .pv-stats td button { min-width: 36px; padding: 0 3px; }
   .pet-modal .pv-absorb .pv-blood-level small { font-size: 13px; margin-top: 2px; }
-  .pet-modal .pv-absorb .pv-blood-selection { margin: 6px 0; gap: 4px; }
   .pet-modal .pv-absorb .pv-talents { margin-bottom: 0; }
   .pet-modal .pv-absorb .pv-talents li { padding: 3px 0; }
   .pet-modal .pv-talents li div { display: flex; align-items: center; gap: 6px; font-size: 14px; }
-  .pet-modal .pv-blood-selection { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .pet-modal .pv-blood-selection .pet-btn { font-size: 12px; padding: 4px; }
-  .pet-modal .pv-blood-selection img { width: 36px; height: 36px; }
   .pet-v3-restored .pet-codex { padding: 6px; }
   .pet-v3-restored .pet-codex-row { padding: 4px; gap: 5px; }
   .pet-v3-restored .pet-codex-forms { grid-template-columns: repeat(4, minmax(0,1fr)); }

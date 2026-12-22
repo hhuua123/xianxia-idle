@@ -30,6 +30,10 @@ const breakItem = (realm: PetRealm) => `pet_break_${realm}`;
 const starterSpecies = PET_SPECIES.slice(0, 3);
 export const petNeedsRandom = (command: PetCommand) =>
   ['v3Refine', 'v3Dissolve', 'v3DissolveUnbound', 'v3Bind', 'starter', 'claimPending', 'exchangePet'].includes(command.type);
+export const petBloodWisp = (species: PetSpecies) => `pet_blood_${species}_wisp`;
+/** 六系精血共用每日求购次数。 */
+export const petBloodBought = (pets?: PetCollection) =>
+  PET_SPECIES.reduce((n, s) => n + (pets?.shopV3?.[petBloodWisp(s)] ?? 0), 0);
 const quota = {pet_coupon: 4, pet_essence: 2, pet_marrow: 2};
 const mainCapacity = (state: PlayerState) => soulCapacity(state,getSpiritArrayLevel(state.spiritArrayLevel, state.qiEconomyRulesVersion).poolCapacity);
 const dayClaim = (state: PlayerState, kind: string) => `${kind}:${state.stamina.lastResetDayKey}`;
@@ -118,6 +122,9 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context, random
       if(next.v3.blood>=next.bloodStage*10){require(false,'pet_blood_full');break;}
       cost.items['pet_blood_'+next.speciesId+'_drop']=1;next.v3.blood++;break;
     case 'v3Combine':cost.items['pet_blood_'+cmd.speciesId+'_wisp']=10*cmd.quantity;grant['pet_blood_'+cmd.speciesId+'_drop']=cmd.quantity;break;
+    case 'v3Transmute':
+      require(cmd.from!==cmd.speciesId,'pet_blood_same');
+      cost.items[petBloodWisp(cmd.from)]=PET_V3.bloodTransmute*cmd.quantity;grant[petBloodWisp(cmd.speciesId)]=cmd.quantity;break;
     case 'v3Refine':
       if(!next?.v3)break;
       cost.stones=petV3RefineCost(next.v3,next.bloodStage).stones;cost.items.pet_marrow=1;
@@ -138,7 +145,14 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context, random
       if(!next?.v3)break;
       {const price=petV3PotentialCost(next.v3,cmd.tier);cost.stones=price.stones;cost.items.pet_potential=price.pills;next.v3.potentialRanks[cmd.tier]++;}break;
     case 'v3Buy':{
-      requireDay();const row=PET_V3.shop.find(x=>x.id===cmd.itemId);
+      requireDay();
+      const blood=PET_SPECIES.find(s=>petBloodWisp(s)===cmd.itemId);
+      if(blood){
+        require(pets.owned.some(p=>p.speciesId===blood),'pet_blood_owner');
+        require(petBloodBought(pets)+cmd.quantity<=PET_V3.bloodShop.limit,'pet_shop_limit');
+        cost.stones=PET_V3.bloodShop.price*cmd.quantity;grant[cmd.itemId]=cmd.quantity;break;
+      }
+      const row=PET_V3.shop.find(x=>x.id===cmd.itemId);
       require(row,'pet_unknown_shop_item');if(!row)break;
       require(index>=row.realm,'pet_owner_realm_required');require((pets.shopV3?.[row.id]??0)+cmd.quantity<=row.limit,'pet_shop_limit');
       cost.stones=row.price*cmd.quantity;grant[row.id]=cmd.quantity;break;

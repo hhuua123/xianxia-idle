@@ -198,12 +198,10 @@
       10
     ]
   ],
-  "dropBp": [
-    800,
-    1000,
-    1200,
-    1500
-  ],
+  "dropBp": [1200, 1500, 1800, 2250],
+  "bloodActiveBp": 5000,
+  "bloodTransmute": 2,
+  "bloodShop": { "price": 120, "limit": 5 },
   "speciesWeightsBp": {
     "wolf": {
       "health": 9000,

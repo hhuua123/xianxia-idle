@@ -69,7 +69,39 @@ describe('Pet training with a level 15 array',()=>{
 });
 describe('V3 migration and map supply',()=>{
  it('legacy archive is exact, independent, idempotent, with paid training credit and king/emperor mapping',()=>{let p=adopt();delete p.pets!.rulesVersion;const pet=p.pets!.owned[0];delete pet.v3;pet.bloodStage=3;pet.periodIndex=0;pet.progress=2;pet.blood=40;pet.paidEssence=8;pet.king=true;pet.emperor=true;p.realm={...p.realm,realmId:'jindan',periodIndex:0,layer:1};const old=JSON.stringify(p),r=g.migratePetsV3(p);expect(JSON.stringify(p)).toBe(old);expect(r.pets!.v2Archive![0]).toEqual(pet);expect(r.pets!.owned[0].v3!.node).toBe(60);expect(r.pets!.owned[0].v3!.trainingCredits).toBeGreaterThan(0);expect(g.petV3GoldCount(r.pets!.owned[0].v3!)).toBeGreaterThanOrEqual(8);expect(g.migratePetsV3(r)).toBe(r);r.pets!.v2Archive![0].aptitudes.health=2;expect(pet.aptitudes.health).toBe(0);});
- it('blood drop uses dedicated lanes, one same-species stack per successful settlement, boss doubles chance',()=>{const p=fixture(),cfg=g.getSecretRealmConfig('qingshilin')!,reward={spiritStones:1,items:[]};const random=(hit:number,species:number,count:number)=>({roll:()=>0,battleSeed:seed,drop:(lane:number)=>({5000:hit,5001:species,5002:count}[lane]??0)});expect(petBloodMapReward(p,cfg,random(.079,.1,.79),reward).items).toEqual([{itemId:'pet_blood_wolf_wisp',quantity:1}]);expect(petBloodMapReward(p,cfg,random(.08,.1,.9),reward).items).toEqual([]);expect(petBloodMapReward(p,cfg,random(.159,.5,.9),reward,true).items).toEqual([{itemId:'pet_blood_ape_wisp',quantity:2}]);expect(reward.items).toEqual([]);});
+ it('blood drop uses dedicated lanes, one same-species stack per successful settlement, boss doubles chance',()=>{const p=fixture(),cfg=g.getSecretRealmConfig('qingshilin')!,reward={spiritStones:1,items:[]};const random=(hit:number,species:number,count:number)=>({roll:()=>0,battleSeed:seed,drop:(lane:number)=>({5000:hit,5001:species,5002:count}[lane]??0)});expect(petBloodMapReward(p,cfg,random(.119,.1,.79),reward).items).toEqual([{itemId:'pet_blood_wolf_wisp',quantity:1}]);expect(petBloodMapReward(p,cfg,random(.12,.1,.9),reward).items).toEqual([]);expect(petBloodMapReward(p,cfg,random(.239,.5,.9),reward,true).items).toEqual([{itemId:'pet_blood_ape_wisp',quantity:2}]);expect(reward.items).toEqual([]);});
+ it('half of the blood drops follow the active pet, the rest follow the map',()=>{
+  const p=adopt(),cfg=g.getSecretRealmConfig('cuiweihantan')!,reward={spiritStones:1,items:[]};
+  const random=(lean:number)=>({roll:()=>0,battleSeed:seed,drop:(lane:number)=>({5000:0,5001:.1,5002:0,5003:lean}[lane]??0)});
+  p.pets!.activePetId=1;
+  expect(petBloodMapReward(p,cfg,random(.499),reward).items[0].itemId).toBe('pet_blood_wolf_wisp');
+  expect(petBloodMapReward(p,cfg,random(.5),reward).items[0].itemId).toBe('pet_blood_snake_wisp');
+  p.pets!.activePetId=null;
+  expect(petBloodMapReward(p,cfg,random(0),reward).items[0].itemId).toBe('pet_blood_snake_wisp');
+ });
+ it('transmutes two foreign wisps into one, never same species, never locked stock',()=>{
+  const p=fund(adopt(),{pet_blood_ape_wisp:7});
+  const r=act(p,{type:'v3Transmute',from:'ape',speciesId:'wolf',quantity:3});
+  expect(r.ok).toBe(true);
+  expect([g.countUnlockedItem(r.nextState,'pet_blood_ape_wisp'),g.countUnlockedItem(r.nextState,'pet_blood_wolf_wisp')]).toEqual([1,3]);
+  expect(act(p,{type:'v3Transmute',from:'ape',speciesId:'wolf',quantity:4}).ok).toBe(false);
+  expect(act(p,{type:'v3Transmute',from:'ape',speciesId:'ape',quantity:1}).reason).toBe('pet_blood_same');
+  p.inventory.find(x=>x.itemId==='pet_blood_ape_wisp')!.locked=true;
+  expect(act(p,{type:'v3Transmute',from:'ape',speciesId:'wolf',quantity:1}).ok).toBe(false);
+ });
+ it('buys owned-species blood within a shared daily limit that resets next day',()=>{
+  const p=adopt(),{price,limit}=g.PET_V3.bloodShop,buy=(s:g.PlayerState,id:string,quantity:number)=>act(s,{type:'v3Buy',itemId:id,quantity});
+  p.pets!.owned.push({...p.pets!.owned[0],petId:2,speciesId:'ape',v3:g.copyPetV3Progress(p.pets!.owned[0].v3!)});p.pets!.nextPetId=3;p.pets!.codex.push('ape:1');
+  expect(buy(p,'pet_blood_peng_wisp',1).reason).toBe('pet_blood_owner');
+  const one=buy(p,'pet_blood_wolf_wisp',limit-1);
+  expect(one.ok).toBe(true);
+  expect(p.resources.spiritStone-one.nextState.resources.spiritStone).toBe(g.unitsToMicros(price*(limit-1)));
+  expect(buy(one.nextState,'pet_blood_ape_wisp',2).reason).toBe('pet_shop_limit');
+  const full=buy(one.nextState,'pet_blood_ape_wisp',1);
+  expect(full.ok).toBe(true);expect(g.validPetSave(full.nextState)).toBe(true);
+  expect(buy(full.nextState,'pet_blood_wolf_wisp',1).reason).toBe('pet_shop_limit');
+  expect(buy(g.applyDailyStaminaReset(full.nextState,20001),'pet_blood_wolf_wisp',limit).ok).toBe(true);
+ });
  it('all eleven battle stats reach pet unit, and only the strongest emperor contract applies while inactive',()=>{const p=adopt(),pet=p.pets!.owned[0];pet.bloodStage=4;pet.v3!.node=110;for(const id of g.COMBAT_STAT_IDS)pet.v3!.multipliers[id]=13500;pet.v3!.locks=[...g.COMBAT_STAT_IDS];pet.v3!.potentialRanks.emperor=7;p.pets!.owned=[pet,{...pet,petId:2,v3:g.copyPetV3Progress(pet.v3!)}];p.pets!.nextPetId=3;p.pets!.activePetId=null;const withBonus=g.computeCombatStats(p),without=g.computeCombatStats({...p,pets:{...p.pets!,owned:[]}});expect(withBonus.attack/without.attack).toBeCloseTo(1.03,5);p.pets!.activePetId=1;const owner=g.createPlayerCombatUnit(p),input=owner.activePet!;expect(input.skillSpiritCost).toBe(170);for(const id of g.COMBAT_STAT_IDS)expect(input.stats[id]).toBeGreaterThan(0);});
 });
 it('migrated purple late pet may advance to gold without any legacy node lookup failure',()=>{let p=adopt();delete p.pets!.rulesVersion;const pet=p.pets!.owned[0];delete pet.v3;pet.bloodStage=3;pet.periodIndex=2;pet.progress=0;p=g.migratePetsV3(p);p.pets!.owned[0].v3!.node=119;p.pets!.owned[0].v3!.blood=30;const r=act(p,{type:'v3Evolve',petId:1,protection:null,keep:[]});expect(r.ok).toBe(true);expect(()=>g.getPetYard(r.nextState)).not.toThrow();expect(g.getPetYard(r.nextState).owned[0].sources.representativeNode).toEqual({realmId:'yuanying',periodIndex:0,layer:10});});
