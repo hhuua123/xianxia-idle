@@ -107,7 +107,7 @@ for (const width of [375, 1280]) {
     p.sect.sectRelations.qingyun = 'hostile';
     await seed(page, p);
     await openMap(page);
-    await expect(page.locator('.atlas-node')).toHaveCount(12);
+    await expect(page.locator('.atlas-node')).toHaveCount(13);
     expect(await page.locator('.atlas-segment').count()).toBe(3);
     await inspectAtlasNode(page, '青石林', true);
     await expect(button(page,'查看青石林 · 未解锁')).toHaveAttribute('aria-pressed','true');

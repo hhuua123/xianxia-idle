@@ -103,7 +103,7 @@ export interface MudRoom {
 export interface MapNode {
   id: string;
   name: string;
-  kind: 'city' | 'sect' | 'secret' | 'trial';
+  kind: 'city' | 'sect' | 'secret' | 'trial' | 'leisure';
   x: number;
   y: number;
   badge?: string;
@@ -317,7 +317,7 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
     !c.nodes.every(
       (n) =>
         text(n.name) &&
-        ['city', 'sect', 'secret', 'trial'].includes(n.kind) &&
+        ['city', 'sect', 'secret', 'trial', 'leisure'].includes(n.kind) &&
         Number.isFinite(n.x) &&
         n.x > 0 &&
         n.x < scroll.width &&
@@ -343,7 +343,11 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
     c.nodes
       .filter((n) => n.kind === 'trial')
       .map((n) => n.id)
-      .join('/') !== 'wending/lunjian/xuanlu'
+      .join('/') !== 'wending/lunjian/xuanlu' ||
+    c.nodes
+      .filter((n) => n.kind === 'leisure')
+      .map((n) => n.id)
+      .join('/') !== 'lingxi'
   )
     fail('node set');
   if (

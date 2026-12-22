@@ -135,6 +135,7 @@ export * from './config/disciples';
 export * from './types/disciples';
 export * from './engine/disciples';
 export * from './engine/sumeru';
+export * from './engine/fishing';
 export * from './engine/spiritEyeRules';
 export * from './engine/spiritEyes';
 export * from './engine/systemConfig';

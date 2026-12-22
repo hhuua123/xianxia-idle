@@ -8,6 +8,7 @@ import {validTravel} from './cloudTravel';
 import { validDisciples } from './disciples';
 import { validSpiritEyes } from './spiritEyes';
 import { validSumeruState } from './sumeru';
+import { validFishing } from './fishing';
 import { validStoryState } from './story';
 import { validSystemState } from './systemEffects';
 import { migratePetsV3 } from './petV3Migration';
@@ -81,7 +82,7 @@ export function validPlayerSaveState(state: PlayerState): boolean {
   try {
     if (!validFoundry(state)||!validMifa(state)||!validDailyRealmState(state.dailyRealms)||!validEnhancementPity(state)) return false;
     if (!validTravel(state.travel)) return false;
-    if (!validDisciples(state)||!validSpiritEyes(state.spiritEyes)||!validSumeruState(state.sumeru)||!validStoryState(state.story)||!validSystemState(state)||!validPetSave(state)||!validBestiaryProgress(state.bestiary)) return false;
+    if (!validDisciples(state)||!validSpiritEyes(state.spiritEyes)||!validSumeruState(state.sumeru)||!validFishing(state.fishing)||!validStoryState(state.story)||!validSystemState(state)||!validPetSave(state)||!validBestiaryProgress(state.bestiary)) return false;
     if ((state.estate?.soul || state.tribulation?.escaped) && !soulUnlocked(state)) return false;
     if (state.tribulation !== undefined && (!record(state.tribulation) || state.numericVersion !== 3 ||
         state.tribulation.version !== 1 || (state.tribulation.escaped!==undefined&&typeof state.tribulation.escaped!=="boolean") || !integer(state.tribulation.weaknessRemainingMs) ||

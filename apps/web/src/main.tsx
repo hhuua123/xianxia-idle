@@ -26,8 +26,9 @@ const battlePreview = query.get('battlePreview') === '1';
 const ArtifactPreview=import.meta.env.DEV ? lazy(()=>import('./preview/ArtifactPreview')):null;
 const SecretRealmsPreview = lazy(() => import('./preview/SecretRealmsPreview'));
 const SumeruPreview = lazy(() => import('./preview/SumeruPreview'));
+const FishingPreview = lazy(() => import('./preview/FishingPreview'));
 const BattlePreview = lazy(() => import('./preview/BattlePreview'));
-if (!artifactPreview && !preview && !battlePreview && !query.has('secretRealmsPreview') && !query.has('sumeruPreview')) {
+if (!artifactPreview && !preview && !battlePreview && !query.has('secretRealmsPreview') && !query.has('sumeruPreview') && !query.has('fishingPreview')) {
   const unlock = lockGameViewport();
   if (import.meta.hot) import.meta.hot.dispose(unlock);
 }
@@ -37,6 +38,8 @@ if (import.meta.hot && stopMusic) import.meta.hot.dispose(stopMusic);
 createRoot(document.getElementById('root')!).render(
   <StrictMode>{artifactPreview && ArtifactPreview ? <Suspense fallback={<div/>}><ArtifactPreview/></Suspense> : query.has('secretRealmsPreview')
     ? <Suspense fallback={<div />}><SecretRealmsPreview /></Suspense>
+    : query.has('fishingPreview')
+    ? <Suspense fallback={<div />}><FishingPreview /></Suspense>
     : query.has('sumeruPreview')
     ? <Suspense fallback={<div />}><SumeruPreview /></Suspense>
     : battlePreview

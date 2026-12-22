@@ -312,6 +312,7 @@ export function ScrollAtlas({
                       </>
                     ))}
                   {node.kind === 'trial' && '试炼'}
+                  {node.kind === 'leisure' && '垂钓'}
                 </span>
                 {cleared && <span className="atlas-cleared">✓ 已通关</span>}
                 {here && <span className="atlas-here">◆ 当前所在</span>}

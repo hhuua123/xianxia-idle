@@ -26,6 +26,7 @@ import {executeDisciples} from './disciples';
 import { executeSpiritPool } from './spiritEyes';
 import { injuryMs, MARKET_INJURY_MESSAGE } from './spiritEyeRules';
 import { executeSumeru } from './sumeru';
+import { executeFishing } from './fishing';
 import { executeSystem } from './system';
 import * as g from '../index';
 import type { ClientAction } from '../types/sync';
@@ -128,6 +129,7 @@ export function replayAction(
     case 'disciples': return executeDisciples(p,a.command,a.serial,a.day,seed,authoritativeNowMs);
     case 'spiritPool': return executeSpiritPool(p,a,seed);
     case 'sumeru': return executeSumeru(p,a.command,seed,authoritativeNowMs);
+    case 'fishing': return executeFishing(p,a.command,seed,authoritativeNowMs);
     case 'system': return executeSystem(p,a.command,seed);
     case 'pet': return executePetAction(p, a, {}, seed);
     case 'sellGongfaBook': return g.sellGongfaBook(p, a.instanceId, a.quantity);

@@ -143,6 +143,10 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
     action('start',{bossId:z.enum(['jiao','hou']),petIds:z.array(instance).max(9),serial:instance}),
     action('finish',{runId:instance,hits:z.array(int.max(45000)).max(188),elapsedMs:int.max(45000)}),
   ])}),
+  z.strictObject({kind:z.literal('fishing'),command:z.discriminatedUnion('type',[
+    action('cast',{spotId:id,serial:instance,calm:z.boolean().optional()}),
+    action('finish',{runId:instance,taps:z.array(int.max(45000)).max(400),leave:z.boolean().optional()}),
+  ])}),
   z.strictObject({kind:z.literal('system'),command:z.discriminatedUnion('type',[
     action('checkin',{day:int.optional()}),
     action('makeup',{day:int}),
@@ -290,7 +294,7 @@ export function requiresImmediateSync(a: ClientAction): boolean {
 
 /** V4 transactions retain their request identity until the authoritative receipt is recovered. */
 export function isDailyProgressionAction(a:ClientAction):boolean {
-  return a.kind==='spiritPool'||(a.kind==='commerce'&&a.command.type==='buy'&&a.command.locationId==='qixian')||a.kind==='artifact'||a.kind==='travel'||a.kind==='system'||a.kind==='dailyRealm'||a.kind==='growth'&&a.command.type==='enhance'||a.kind==='disciples'||a.kind==='sumeru'||a.kind==='growth'&&a.command.type==='buySupply'||a.kind==='world'&&['arena','arenaLadder','tower','towerSweep','xuanluChallenge','xuanluSweep','foundry'].includes(a.command.type)||a.kind==='map'&&['sweep','autoRun','streetFight'].includes(a.command.type);
+  return a.kind==='spiritPool'||(a.kind==='commerce'&&a.command.type==='buy'&&a.command.locationId==='qixian')||a.kind==='artifact'||a.kind==='travel'||a.kind==='system'||a.kind==='dailyRealm'||a.kind==='growth'&&a.command.type==='enhance'||a.kind==='disciples'||a.kind==='sumeru'||a.kind==='fishing'||a.kind==='growth'&&a.command.type==='buySupply'||a.kind==='world'&&['arena','arenaLadder','tower','towerSweep','xuanluChallenge','xuanluSweep','foundry'].includes(a.command.type)||a.kind==='map'&&['sweep','autoRun','streetFight'].includes(a.command.type);
 }
 
 /** 客户端和服务端共同决定哪些操作可按原请求号取回结果。保留各玩法原有的拒绝与回滚规则。 */

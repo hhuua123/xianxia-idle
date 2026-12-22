@@ -300,6 +300,7 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     ...(state.disciples ? {disciples:structuredClone(state.disciples)} : {}),
     ...(state.spiritEyes ? {spiritEyes: structuredClone(state.spiritEyes)} : {}),
     ...(state.sumeru ? {sumeru: structuredClone(state.sumeru)} : {}),
+    ...(state.fishing ? {fishing: structuredClone(state.fishing)} : {}),
     ...(state.story ? {story: {...state.story, completed: {...state.story.completed}}} : {}),
     ...(state.system ? {system: copySystemState(state.system)} : {}),
     trials: {

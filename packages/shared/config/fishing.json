@@ -1,0 +1,62 @@
+{
+  "requiredRealm": "qi",
+  "dailyPaid": 5,
+  "pityLandings": 60,
+  "firstCatchMultiplier": 2,
+  "rewards": [
+    { "realmId": "qi", "landed": 30, "failed": 10 },
+    { "realmId": "foundation", "landed": 60, "failed": 20 },
+    { "realmId": "jindan", "landed": 150, "failed": 50 }
+  ],
+  "bands": [
+    { "id": "dawn", "name": "晨", "from": 5, "to": 10 },
+    { "id": "day", "name": "昼", "from": 10, "to": 17 },
+    { "id": "dusk", "name": "暮", "from": 17, "to": 21 },
+    { "id": "night", "name": "夜", "from": 21, "to": 5 }
+  ],
+  "feel": {
+    "stepMs": 20,
+    "castMs": 900,
+    "biteMinMs": 3000,
+    "biteMaxMs": 8000,
+    "feintMs": 500,
+    "feintGapMs": 900,
+    "hookMs": 900,
+    "calmHookMs": 1500,
+    "startTension": 30,
+    "rise": 62,
+    "fall": 50,
+    "smoothing": 0.12,
+    "slackTension": 5,
+    "slackMs": 1500,
+    "fightMaxMs": 30000,
+    "maxTaps": 400,
+    "clockToleranceMs": 250
+  },
+  "rarities": {
+    "common": { "name": "常见", "weight": 100, "low": 32, "high": 74, "landMs": 4500, "pull": 22, "restMs": 2600, "pullMs": 600 },
+    "fine": { "name": "少见", "weight": 40, "low": 35, "high": 74, "landMs": 5000, "pull": 29, "restMs": 2200, "pullMs": 700 },
+    "rare": { "name": "稀有", "weight": 20, "low": 36, "high": 75, "landMs": 6000, "pull": 32, "restMs": 1900, "pullMs": 750 },
+    "legend": { "name": "传说", "weight": 5, "low": 37, "high": 76, "landMs": 6500, "pull": 33, "restMs": 1700, "pullMs": 800 }
+  },
+  "spots": [
+    {
+      "id": "lingxi",
+      "name": "灵溪浅滩",
+      "text": "山泉过石，水浅见底。收线太急会断，放得太松会脱钩。",
+      "scene": "/assets/fishing/lingxi.webp",
+      "fish": [
+        { "id": "qingbeiji", "name": "青背鲫", "rarity": "common", "bands": ["dawn", "day", "dusk", "night"], "min": 3, "max": 9, "text": "背青腹白，溪中最常见的一尾。" },
+        { "id": "xishiban", "name": "溪石斑", "rarity": "common", "bands": ["dawn", "day", "dusk"], "min": 2, "max": 6, "text": "贴石而栖，斑纹与溪石难分。" },
+        { "id": "liuyetiao", "name": "柳叶鲦", "rarity": "common", "bands": ["dawn", "day", "night"], "min": 2, "max": 5, "text": "细如柳叶，成群逆流。" },
+        { "id": "baitiaoxia", "name": "白条灵虾", "rarity": "common", "bands": ["day", "dusk", "night"], "min": 1, "max": 4, "text": "通体半透，灵气聚在须尖。" },
+        { "id": "chiweili", "name": "赤尾鲤", "rarity": "fine", "bands": ["dawn", "day"], "min": 8, "max": 22, "text": "尾红如火，力气不小。" },
+        { "id": "mowennian", "name": "墨纹鲶", "rarity": "fine", "bands": ["dusk", "night"], "min": 10, "max": 30, "text": "昼伏夜出，身上似有泼墨。" },
+        { "id": "xialinzun", "name": "霞鳞鳟", "rarity": "fine", "bands": ["dawn", "dusk"], "min": 7, "max": 18, "text": "只在霞光里跃出水面。" },
+        { "id": "tingyuqiu", "name": "听雨鳅", "rarity": "fine", "bands": ["day", "night"], "min": 4, "max": 11, "text": "雨前必出，乡人以它占晴雨。" },
+        { "id": "yueyingyu", "name": "月影银鱼", "rarity": "rare", "bands": ["dusk", "night"], "min": 3, "max": 8, "text": "天色一暗便浮上来，像水里落了月光。" },
+        { "id": "jinxuli", "name": "金须灵鲤", "rarity": "legend", "bands": ["dawn", "dusk"], "min": 20, "max": 50, "text": "金须垂水，传说见者当有机缘。" }
+      ]
+    }
+  ]
+}

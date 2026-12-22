@@ -1,5 +1,5 @@
 import { usePageScene } from '../components/game/PageTransition';
-import { mapSandItems, SAND_YIELD } from '@xianxia/shared';
+import { FISHING, fishingUnlocked, mapSandItems, SAND_YIELD, type RealmId } from '@xianxia/shared';
 import { useMusicScene } from '../music/backgroundMusic';
 import { syncClient } from '../services/syncClient';
 import { confirmProgressionAction } from '../services/confirmedProgression';
@@ -26,6 +26,7 @@ import './atlas.css';
 import { formatGameNumber } from '../utils/formatNumber';
 import { GameNumber } from '../components/game/GameNumber';
 import { SwordArena } from '../components/events/SwordArena';
+import { FishingGame } from '../components/fishing/FishingGame';
 import { GameBackButton } from '../components/game/GameBackButton';
 import { useEffect, useRef, useState, type Ref } from 'react';
 import {
@@ -124,7 +125,7 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
   const current = player.mapProgress.currentMapNodeId;
   const [artifactSource] = useState(()=>dailyRealmsUnlocked(player) && !pending ? useGameStore.getState().artifactSource : undefined);
   useEffect(()=>{ if(artifactSource)useGameStore.setState({artifactSource:undefined}); },[artifactSource]);
-  const [view, setView] = useState<'atlas' | 'city' | 'tower' | 'arena' | 'xuanlu' | 'dailyRealms'>(artifactSource?'dailyRealms':'atlas'),
+  const [view, setView] = useState<'atlas' | 'city' | 'tower' | 'arena' | 'xuanlu' | 'dailyRealms' | 'fishing'>(artifactSource?'dailyRealms':'atlas'),
     [selected, setSelected] = useState<string>(() => pending?.realmId ?? current),
     [openedPath, setOpenedPath] = useState<SecretRealmConfig | null>(null),
     [notice, setNotice] = useActionNotice<React.ReactNode>(''),
@@ -134,7 +135,7 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
     [battleDetail, setBattleDetail] = useState<ExploreDetail | null>(null);
   const battles = battleDetail?.battles ?? [];
   const finalBattle = battles.length === 1 ? battleDetail : null;
-  useMusicScene(view !== 'atlas' && view !== 'city' && 'battle');
+  useMusicScene(view !== 'atlas' && view !== 'city' && view !== 'fishing' && 'battle');
   useBattleScene(`${view}:${expeditionId}:${selected}`);
   const currentStatus = getRealmNodeStatus(player, current);
   const activeId =
@@ -280,6 +281,10 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
         return;
       }
     }
+    if (getMapNodeConfig(id)?.kind === 'leisure' && !fishingUnlocked(player)) {
+      setNotice(`请修炼至${getRealmConfig(FISHING.requiredRealm as RealmId).name}初期后再来。`);
+      return;
+    }
     if (current !== id && !(await run({ type: 'travel', nodeId: id })).ok) return;
     setSelected(id);
     setOpenedPath((path) => (path?.id === id ? null : path));
@@ -289,11 +294,13 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
       setView('city');
     } else if (destination?.kind === 'trial') {
       setView(id === 'xuanlu' ? 'xuanlu' : id === 'wending' ? 'tower' : 'arena');
-    } else if (destination?.kind === 'sect') setTab('sect');
+    } else if (destination?.kind === 'leisure') setView('fishing');
+    else if (destination?.kind === 'sect') setTab('sect');
   };
   const sect = node.kind === 'sect' && player.mapProgress.lessons?.includes('sect') ? getSectConfig(node.id) : undefined;
   usePageScene(view === 'atlas' ? '' : view);
   if(view==='dailyRealms')return <SecretRealms initialId={artifactSource} onBack={()=>setView('atlas')}/>;
+  if(view==='fishing')return <FishingGame onBack={()=>setView('atlas')}/>;
   if(view==='arena')return <SwordArena onBack={()=>setView('atlas')}/>;
   if(view==='tower')return <TrialSanctuary kind="tower" onBack={()=>setView('atlas')}/>;
   if(view==='xuanlu')return <XuanluRealm onBack={()=>setView('atlas')}/>;
@@ -395,7 +402,9 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
                           ? '历练之地'
                           : node.kind === 'city'
                             ? '战斗入门 · 十关'
-                            : '试炼'}
+                            : node.kind === 'leisure'
+                              ? '闲趣 · 不耗精力'
+                              : '试炼'}
                     </p>
                     <h2>{node.name}</h2>
                   </div>

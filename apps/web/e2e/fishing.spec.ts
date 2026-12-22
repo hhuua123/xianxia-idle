@@ -1,0 +1,123 @@
+import { test, expect, type Page } from '@playwright/test';
+import * as shared from '@xianxia/shared';
+import { enterWithPlayer, settledPlayer } from './accountHelpers';
+import { navigateTo } from './lobbyHelpers';
+const g = ('default' in shared ? shared.default : shared) as typeof shared;
+
+function hero(realmId: 'body' | 'qi') {
+  const p = g.testSpiritRoots(g.createInitialPlayerState(), 7, 19).nextState;
+  p.realm.realmId = realmId;
+  p.lifespan.base = g.getRealmConfig(realmId).baseLifespan;
+  p.mapProgress.lessons = g.availableLessons(p);
+  return p;
+}
+async function toStream(page: Page, phone: boolean) {
+  await navigateTo(page, '地图');
+  await page.locator('[data-node-id="lingxi"]').click();
+  await page.getByRole('button', { name: '进入灵溪', exact: true }).click();
+  if (phone) await page.waitForTimeout(400);
+}
+/** 像玩家一样看着界面操作：浮漂沉下才提竿，之后按拉力收放。 */
+async function reel(page: Page, input: 'mouse' | 'space') {
+  const button = page.locator('.fishing-action'), box = (await button.boundingBox())!;
+  const down = () => input === 'mouse' ? page.mouse.down() : page.keyboard.down('Space');
+  const up = () => input === 'mouse' ? page.mouse.up() : page.keyboard.up('Space');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.locator('.fishing-rings[data-splash]')).toBeVisible({ timeout: 12000 });
+  await down();
+  let held = true;
+  for (;;) {
+    const s = await page.evaluate(() => {
+      const line = document.querySelector<HTMLElement>('.fishing-line');
+      if (!line || document.querySelector<HTMLButtonElement>('.fishing-action')!.disabled) return null;
+      const v = (k: string) => parseFloat(line.style.getPropertyValue(k));
+      return { at: v('--at'), mid: v('--low') + v('--span') / 2 };
+    });
+    if (!s) break;
+    if (s.at < s.mid !== held) { held = !held; await (held ? down() : up()); }
+    await page.waitForTimeout(40);
+  }
+  if (held) await up();
+}
+
+for (const [width, height] of [[375, 667], [1280, 720]]) test(`地图进入、钓上一尾、鱼谱记录 ${width}`, async ({ page }, info) => {
+  test.setTimeout(90000);
+  const phone = width === 375, errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.setViewportSize({ width, height });
+  await enterWithPlayer(page, hero('qi'));
+  const before = await settledPlayer(page);
+  await navigateTo(page, '地图');
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: info.outputPath('map.png') });
+  await page.getByRole('button', { name: '返回大厅' }).click();
+  await toStream(page, phone);
+  const shot = (name: string) => page.screenshot({ path: info.outputPath(name + '.png') });
+  await expect(page.getByRole('heading', { name: '灵溪浅滩' })).toBeVisible();
+  await page.waitForTimeout(500);
+  await shot('idle');
+  await page.getByRole('button', { name: '抛竿', exact: true }).click();
+  await expect(page.getByRole('button', { name: '提竿' })).toBeEnabled();
+  await shot('waiting');
+  const fight = page.waitForFunction(() => Number(document.querySelector('.fishing-reel')?.getAttribute('aria-valuenow')) > 40)
+    .then(() => shot('fight'));
+  await reel(page, phone ? 'mouse' : 'space');
+  await fight;
+  const card = page.getByRole('status', { name: '本竿结果' });
+  await expect(card).toContainText('首次钓到');
+  await page.waitForTimeout(400);
+  await shot('result');
+  const button = (await page.locator('.fishing-action').boundingBox())!;
+  expect(button.y + button.height).toBeLessThanOrEqual(height);
+  expect(await page.locator('.fishing').evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);
+  const after = await settledPlayer(page);
+  expect(after.fishing).toMatchObject({ landed: 1, used: 1, session: null });
+  expect(after.fishing!.receipt!.stones).toBe(90);
+  expect(after.stamina.current).toBe(before.stamina.current);
+  await page.getByRole('button', { name: /^鱼谱/ }).click();
+  await expect(page.locator('.fish-grid [data-known="true"]')).toHaveCount(1);
+  await page.waitForTimeout(300);
+  await shot('book');
+  expect(errors).toEqual([]);
+});
+
+test('刷新后上一竿按离开结算并给保底，返回再进可继续', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await enterWithPlayer(page, hero('qi'));
+  await toStream(page, false);
+  await page.getByRole('button', { name: '抛竿', exact: true }).click();
+  await expect(page.getByRole('button', { name: '提竿' })).toBeEnabled();
+  await page.reload();
+  await toStream(page, false);
+  await expect(page.getByRole('status', { name: '本竿结果' })).toContainText('收竿离开');
+  expect((await settledPlayer(page)).fishing).toMatchObject({ used: 1, landed: 0, session: null, receipt: { stones: 10 } });
+  await page.getByRole('button', { name: '再抛一竿' }).click();
+  await expect(page.getByRole('button', { name: '提竿' })).toBeEnabled();
+  await page.getByRole('button', { name: '返回山河图' }).click();
+  await expect.poll(async () => (await settledPlayer(page)).fishing!.session).toBeNull();
+});
+
+test('断网时收竿，恢复后按原结果补交', async ({ page, context }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await enterWithPlayer(page, hero('qi'));
+  await toStream(page, false);
+  await page.getByRole('button', { name: '抛竿', exact: true }).click();
+  await expect(page.getByRole('button', { name: '提竿' })).toBeEnabled();
+  await context.setOffline(true);
+  await reel(page, 'space');
+  await page.waitForTimeout(1500);
+  await context.setOffline(false);
+  await expect(page.getByRole('status', { name: '本竿结果' })).toContainText('首次钓到', { timeout: 40000 });
+  expect((await settledPlayer(page)).fishing).toMatchObject({ landed: 1, session: null });
+});
+
+test('练气前只提示境界，不进入', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await enterWithPlayer(page, hero('body'));
+  await navigateTo(page, '地图');
+  await page.locator('[data-node-id="lingxi"]').click();
+  await page.getByRole('button', { name: '进入灵溪', exact: true }).click();
+  await expect(page.getByText(/请修炼至练气初期后再来/)).toBeVisible();
+  await expect(page.locator('.fishing')).toHaveCount(0);
+});

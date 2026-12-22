@@ -614,6 +614,11 @@
   margin-block: 6px;
   color: #5c4672;
 }
+.atlas-node[data-kind='leisure'] .atlas-seal {
+  width: 38px;
+  margin-block: 5px;
+  color: #1f6277;
+}
 .atlas-node[data-locked='true'] .atlas-seal {
   color: #5b5d54;
   background: #dbd8cd;

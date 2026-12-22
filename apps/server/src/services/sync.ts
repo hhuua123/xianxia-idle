@@ -61,6 +61,7 @@ export function isRandom(a: g.ClientAction) {
     (a.kind === 'dailyRealm' && ['challenge','reveal','chord','towerStart'].includes(a.command.type)) ||
     (a.kind === 'growth' && a.command.type === 'enhance') ||
     (a.kind === 'sumeru' && a.command.type === 'start') ||
+    (a.kind === 'fishing' && a.command.type === 'cast') ||
     (a.kind === 'system' && a.command.type === 'draw') ||
     (a.kind === 'pet' && g.petNeedsRandom(a.command)) ||
     a.kind === 'realmBreakthrough' ||

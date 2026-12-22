@@ -2,6 +2,7 @@ import {
   queryPetOffer,
   type DailyRealmCommand,
   type SumeruCommand,
+  type FishingCommand,
   type SystemCommand,
   type PetAction,
   type PetCommand,
@@ -151,6 +152,11 @@ export function actionFailureMessage(reason?: string) {
   return /[一-鿿]/.test(reason) ? reason : '操作条件不满足，已恢复云端进度。';
 }
 const ACTION_MESSAGES: Record<string, string> = {
+  fishing_realm: '修炼至练气后，方可在灵溪垂钓。',
+  fishing_active: '上一竿尚未收起，请稍候再抛。',
+  fishing_stale: '垂钓进度已更新，请重新抛竿。',
+  fishing_clock: '这一竿还没收完，请稍候。',
+  fishing_inputs: '收线记录校验未通过，这一竿未能结算。',
   puppet_limit: '部件等级或傀儡数量未满足要求。',
   puppet_fusion: '九个部件均达到一级后，请选择未锁定且未出战的绿色灵兽。',
   puppet_inactive: '请先为傀儡融灵。',
@@ -318,6 +324,7 @@ interface GameStore {
   artifactAction: (serial:number,intent:import('@xianxia/shared').ArtifactIntent)=>ActionFeedback;
   dailyRealmAction: (command: DailyRealmCommand) => ActionFeedback;
   sumeruAction: (command: SumeruCommand) => ActionFeedback;
+  fishingAction: (command: FishingCommand) => ActionFeedback;
   systemAction: (command: SystemCommand) => ActionFeedback;
   commerceAction: (command: CommerceCommand) => CommerceFeedback;
   equipPlayerTitle: (titleId: string) => ActionFeedback;
@@ -464,6 +471,7 @@ export const useGameStore = create<GameStore>()(
       sumeruAction: (command) => {
         return syncClient.queue({kind:'sumeru',command}) ?? SIGNED_OUT;
       },
+      fishingAction: (command) => syncClient.queue({ kind: 'fishing', command }) ?? SIGNED_OUT,
       systemAction: (command) => {
         return syncClient.queue({kind:'system',command}) ?? SIGNED_OUT;
       },

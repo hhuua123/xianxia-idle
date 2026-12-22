@@ -19,6 +19,8 @@ export function AtlasSeal({ node, locked = false }: { node: MapNode; locked?: bo
     );
   } else if (node.kind === 'city') {
     mark = <path d="M2 10l10-6 10 6M5 10v9m14-9v9M2 20h20M8 10h8v10m-5 0v-5h2v5M9 8h6" />;
+  } else if (node.kind === 'leisure') {
+    mark = <path d="M4 3l11 4M15 7v7a3 3 0 0 1-6 0v-2l-2 2M3 19c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0" />;
   } else if (node.id === 'xuanlu') {
     mark = <path d="M7 7h10v11H7zM4 6v7h3m13-7v7h-3M9 3h6M9 21v-3m6 3v-3M10 10h4m-4 4h4" />;
   } else if (node.id === 'wending') {
