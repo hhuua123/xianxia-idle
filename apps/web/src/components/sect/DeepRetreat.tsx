@@ -49,13 +49,13 @@ export function DeepRetreat({player, pending, close}: {player: PlayerState; pend
       }>
       <div className="deep-retreat-body">
         <header><b>心障试炼</b><span>每日一次 · 单人</span></header>
-        <p>心障复制你的功法与本命法宝，气血和攻击按层提升。双方均无装备、灵兽和助战。{reduction>0 && <b>斩心劫瞳已削弱心障 {reduction}%。</b>}</p>
+        <p>心障复制你的功法与本命法宝，气血和攻击按层提升，但不享你的装备加成。双方均无灵兽和助战。{reduction>0 && <b>斩心劫瞳已削弱心障 {reduction}%。</b>}</p>
         <ol aria-label="心障层次">
           {stages.map((row, i) => {
             const current = !!stage && i === cleared;
             const status = i < cleared ? '已破' : current ? '可挑战' : failed && i === cleared ? '未破' : '未开启';
             return <li key={i} aria-current={current ? 'step' : undefined}>
-              <b>{layer(i + 1)}</b><span>自身 {row.strength}%</span>
+              <b>{layer(i + 1)}</b><span>裸装 {row.strength}%</span>
               <strong>+{row.seconds / 3600} 小时</strong><small>{status}</small>
             </li>;
           })}

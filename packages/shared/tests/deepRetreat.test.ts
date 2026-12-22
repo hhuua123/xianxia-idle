@@ -68,7 +68,7 @@ it('首层失利和次层失利都终止当日挑战，前层收益不回退，�
   }
 });
 
-it('双方只用裸装面板，移除灵兽、助战和装备共鸣，功法与本命法宝完整镜像', () => {
+it('玩家保留装备加成，心障只有裸装面板，双方移除灵兽和助战，功法与本命法宝完整镜像', () => {
   let p = player();
   p.resources.spiritStone = g.unitsToMicros(20000);
   for (const id of g.ART.raw) p = g.addItem(p,id,3).nextState;
@@ -82,12 +82,13 @@ it('双方只用裸装面板，移除灵兽、助战和装备共鸣，功法与�
     p.equipmentSlots[slot]!.enhanceLevel = 10;
   }
   expect(g.computeCombatStats(p).attack).toBeGreaterThan(naked.stats.attack);
+  const geared = g.createPlayerCombatUnit(p);
   p.companions.activeIds = ['test'];
   if (p.pets) p.pets.activePetId = 1;
   deepFreeze(p);
   for (const {strength} of g.HEART_BARRIERS) {
     const duel = g.heartBarrierDuel(p, strength);
-    expect(duel.player).toEqual(naked);
+    expect(duel.player).toEqual(geared);
     const health = naked.health * (strength / 100);
     expect(duel.enemy).toEqual({...naked, id:'heart_barrier', name:'心障', health,
       stats:{...naked.stats, health, attack:naked.stats.attack * (strength/100)}});

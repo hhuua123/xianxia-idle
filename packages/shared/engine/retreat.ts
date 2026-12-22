@@ -123,18 +123,19 @@ export function getDeepRetreatPlan(p: PlayerState) {
   };
 }
 
-// 与渡劫心魔一致，仅气血、攻击按强度缩放。先卸下装备和助战，再从同一个快照复制功法和法宝。
+// 与渡劫心魔一致，仅气血、攻击按强度缩放。双方都不带灵兽和助战；玩家保留装备，心障只复制裸装面板、功法和法宝。
 export function heartBarrierDuel(p: PlayerState, strength: number) {
   const solo = clonePlayerState(p);
-  solo.equipmentSlots = createInitialEquipmentSlots();
   solo.companions.activeIds = [];
   if (solo.pets) solo.pets.activePetId = null;
   const player = createPlayerCombatUnit(solo);
-  const enemy = structuredClone(player);
+  solo.equipmentSlots = createInitialEquipmentSlots();
+  const enemy = createPlayerCombatUnit(solo);
   enemy.id = 'heart_barrier';
   enemy.name = '心障';
-  enemy.health = enemy.stats.health = player.stats.health * (strength / 100);
-  enemy.stats.attack = player.stats.attack * (strength / 100);
+  enemy.stats.health *= strength / 100;
+  enemy.health = enemy.stats.health;
+  enemy.stats.attack *= strength / 100;
   return { player, enemy };
 }
 
